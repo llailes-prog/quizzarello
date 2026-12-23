@@ -11,7 +11,7 @@ Benvenuti! Il regolamento è semplice: chi sa risponde, chi non sa fa finta.
 Che bella famiglia! E quello chi è? Ah, il telecomando.
 Buonasera dal divano più famoso d'Italia!
 Luci, musica, sipario! E qualcuno abbassi il volume del vicino.
-Eccoci qua! Ho lucidato i cornetti apposta per voi.
+Eccoci qua! Ho provato il sorriso perfido allo specchio. Funziona.
 Benvenuti a Quizzarello, dove l'unica cosa seria è il mio nodo alla cravatta.
 Allacciate le ciabatte: si parte!
 Questo è Quizzarello, il quiz simpatico come un tarzanello!
@@ -164,7 +164,7 @@ Chi ha sbagliato venga pure giù: ho tenuto il posto al caldo.
 Qualche errore qua e là. Sono di ottimo umore.
 Bene chi ha risposto giusto. Agli altri, un panettone di consolazione.
 C'è chi sa e c'è chi tira a caso. Funziona uguale!
-Che tensione, mi fumano i cornetti!
+Che tensione! Adoro vedervi soffrire.
 {n} ringrazia e incassa.
 La più veloce delle risposte giuste? Quella di {n}.
 Metà studio esulta, metà guarda il soffitto.
@@ -706,7 +706,7 @@ t Lailes, ti rubo la sedia da regista!
 t Lailes, il sopracciglio non vale come risposta!
 t Lailes, anche la regia risponde come tutti gli altri!
 t Lailes, non puoi rifare la scena: tocca!
-t Lailes, quei cornetti finti ti rallentano!
+t Lailes, quello sguardo perfido lascialo a me!
 s Lailes, il quiz è tuo e lo sbagli pure?
 s Stop! Lailes chiede di rifarla. Richiesta respinta.
 s Lailes, il sopracciglio era sicuro. La risposta no.

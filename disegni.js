@@ -32,26 +32,24 @@ function animale(i, umore) {
 ${naso}${sopr}<path d="${bocca}" fill="${piena}" stroke="#2a0410" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
 
-// Lucifero, il presentatore: personaggio inventato, elegante e un po' diavoletto
+// Lucifero, il presentatore: personaggio inventato, bello e perfido
 const LUCIFERO = `
-<g class="coda"><path d="M160 262q34-14 20-40-7-14 2-24" stroke="#2a0410" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M185 172l9 26-12-4-11 7z" fill="#ff4a3d" stroke="#2a0410" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/><path d="M160 262q34-14 20-40-7-14 2-24" stroke="#ff4a3d" stroke-width="5.500" fill="none" stroke-linecap="round"/></g>
-<path d="M30 262q-2-64 40-76h60q42 12 40 76z" fill="#191922"/><path d="M130 186q42 12 40 76h-32z" fill="#0c0c12"/><path d="M32 240q4-40 40-54" stroke="#4a4a5e" stroke-width="2.500" fill="none"/>
-<path d="M76 184 100 252 124 184z" fill="#8f1026"/><path d="M84 184 100 214 116 184z" fill="#e8aa84"/><path d="M80 178 100 214 86 222 70 190zM120 178 100 214 114 222 130 190z" fill="#b3152f"/><circle cx="100" cy="228" r="2" fill="#2a0410"/><circle cx="100" cy="242" r="2" fill="#2a0410"/>
-<path d="M72 184 98 256 56 218 66 212 58 204zM128 184 102 256 144 218 134 212 142 204z" fill="#34343f"/><path d="M72 184 98 256M128 184 102 256" stroke="#5c5c70" stroke-width="1.500"/><path d="M136 230l16-3 1 7-5-3-4 5-4-4-4 4z" fill="#e11d2e"/>
-<g class="testone"><path d="M86 146h28v36q-14 14-28 0z" fill="#d6936e"/>
-<path d="M64 48Q46 38 50 12 58 30 80 34zM136 48Q154 38 150 12 142 30 120 34z" fill="#ff4a3d" stroke="#2a0410" stroke-width="2"/><path d="M56 26q4 10 14 14M144 26q-4 10-14 14" stroke="#ff8a8a" stroke-width="3" fill="none" stroke-linecap="round"/>
-<ellipse cx="55" cy="104" rx="8" ry="13" fill="#d6936e"/><ellipse cx="145" cy="104" rx="8" ry="13" fill="#d6936e"/>
-<path d="M56 80q0-36 44-36t44 36v32q0 22-16 38-12 14-28 14t-28-14q-16-16-16-38z" fill="#f3bb94"/><path d="M144 80v32q0 22-16 38-12 14-28 14 36-16 34-84z" fill="#e2a27b"/>
-<path d="M57 112q3 24 17 38 12 14 26 14t26-14q14-14 17-38-6 14-14 18-28-10-58 0-8-4-14-18z" fill="#4a2a24" opacity=".3"/>
-<path d="M53 98C44 58 62 26 104 26c38 0 54 30 43 72-3-14-7-24-13-31-26-1-46-6-60-14-9 9-17 24-21 45z" fill="#17100f"/><path d="M70 50q20-20 56-12M66 60q-6 8-8 18M88 34q22-6 40 8" stroke="#5a4038" stroke-width="3.500" fill="none" stroke-linecap="round"/>
-<path d="M69 98q12-13 26-1-3 9-13 9-10 0-13-8zM131 98q-12-13-26-1 3 9 13 9 10 0 13-8z" fill="#fff"/><g class="brace"><circle cx="83" cy="97.500" r="6.500" fill="#e8001c"/><circle cx="117" cy="97.500" r="6.500" fill="#e8001c"/><circle cx="83" cy="97.500" r="3.800" fill="#ff7a1f"/><circle cx="117" cy="97.500" r="3.800" fill="#ff7a1f"/></g><path d="M83 93.500q2 4 0 8-2-4 0-8zM117 93.500q2 4 0 8-2-4 0-8z" fill="#2a0000"/><circle cx="85.500" cy="95" r="1.500" fill="#fff"/><circle cx="119.500" cy="95" r="1.500" fill="#fff"/>
-<path d="M68 98q13-14 28 0M132 98q-13-14-28 0" stroke="#17100f" stroke-width="3" fill="none" stroke-linecap="round"/>
-<g class="palp" fill="#e2a27b"><ellipse cx="82" cy="98" rx="14" ry="9"/><ellipse cx="118" cy="98" rx="14" ry="9"/></g>
-<path d="M66 86q14-9 29 1" stroke="#17100f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M106 82q12-14 28-7" stroke="#17100f" stroke-width="6" fill="none" stroke-linecap="round"/>
-<path d="M101 100q-1 12 6 18-5 5-12 2" stroke="#c07f5a" stroke-width="3.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g class="bocca"><path d="M80 134q22 7 44-8 0 22-22 24-16 0-22-16z" fill="#6d0a1e"/><path d="M83 135q21 5 39-6 0 6-2 9-18 8-34 3z" fill="#fff"/></g><path d="M124 126q4-1 6-5" stroke="#b56f4f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M96 158q4 3 8 0" stroke="#4a2a24" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></g>
-<g class="braccio"><path d="M144 198q28 6 24 40l-22 4z" fill="#191922"/><path d="M151 199l17-3" stroke="#b3152f" stroke-width="7"/><circle cx="160" cy="186" r="12" fill="#f3bb94"/><rect x="153" y="158" width="14" height="46" rx="5" fill="#40404e"/><circle cx="160" cy="152" r="13" fill="#d9a441"/><path d="M149 148h22M148 154h24" stroke="#8a5f14" stroke-width="2"/><path d="M150 186h20" stroke="#0003" stroke-width="2"/></g>`;
-const gino = parla => `<svg class="gino${parla ? ' parla' : ''}" viewBox="20 6 180 256" role="img" aria-label="Lucifero, il presentatore">${LUCIFERO}</svg>`;
+<path d="M28 262q-2-64 42-76h60q44 12 42 76z" fill="#171b2c"/><path d="M130 186q44 12 42 76h-34z" fill="#0c0f1b"/><path d="M30 240q4-40 42-54" stroke="#55556b" stroke-width="2.500" fill="none"/>
+<path d="M74 182 100 256 126 182z" fill="#5c0a1a"/><path d="M85 182 100 212 115 182z" fill="#e2ab86"/><path d="M80 174 100 212 84 224 66 186zM120 174 100 212 116 224 134 186z" fill="#8a1226"/><circle cx="100" cy="228" r="2" fill="#c9a24a"/><circle cx="100" cy="243" r="2" fill="#c9a24a"/>
+<path d="M68 182 97 260 50 220 63 212 53 202zM132 182 103 260 150 220 137 212 147 202z" fill="#2b3148"/><path d="M68 182 97 260M132 182 103 260" stroke="#76809f" stroke-width="1.500"/><circle cx="63" cy="224" r="4.500" fill="#e8001c" stroke="#c9a24a" stroke-width="2"/>
+<g class="testone"><path d="M85 142h30v38q-15 16-30 0z" fill="#c78a66"/><path d="M85 152q14 16 30 6v10q-16 8-30-6z" fill="#0003"/>
+<ellipse cx="56" cy="102" rx="7" ry="13" fill="#d99c76"/><ellipse cx="144" cy="102" rx="7" ry="13" fill="#c78a66"/>
+<path d="M57 74q2-34 43-34t43 34v30q0 16-10 30l-21 24q-12 9-24 0l-21-24q-10-14-10-30z" fill="#efbd98"/><path d="M143 74v30q0 16-10 30l-21 24q-6 5-12 5 10-16 12-34 18-20 20-60z" fill="#d99c76"/>
+<path d="M61 118l22 13-9 5zM139 118l-22 13 9 5z" fill="#a8694c" opacity=".38"/><path d="M62 124q4 10 14 20l14 14q10 7 20 0l14-14q10-10 14-20-5 14-18 16-20-7-40 0-13-2-18-16z" fill="#3a2420" opacity=".34"/>
+<path d="M55 104C42 62 54 20 98 16c10-7 26-4 32 4 24 8 24 48 15 84-3-16-4-28-11-38-22 2-44-4-56-14 2 6 0 10-4 14-10 8-15 20-19 38z" fill="#120d12"/><path d="M64 60q8-28 38-34 18-4 34 10M80 46q18-16 44-6M62 78q2-12 8-18M140 78q0-14-6-24" stroke="#4d3a44" stroke-width="3.500" fill="none" stroke-linecap="round"/>
+<path d="M66 95q14-6 28 9-6 6-14 6-9-1-14-15zM134 95q-14-6-28 9 6 6 14 6 9-1 14-15z" fill="#fff1ec"/><g class="brace"><circle cx="82" cy="101.500" r="6.400" fill="#d40018"/><circle cx="118" cy="101.500" r="6.400" fill="#d40018"/><circle cx="82" cy="102.500" r="3.600" fill="#ff5a1f"/><circle cx="118" cy="102.500" r="3.600" fill="#ff5a1f"/></g><circle cx="82" cy="101.500" r="2.300" fill="#1a0000"/><circle cx="118" cy="101.500" r="2.300" fill="#1a0000"/><circle cx="84.500" cy="99.500" r="1.300" fill="#fff"/><circle cx="120.500" cy="99.500" r="1.300" fill="#fff"/>
+<path d="M62 88q16-2 34 16-14-9-30-9zM138 88q-16-2-34 16 14-9 30-9z" fill="#d99c76"/><path d="M64 94q16-4 31 11M136 94q-16-4-31 11" stroke="#0e0b12" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M72 112q8 4 16 0M128 112q-8 4-16 0" stroke="#b98466" stroke-width="2" fill="none" stroke-linecap="round"/>
+<g class="palp" fill="#d99c76"><path d="M64 92q18-4 32 13-8 8-16 7-12-2-16-20zM136 92q-18-4-32 13 8 8 16 7 12-2 16-20z"/></g>
+<path d="M62 82q17-3 33 14l-1 4q-15-12-32-12zM138 70q-15 1-31 24l1 5q14-18 32-22z" fill="#0e0b12"/><path d="M97 90l2 8M104 88l-1 9" stroke="#b98466" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+<path d="M102 100l5 19q-3 5-8 4l-6-2" stroke="#b07a5c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="bocca"><path d="M80 139q22 5 46-13-2 13-20 18-16 3-26-5z" fill="#4a0716"/><path d="M85 139.500q19 3 37-9-3 6-8 8-14 6-29 1z" fill="#fff"/></g><path d="M125 126q5-2 6-8" stroke="#a8694c" stroke-width="2.800" fill="none" stroke-linecap="round"/><path d="M80 138q-3 0-4-2" stroke="#a8694c" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M95 161q5 3 10 0" stroke="#8a5a44" stroke-width="2.500" fill="none" stroke-linecap="round"/></g>
+<g class="braccio"><path d="M144 198q28 6 26 40l-24 4z" fill="#171b2c"/><path d="M151 199l17-3" stroke="#8a1226" stroke-width="7"/><circle cx="160" cy="186" r="12" fill="#efbd98"/><rect x="153" y="158" width="14" height="46" rx="5" fill="#40404e"/><circle cx="160" cy="152" r="13" fill="#d9a441"/><path d="M149 148h22M148 154h24" stroke="#8a5f14" stroke-width="2"/><path d="M150 186h20" stroke="#0003" stroke-width="2"/></g>`;
+const gino = parla => `<svg class="gino${parla ? ' parla' : ''}" viewBox="24 8 154 254" role="img" aria-label="Lucifero, il presentatore">${LUCIFERO}</svg>`;
 
 function palco() {
   const lamp = [...Array(18)].map((_, i) => `<circle class="lampada" cx="${227 + i * 32.1}" cy="42" r="7"/><circle class="lampada" cx="${243 + i * 32.1 - 16}" cy="168" r="7"/>`).join('');
@@ -61,7 +59,7 @@ function palco() {
 <rect width="1000" height="430" fill="url(#fondo)"/><path d="M330 0 120 430h360zM670 0 520 430h360z" fill="#ffe14a14"/><ellipse cx="500" cy="424" rx="480" ry="52" fill="#4d0514"/>
 <g fill="#ffd21f"><rect x="205" y="22" width="590" height="166" rx="34"/></g><rect x="222" y="58" width="556" height="96" rx="18" fill="#2a0410"/><g fill="#c98e00">${lamp}</g>
 <text x="500" y="133" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,Impact,sans-serif" font-size="82" fill="#ffe14a" textLength="510" lengthAdjust="spacingAndGlyphs">QUIZZARELLO</text>
-<svg x="418" y="180" width="164" height="250" viewBox="20 6 180 256" class="gino">${LUCIFERO}</svg>
+<svg x="418" y="180" width="164" height="250" viewBox="24 8 154 254" class="gino">${LUCIFERO}</svg>
 ${podio(200, 0, '#1763c6')}${podio(312, 5, '#7b2fb0')}${podio(598, 3, '#b34700')}${podio(710, 8, '#0b7369')}
 ${tenda}<g transform="matrix(-1 0 0 1 1000 0)">${tenda}</g></svg>`;
 }
