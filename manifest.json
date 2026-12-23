@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Casa Quiz",
+  "short_name": "Casa Quiz",
+  "description": "Il quiz della famiglia in stile televisivo.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#b5122b",
+  "theme_color": "#7d0a1e",
+  "icons": [
+    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icona-piena-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

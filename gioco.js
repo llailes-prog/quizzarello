@@ -649,6 +649,7 @@ function nostre() {
 ${bott('aggiungi', 'Aggiungi domanda', 'pic')}${l.map((x, i) => `<div class="dom"><span>${E(x[0])}</span>${bott('togli', 'Togli', 'pic vuoto', `data-v="${i}"`)}</div>`).join('')}</div></details>`;
 }
 
+const installa = () => invito ? `<div class="pan riga"><span style="flex:1 1 200px">Vuoi Casa Quiz fra le tue app?</span>${bott('installa', 'Installa', 'pic')}</div>` : '';
 function pagina() {
   const p = casa.pagina, indietro = bott('casa', 'Indietro', 'pic vuoto');
   if (p === 'attesa') return `<div class="tit" style="margin:auto"><div style="width:150px;margin:auto">${gino(true)}</div><h1>Un attimo...</h1><p>Accendo le luci dello studio.</p>${bott('casa', 'Annulla', 'pic vuoto')}</div>`;
@@ -669,7 +670,7 @@ ${rip ? `<div class="pan riga"><span style="flex:1 1 200px">C'è una partita rim
 <div class="scelte"><button class="scelta" data-a="crea"><b>Crea una partita</b>Su TV, tablet o sul tuo telefono. Riceverai un codice per gli altri.</button>
 <button class="scelta" data-a="vaientra"><b>Entra con il codice</b>Il telefono diventa la tua pulsantiera.</button>
 <button class="scelta" data-a="vaisolo"><b>Un telefono solo</b>Ve lo passate a turno. Funziona anche con poca rete.</button></div>
-${albo.length ? `<div class="pan"><h3 style="font-size:24px">Albo d'oro</h3>${albo.slice(0, 5).map(a => `<div class="dom"><span>${E(a[0])}</span><span>${E(a[1])} punti, ${E(a[2])}</span></div>`).join('')}</div>` : ''}</div>`;
+${installa()}${albo.length ? `<div class="pan"><h3 style="font-size:24px">Albo d'oro</h3>${albo.slice(0, 5).map(a => `<div class="dom"><span>${E(a[0])}</span><span>${E(a[1])} punti, ${E(a[2])}</span></div>`).join('')}</div>` : ''}</div>`;
 }
 
 const indirizzo = () => location.href.split('#')[0] + '#' + S.cod;
@@ -782,7 +783,7 @@ const striscia = () => ['classifica', 'trionfo', 'fine', 'cassa', 'sipario', 'pa
 let mostrata = '';
 function mostra() {
   const metti = (k, html) => { if (k !== chiave) { chiave = k; app.innerHTML = html(); } };
-  if (!S) return metti('casa' + JSON.stringify([casa.pagina, casa.modo, casa.diff, casa.lungo, casa.secondi, casa.manche, casa.scommessa, casa.meta, casa.torneo, casa.sicuro, casa.tipo, casa.gioco, casa.av, casa.locali, casa.giro, casa.quanti, casa.squadre, casa.sqn, casa.rosa]), pagina);
+  if (!S) return metti('casa' + JSON.stringify([casa.pagina, casa.modo, casa.diff, casa.lungo, casa.secondi, casa.manche, casa.scommessa, casa.meta, casa.torneo, casa.sicuro, casa.tipo, casa.gioco, casa.av, casa.locali, casa.giro, casa.pagina === 'casa' && !!invito, casa.quanti, casa.squadre, casa.sqn, casa.rosa]), pagina);
   if (S.sq && me && !G && me.sq != null) { const p = delSq(S.sq[me.sq] || ['']); if (!S.sq[me.sq] || p && p[7] && p[0] !== me.id) { me.sq = null; avviso('Quella squadra ha già il suo telefono.'); } }
   if (S.sq && me && me.sq == null && !me.guarda) { mostrata = ''; return metti('sq' + JSON.stringify([S.sq, S.p.map(p => [p[0], p[7]])]), scegliSq); }
   if (S.f === 'lobby') { metti('lobby' + S.p.map(p => p[0] + p[1] + '.' + p[2]) + voceOn + me?.av + me?.sq + JSON.stringify([S.to, S.att, S.sq]), lobby); mostrata = ''; stato(); return; }
@@ -821,6 +822,7 @@ let eraPausa = 0;
 /* ---------- comandi ---------- */
 let sicuro = 0;
 const AZIONI = {
+  installa() { const i = invito; invito = null; i?.prompt(); },
   casa: () => { esci(); casa.pagina = 'casa'; }, crea: () => { casa.pagina = 'crea'; riprendiTorneo(); }, vaientra: () => casa.pagina = 'entra', vaisolo: () => { casa.pagina = 'solo'; riprendiTorneo(); },
   opz(v, b) { const k = b.dataset.k; casa[k] = v === 'true' ? true : v === 'false' ? false : k === 'secondi' || k === 'meta' ? +v : v; if (k === 'torneo' && casa.torneo) casa.lungo = 'lampo'; if (k === 'squadre' && casa.squadre) { casa.torneo = false; sistemaSq(); } },
   conta(v, b) {
@@ -918,5 +920,14 @@ function cade() {
   if (pezzi.length) requestAnimationFrame(cade); else { gira = false; cx.clearRect(0, 0, tela.width, tela.height); }
 }
 
-{ const c = location.hash.slice(1).toUpperCase(); if (/^[A-Z]{4}$/.test(c)) { casa.codice = c; casa.pagina = 'entra'; } }
+// il codice arriva dall'indirizzo: anche quando l'app è già aperta e si inquadra un altro QR
+function daIndirizzo() { const c = location.hash.slice(1).toUpperCase(); if (S || G || me || !/^[A-Z]{4}$/.test(c)) return; casa.codice = c; casa.pagina = 'entra'; }
+daIndirizzo();
+addEventListener('hashchange', () => { daIndirizzo(); mostra(); });
+
+/* ---------- app installabile (solo sul sito, non dentro Claude) ---------- */
+let invito = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invito = e; mostra(); });
+addEventListener('appinstalled', () => { invito = null; mostra(); });
+if (!inClaude() && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 mostra();
