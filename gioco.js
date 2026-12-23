@@ -107,7 +107,7 @@ function segna(q) { usate.add(q); poi('usate', () => [...usate]); }
 /* ---------- suoni e voce ---------- */
 let audio, muto = mem.leggi('muto', false), voceOn = mem.leggi('voce', true);
 function sveglia() {
-  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+  try { if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.onstatechange = () => { if (audio.state !== 'running' && !document.hidden) audio.resume().catch(() => {}); if (S) mostra(); }; } audio.resume().catch(() => {}); } catch {}
   try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {}
 }
 function nota(f, t = 0, d = .15, tipo = 'triangle', v = .16) {
@@ -116,11 +116,16 @@ function nota(f, t = 0, d = .15, tipo = 'triangle', v = .16) {
   o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(v, a); g.gain.exponentialRampToValueAtTime(.001, a + d);
   o.connect(g).connect(audio.destination); o.start(a); o.stop(a + d);
 }
+let giroTa = 0, ticOn = mem.leggi('tic', true);
 const SUONI = {
   sigla: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nota(f, i * .13, .25)),
   via: () => [392, 587].forEach((f, i) => nota(f, i * .1, .2)),
   tocco: () => nota(880, 0, .08, 'square', .06),
-  tic: () => nota(1200, 0, .04, 'square', .05),
+  tic(alto, t, forza) { nota(alto ? 1250 : 880, t, .05, 'square', forza); nota(alto ? 2500 : 1760, t, .03, 'triangle', forza); }, // legnetto: tic e tac
+  tadaa() { // "ta" breve, "daa" lungo; ogni volta in una tonalità diversa
+    const k = 2 ** ([0, 2, -3, 4][giroTa++ % 4] / 12), acc = [392, 494, 587], fin = [523, 659, 784, 1047];
+    acc.forEach(f => { nota(f * k, 0, .13, 'sawtooth', .05); nota(f * k, 0, .13, 'triangle', .1); }); fin.forEach(f => { nota(f * k, .15, .65, 'sawtooth', .045); nota(f * k, .15, .7, 'triangle', .1); }); nota(131 * k, .15, .5, 'sine', .2);
+  },
   giusto: () => [659, 880, 1175].forEach((f, i) => nota(f, i * .09, .22)),
   sbagliato: () => [220, 165].forEach((f, i) => nota(f, i * .17, .28, 'sawtooth', .09)),
   rivela: () => [440, 554, 659].forEach((f, i) => nota(f, i * .07, .2)),
@@ -137,7 +142,7 @@ const TONI = { profondo: .55, medio: .8, naturale: 1 };
 const tono = () => { const v = voceScelta(); return mem.leggi('tono', '') || (v && maschio(v) ? 'naturale' : 'profondo'); };
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { if ($('#tu')?.open && $('#tu').dataset.p === 'voce') pannelloVoce(); }; } catch {}
 let tVoce;
-function dici(t, forte) {
+function dici(t, forte, attesa = 160) {
   parlaFino = Date.now() + Math.min(7000, 900 + t.length * 60); clearTimeout(tVoce);
   if (!window.speechSynthesis) return;
   if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
@@ -147,7 +152,7 @@ function dici(t, forte) {
     u.lang = 'it-IT'; if (v) u.voice = v; u.rate = 1.04; u.pitch = TONI[tono()] || 1;
     let vivo = true; u.onstart = () => { parlaFino = Date.now() + 20000; bocca(); }; u.onend = u.onerror = () => { if (vivo) parlaFino = Date.now(); vivo = false; };
     speechSynthesis.speak(u);
-  } catch {} }, 160);
+  } catch {} }, attesa);
 }
 function pannelloVoce() {
   const l = voci(), s = voceScelta(), b = (a, v, t, p) => `<button data-a="${a}" data-v="${E(v)}" aria-pressed="${p}">${E(t)}</button>`;
@@ -601,8 +606,10 @@ function tempo() {
   const b = $('.tempo'); if (!b || !S) return;
   const r = S.pausa ? S.resta : Math.max(0, scade - Date.now()), q = Math.min(1, r / ((S.f === 'dom' ? S.lim : S.f === 'segreto' ? 40 : S.f === 'scommetti' ? 45 : 25) * 1000));
   b.firstElementChild.style.transform = `scaleX(${q})`; b.classList.toggle('fretta', r < 5000);
-  const s = Math.ceil(r / 1000);
-  if (S.f === 'dom' && s <= 5 && s > 0 && s !== ultimoTic && !S.pausa) { ultimoTic = s; if (G) SUONI.tic(); }
+  if (S.f !== 'dom' || !G || !ticOn || S.pausa || !r || S.q.mel && r > 5000) return;
+  // un colpo al secondo, due negli ultimi cinque, quattro negli ultimi due; piano mentre Gino parla
+  const passo = r > 5000 ? 1000 : r > 2000 ? 500 : 250, k = Math.floor(r / passo) * passo, fra = (r - k) / 1000;
+  if (k > 0 && k !== ultimoTic && fra < .25) { ultimoTic = k; const parla = voceOn && Date.now() < parlaFino; SUONI.tic(k / passo % 2 === 0, fra, (r > 5000 ? .07 : .12) * (parla ? .35 : 1)); }
 }
 
 /* ---------- lato giocatore ---------- */
@@ -883,9 +890,9 @@ ${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button d
   if (!mostrata.startsWith(passo + ',')) {
     scade = Date.now() + num(S.resta); aperta = Date.now(); ultimoTic = 0;
     $('#fum').textContent = S.dice; if (S.q && S.q.mel && G) { try { speechSynthesis.cancel(); } catch {} if (S.f === 'dom') setTimeout(() => S && S.f === 'dom' && suona(S.q.mel, true), 700); else suonando.forEach(o => { try { o.stop(); } catch {} }); }
-    dici(S.f === 'dom' ? S.q.t : S.dice, !!G && !(S.q && S.q.mel && S.f === 'dom'));
+    dici(S.f === 'dom' ? S.q.t : S.dice, !!G && !(S.q && S.q.mel && S.f === 'dom'), !muto && (S.f === 'dom' || S.f === 'titolo') ? 800 : 160); // prima il ta-daa, poi la voce
     if (S.f !== 'scommetti' || !S.solo || S.turno !== casa.suDi) { casa.su = ''; casa.suDi = S.turno; }
-    if (S.f === 'dom' && G && !S.q.mel) SUONI.via();
+    if (S.f === 'dom' && G && !S.q.mel) SUONI.tadaa(); if (S.f === 'titolo' && G && S.n > 1) SUONI.sigla();
     if (S.f === 'esito') { const e = S.es[S.solo ? S.turno : me?.id]; e ? (giusto(e) ? SUONI.giusto() : SUONI.sbagliato()) : SUONI.rivela(); if (e && e[2]) coriandoli(40); try { if (e && !S.solo) navigator.vibrate?.(giusto(e) ? [60, 40, 60] : 200); } catch {} }
     if (S.f === 'punta') SUONI.suspense();
     if (S.f === 'trionfo' || S.f === 'sipario') { SUONI.trionfo(); coriandoli(130); }
@@ -901,7 +908,7 @@ ${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button d
   }
   $('#prog').textContent = S.f === 'montepremi' ? `Euro quiz, partita ${num(S.so[3])} di ${TORNEO.partite}` : S.f === 'divisione' ? 'Il montepremi' : S.f === 'trionfo' ? 'Il trionfo' : S.f === 'sipario' ? 'Gran finale del torneo' : S.f === 'cassa' ? 'La cassa' : S.f === 'fine' ? 'Premiazione' : S.f === 'verdetto' ? 'Le scommesse' : S.mt ? `Si vince a ${S.mt}` : S.av[1] ? `Domanda ${Math.max(1, S.av[0])} di ${S.av[1]}` : '';
   ridisegna($('#strip'), striscia());
-  const bm = $('#bm'); bm.textContent = muto ? 'Audio: no' : 'Audio: sì'; if ($('#bv')) $('#bv').textContent = voceOn ? 'Voce: sì' : 'Voce: no';
+  const bm = $('#bm'); bm.textContent = muto ? 'Audio: no' : G && audio?.state !== 'running' ? 'Audio: tocca qui' : 'Audio: sì'; if ($('#bv')) $('#bv').textContent = voceOn ? 'Voce: sì' : 'Voce: no';
   const com = G ? (S.f === 'sipario' ? bott('rivincita', 'Nuovo torneo', 'grande') : S.f === 'cassa' ? (S.to.n >= TORNEO.partite ? bott('avanti', 'Gran finale', 'grande') : bott('rivincita', 'Prossima partita', 'grande')) : S.f === 'fine' ? (S.to ? bott('avanti', 'Vai alla cassa', 'grande') : bott('rivincita', 'Rivincita', 'grande')) : S.f === 'passa' ? bott('avanti', 'Ci sono!', 'grande') : (S.solo && ['scegli', 'punta', 'dom', 'segreto', 'scommetti'].includes(S.f)) ? '' : (S.f === 'dom' ? '' : S.f === 'segreto' || S.f === 'scommetti' ? bott('avanti', 'Salta', 'pic vuoto') : bott('avanti', 'Avanti', 'pic grande')) + (S.solo || !S.resta ? '' : bott('pausa', S.pausa ? 'Riprendi' : 'Pausa', 'pic vuoto'))) + bott('menu', 'Menu', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto');
   if (com !== $('#com').dataset.h) { $('#com').dataset.h = com; $('#com').innerHTML = com; }
   stato(); tempo();
@@ -980,10 +987,11 @@ const AZIONI = {
     const b = (a, t, d, c = 'due') => `<div class="col voce">${bott(a, t, c)}<p class="small">${d}</p></div>`, t = leggiTorneo().n;
     $('#tu').dataset.p = 'menu';
     $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">Menu</h3>${S.f === 'lobby' ? '' : b('nuovapartita', 'Nuova partita', (G.solo ? 'Ricomincia subito con gli stessi giocatori.' : 'Si torna alla sala d\'attesa: i telefoni restano collegati.') + (G.euro && !G.pagato ? ' Questa partita non conta e nessuno paga la quota.' : ''))}
-${b('azzeratutto', 'Azzera tutto', t ? 'Euro quiz e salvadanai da capo per tutti.' : 'Il torneo degli euro quiz è già all\'inizio.')}${b('escidavvero', 'Esci', 'Chiude lo studio e scollega i telefoni. Gli euro quiz restano salvati.', 'vuoto')}${G.sq ? '' : bott('frecce', G.frecce ? 'Frecciatine: sì' : 'Frecciatine: no', 'pic vuoto')}<div class="fondo">${bott('tuochiudi', 'Continua')}</div></div>`;
+${b('azzeratutto', 'Azzera tutto', t ? 'Euro quiz e salvadanai da capo per tutti.' : 'Il torneo degli euro quiz è già all\'inizio.')}${b('escidavvero', 'Esci', 'Chiude lo studio e scollega i telefoni. Gli euro quiz restano salvati.', 'vuoto')}${bott('tic', ticOn ? 'Tic-tac: sì' : 'Tic-tac: no', 'pic vuoto')}${G.sq ? '' : bott('frecce', G.frecce ? 'Frecciatine: sì' : 'Frecciatine: no', 'pic vuoto')}<div class="fondo">${bott('tuochiudi', 'Continua')}</div></div>`;
     if (!$('#tu').open) $('#tu').showModal();
     if (G.fine && !G.pausa) { AZIONI.pausa(); fermoIo = 1; } // col menu aperto il tempo si ferma
   },
+  tic() { ticOn = !ticOn; mem.scrivi('tic', ticOn); AZIONI.menu(); },
   frecce() { G.frecce = casa.frecce = !G.frecce; mem.scrivi('frecce', G.frecce); salva(); AZIONI.menu(); },
   azzeratutto() {
     $('#tu').dataset.p = 'azzera';
@@ -1003,7 +1011,7 @@ ${b('azzeratutto', 'Azzera tutto', t ? 'Euro quiz e salvadanai da capo per tutti
   cambia: () => gioca({ k: S.cam + 1 }),
   doppio: () => gioca({ x: 1 }), mezzi: () => gioca({ f: 1 }), cat: v => gioca({ c: +v }), punta: v => gioca(S.f === 'scommetti' ? { su: casa.su, b: +v } : { b: +v }),
   faccia(v) { if (Date.now() - num(me.r?.[0]) < 700) return; me.r = [Date.now(), +v]; volo(+v, me.nome); if (G) aggiorna(); else spedisci(); },
-  muto() { muto = !muto; mem.scrivi('muto', muto); }, voce() { pannelloVoce(); if (!$('#tu').open) $('#tu').showModal(); },
+  muto(v, b) { if (!muto && b.textContent.includes('tocca')) return; muto = !muto; mem.scrivi('muto', muto); }, voce() { pannelloVoce(); if (!$('#tu').open) $('#tu').showModal(); },
   voceacc(v) { voceOn = v === '1'; mem.scrivi('voce', voceOn); if (!voceOn) try { speechSynthesis.cancel(); } catch {} pannelloVoce(); },
   tono(v) { mem.scrivi('tono', v); pannelloVoce(); AZIONI.voceprova(); }, voceuri(v) { mem.scrivi('voceUri', v); pannelloVoce(); AZIONI.voceprova(); },
   voceprova: () => dici('Buonasera! Sono Gino Lustrini, e questa è la mia voce.', true)
@@ -1013,6 +1021,7 @@ document.addEventListener('click', e => {
   sveglia(); if (b.dataset.a !== 'faccia' && b.dataset.a !== 'risp' && !S) SUONI.tocco();
   AZIONI[b.dataset.a](b.dataset.v, b); mostra();
 });
+document.addEventListener('pointerdown', () => { if (S && audio?.state !== 'running') sveglia(); });
 document.addEventListener('input', e => { if (e.target.id === 'nome') casa.nome = e.target.value; if (e.target.dataset.sq) { casa.nomi[e.target.dataset.sq] = e.target.value; mem.scrivi('nomi', casa.nomi); } if (e.target.id === 'codice') casa.codice = e.target.value.toUpperCase(); });
 document.addEventListener('toggle', e => { if (e.target.id === 'nostre') casa.apri = e.target.open; if (e.target.id === 'altre') casa.altre = e.target.open; if (e.target.className === 'bestie') casa.bestie = e.target.open; if (e.target.className === 'chi') casa.chi = e.target.open; }, true);
 document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = { nuovo: 'aggiungig', ospite: 'ospite', nome: 'entra', codice: 'entra' }[e.target.id]; if (b) $(`[data-a=${b}]`)?.click(); });
