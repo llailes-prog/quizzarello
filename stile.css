@@ -241,3 +241,11 @@ main{padding-top:8px}
 @media(min-width:800px) and (orientation:landscape){.tv .strip:not(:has(.g:nth-child(8))) .g{grid-template-columns:9vh auto;font-size:clamp(15px,2.5vh,26px)}.tv .strip:not(:has(.g:nth-child(8))) .g .av{width:9vh}.tv .strip:not(:has(.g:nth-child(8))) .g span{font-size:clamp(18px,3vh,32px)}}
 @media(min-width:800px) and (orientation:landscape){.tv .pres{align-self:stretch}.tv .pres>svg{flex:0 1 auto;min-height:0}.tv .pres>.fum{flex:none}}
 @media(min-width:800px) and (orientation:landscape){.studio.tv{flex:none}}
+
+.sce{display:flex;justify-content:center;align-items:flex-end;gap:12px}.sce figure{margin:0;flex:0 1 330px;min-width:0;background:var(--scuro);border-radius:24px;padding:8px 8px 12px;text-align:center}.sce .gi{flex-basis:250px}.sce figure:only-child{flex-basis:300px}
+.scenetta{display:block;width:100%;max-height:56vh;margin:auto}.sce figcaption{font-weight:800;font-size:18px;line-height:1.2}.sce figcaption b{display:block;font:400 28px/1.1 var(--t);color:var(--giallo);overflow-wrap:anywhere}
+.scenetta .cade{animation:cade 1.6s infinite alternate ease-in-out}.scenetta .cade:nth-child(2n){animation-delay:-.8s}.scenetta .salto{animation:salta .45s 8 alternate ease-out}.scenetta .falena{animation:falena 2.4s infinite alternate ease-in-out}.scenetta .spalle{transform-origin:160px 330px;animation:dondola 1.6s infinite alternate ease-in-out}
+.scenetta .salto{animation-name:saltino}@keyframes saltino{to{transform:translateY(-14px)}}@keyframes cade{from{transform:translateY(-8px)}to{transform:translateY(10px)}}@keyframes falena{to{transform:translate(22px,-34px) rotate(14deg)}}
+@media(min-width:800px) and (orientation:landscape){.tv .scenetta{height:60vh;max-height:60vh}.tv .sce .gi .scenetta{height:50vh}.tv .sce figcaption b{font-size:4.4vh}.tv .sce figcaption{font-size:2.8vh}}
+@media(prefers-reduced-motion:reduce){.scenetta *{animation:none!important}}
+@media(max-width:699px){.sce{gap:8px}.sce:has(figure:nth-child(3)) b{font-size:17px}.sce:has(figure:nth-child(3)) figcaption{font-size:14px}.scenetta{max-height:46vh}}

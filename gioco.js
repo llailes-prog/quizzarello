@@ -257,7 +257,7 @@ function scaletta() {
   }
   if (l.length && l[l.length - 1].k === 'classifica') l.pop();
   if (G.scommessa && molti) a({ k: 'verdetto', fin: noi ? 1 : 0 });
-  a({ k: 'fine', fin: 1 }); if (G.torneo) a({ k: 'cassa', fin: 1 }); return l;
+  a({ k: 'trionfo', fin: 1 }, { k: 'fine', fin: 1 }); if (G.torneo) a({ k: 'cassa', fin: 1 }, { k: 'sipario', fin: 1 }); return l;
 }
 
 function creaPartita(solo) {
@@ -322,6 +322,16 @@ function entra(p) {
     G.fase = 'scegli'; G.turno = s.id; G.scelta = -1; G.dice = chi ? 'Scegli la categoria. Le gemme mancanti valgono oro!' : frase('scelta', s.n); durata(chi ? 0 : 20);
   }
   if (p.k === 'cassa') cassa();
+  if (p.k === 'trionfo') { // chi vince in trionfo; nel barile solo chi è ultimo da solo e senza un punto
+    const l = punti(G), u = l[l.length - 1]; G.fase = 'trionfo'; durata(12);
+    G.scena = { v: l.filter(x => x.s === l[0].s).slice(0, 2).map(x => [x.n, x.av, num(x.s) + ' punti']), p: l.length > 1 && u.s <= 0 && l[0].s > 0 && l[l.length - 2].s > u.s ? [[u.n, u.av, '0 punti']] : [] };
+    G.dice = l.length > 1 && l[0].s === l[1].s ? frase('pari') : frase('fine', l[0].n) + (G.scena.p.length ? ` E ${u.n} torna a casa nel barile.` : '');
+  }
+  if (p.k === 'sipario') { // fine torneo: il salvadanaio più ricco e il più povero
+    const l = Object.values(leggiTorneo().g).filter(x => x.cap < TORNEO.capitale).sort((a, b) => b.sal - a.sal || b.v - a.v), u = l[l.length - 1]; G.fase = 'sipario'; durata(0);
+    G.scena = { v: l.filter(x => x.sal === l[0].sal && x.v === l[0].v).slice(0, 2).map(x => [x.n, x.av, euro(x.sal) + ' €Q']), p: l.length > 1 && u.sal < l[0].sal ? [[u.n, u.av, euro(u.sal) + ' €Q']] : [] };
+    G.dice = `${l[0].n} vince il torneo!` + (G.scena.p.length ? ` ${u.n}, invece, è al verde: fate una colletta!` : '');
+  }
   if (p.k === 'scommetti') { G.fase = 'scommetti'; G.dice = chi ? chi.n + ', chi vincerà stasera?' : frase('scommetti'); durata(chi ? 0 : 45); }
   if (p.k === 'verdetto') {
     const l = punti(G), capi = l.filter(x => x.s === l[0].s).map(x => x.id); G.esito2 = [];
@@ -421,8 +431,7 @@ function finale() {
   chiudiTorneo();
   const l = punti(G), a = [], dai = (t, p, d) => p && a.push([t, p.n, d]);
   G.fase = 'fine';
-  const pari = l.length > 1 && l[0].s === l[1].s;
-  G.dice = pari ? frase('pari') : frase('fine', l[0].n);
+  G.dice = 'E ora i premi: quelli seri e quelli molto meno seri.';
   const pr = PREMI[G.modo];
   a.push(['Premio', l[0].n, caso(pr[0])]);
   const chi = f => { const m = Math.max(...l.map(f)); return m > 0 ? l.find(p => f(p) === m) : null; };
@@ -447,7 +456,7 @@ function vista() {
     q: dom ? { c: G.q.c, t: G.q.t, o: G.q.o, via: G.q.via || 0, vf: G.q.vf || 0, fin: G.finale ? 1 : 0, ord: G.q.ord ? (G.fase === 'esito' ? G.q.ord : 1) : 0, anni: G.fase === 'esito' && G.q.anni || 0, mel: G.q.mel || 0, voto: G.q.voto || 0, ids: G.q.ids || 0, voti: G.fase === 'esito' && G.q.voti || 0 } : G.fase === 'segreto' ? { c: 9, t: G.per.t, o: G.per.o } : 0,
     ok: G.fase === 'esito' ? G.q.ok : -1, es: G.fase === 'esito' ? G.esiti : 0,
     fatto: G.fase === 'dom' ? Object.keys(G.ris) : G.fase === 'punta' ? Object.keys(G.bet) : G.fase === 'scommetti' ? Object.keys(G.scom) : [], cf: G.fase === 'punta' ? G.catFin : -1,
-    p: G.p.map(p => [p.id, p.n, p.av, p.s, p.g, p.x, p.f, vivo(p) ? 1 : 0, p.ko || 0]), sc: G.fase === 'verdetto' ? [G.capo, G.esito2] : 0, mt: G.meta || 0, ps: G.fase === 'scommetti' ? poste() : 0, to: vistaTorneo(), pr: G.fase === 'fine' ? G.premi : 0
+    p: G.p.map(p => [p.id, p.n, p.av, p.s, p.g, p.x, p.f, vivo(p) ? 1 : 0, p.ko || 0]), sc: G.fase === 'verdetto' ? [G.capo, G.esito2] : 0, mt: G.meta || 0, ps: G.fase === 'scommetti' ? poste() : 0, to: vistaTorneo(), sn: ['trionfo', 'sipario'].includes(G.fase) ? G.scena : 0, pr: G.fase === 'fine' ? G.premi : 0
   };
 }
 function aggiorna() { S = vista(); rete?.manda(S); mostra(); }
@@ -467,7 +476,7 @@ function presenti(l) { // la regia riceve l'elenco dei dispositivi collegati
     }
     const vecchio = G.p.find(p => (p.n.toLowerCase() === n.toLowerCase() || p.nd === n) && !gioc.some(z => z.id === p.id) && p.id !== me?.id);
     if (vecchio) { if (G.scom) for (const b of Object.values(G.scom)) if (b.su === vecchio.id) b.su = d.id; if (G.quote) G.quote = G.quote.map(x => x === vecchio.id ? d.id : x); for (const o of [G.ris, G.bet, G.esiti, G.scom]) if (o && o[vecchio.id] !== undefined) { o[d.id] = o[vecchio.id]; delete o[vecchio.id]; } if (G.turno === vecchio.id) G.turno = d.id; if (G.chi === vecchio.id) G.chi = d.id; if (G.q && G.q.ids) G.q.ids = G.q.ids.map(x => x === vecchio.id ? d.id : x); G.passi.forEach(x => { if (x.turno === vecchio.id) x.turno = d.id; if (x.chi === vecchio.id) x.chi = d.id; }); vecchio.id = d.id; vecchio.nd = n; vecchio.dv = d.av; cambia = true; }
-    else if (G.p.length < MAX && !['fine', 'cassa'].includes(G.fase)) {
+    else if (G.p.length < MAX && !['trionfo', 'fine', 'cassa', 'sipario'].includes(G.fase)) {
       let nome = n, k = 2; while (G.p.some(p => p.n.toLowerCase() === nome.toLowerCase())) nome = n.slice(0, 12) + ' ' + k++;
       const p = giocatore(d.id, nome, 0); veste(p, d.av); p.nd = n; G.p.push(p); cambia = true; SUONI.via();
     }
@@ -607,7 +616,7 @@ ${casa.gioco ? `<label class="c">Il tuo nome<input type="text" id="nome" maxleng
 <div class="gente">${casa.locali.map((g, i) => `<div>${animale(g.av)}${E(g.n)}<br>${bott('toglig', 'Togli', 'pic vuoto', `data-v="${i}"`)}</div>`).join('')}</div>
 ${PROFILI.length && casa.locali.length < MAX ? '<b>Tocca chi gioca</b>' + famiglia('famiglia', -1, casa.locali.map(g => g.av)) : ''}${casa.locali.length < MAX ? `<label class="c">Aggiungi giocatore<input type="text" id="nuovo" maxlength="14" autocomplete="off"></label>${bott('aggiungig', 'Aggiungi', 'due')}` : ''}</div>
 <div class="pan col">${opzioni(true)}</div><div class="fondo">${bott('viasolo', 'Si comincia', '', casa.locali.length ? '' : 'disabled')}</div></div>`;
-  const s = mem.leggi('partita', null), rip = s && s.G && !['fine', 'cassa'].includes(s.G.fase) && s.G.i >= 0 && Date.now() - s.quando < 6e6, albo = mem.leggi('albo', []);
+  const s = mem.leggi('partita', null), rip = s && s.G && !['fine', 'cassa', 'sipario'].includes(s.G.fase) && s.G.i >= 0 && Date.now() - s.quando < 6e6, albo = mem.leggi('albo', []);
   return `<div class="casa"><div class="palco">${palco()}</div><h1 style="position:absolute;clip-path:inset(50%)">Casa Quiz</h1>
 ${rip ? `<div class="pan riga"><span style="flex:1 1 200px">C'è una partita rimasta a metà.</span>${bott('riprendi', 'Riprendi', 'pic')}</div>` : ''}
 <div class="scelte"><button class="scelta" data-a="crea"><b>Crea una partita</b>Su TV, tablet o sul tuo telefono. Riceverai un codice per gli altri.</button>
@@ -673,6 +682,7 @@ function scena() {
   }
   if (S.f === 'classifica') return `<div class="tit" style="padding:0"><h2 style="font-size:clamp(30px,5vw,56px)">Classifica</h2></div>${classifica(io)}`;
   if (S.f === 'cassa') return tabellone(S.to, true);
+  if (S.f === 'trionfo' || S.f === 'sipario') { const quadro = (x, f, c) => `<figure class="${c}">${f}<figcaption><b>${E(x[0])}</b>${E(x[2])}</figcaption></figure>`; return `<div class="sce">${S.sn.v.map(x => quadro(x, trionfo(x[1], E(x[0])), 'su')).join('')}${S.sn.p.map(x => quadro(x, alVerde(x[1], E(x[0]), E(x[2])), 'gi')).join('')}</div>`; }
   if (S.f === 'fine') {
     const l = [...S.p].sort((a, b) => b[3] - a[3]), pod = (i) => l[i] ? `<div class="p${i}">${animale(l[i][2], i ? '' : 'festa')}${E(l[i][1])}<b>${1 + l.filter(z => z[3] > l[i][3]).length}</b></div>` : '';
     return `<div class="podio">${pod(1)}${pod(0)}${pod(2)}</div><div class="premi">${(S.pr || []).map((x, i) => `<div class="${i ? '' : 'oro'}"><b>${E(x[0])}: ${E(x[1])}</b>${E(x[2])}</div>`).join('')}</div>${classifica(io)}`;
@@ -707,7 +717,7 @@ function voto(q, es, p, m) {
 }
 // la faccia segue il gioco: esulta se indovina, si arrabbia se perde punti o sbaglia due volte di fila, resta di sasso se il tempo scade
 const umore = (e, p) => giusto(e) ? 'festa' : e[1] < 0 || p[8] > 1 && !S.q.voto ? 'rabbia' : S.q.voto ? (e[1] ? '' : 'oh') : e[0] === -1 || S.q.ord && !e[3] ? 'oh' : 'giu';
-const striscia = () => ['classifica', 'fine', 'cassa', 'passa', 'verdetto'].includes(S.f) ? '' : S.p.map(p => { const e = S.es && S.es[p[0]]; return `<div class="g ${S.fatto.includes(p[0]) ? 'fatto' : ''} ${p[7] ? '' : 'via'} ${e && giusto(e) ? 'giusto' : ''}">${animale(p[2], e && umore(e, p))}${E(p[1])}<span>${num(p[3])}</span></div>`; }).join('');
+const striscia = () => ['classifica', 'trionfo', 'fine', 'cassa', 'sipario', 'passa', 'verdetto'].includes(S.f) ? '' : S.p.map(p => { const e = S.es && S.es[p[0]]; return `<div class="g ${S.fatto.includes(p[0]) ? 'fatto' : ''} ${p[7] ? '' : 'via'} ${e && giusto(e) ? 'giusto' : ''}">${animale(p[2], e && umore(e, p))}${E(p[1])}<span>${num(p[3])}</span></div>`; }).join('');
 
 let mostrata = '';
 function mostra() {
@@ -722,7 +732,7 @@ ${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button d
   }
   $('.studio').dataset.f = S.f;
   const buoni = S.es ? Object.entries(S.es).filter(([id, e]) => id !== S.chi && giusto(e)).length : 0;
-  $('.pres .gino').dataset.u = S.f === 'fine' || S.f === 'cassa' ? 'festa' : S.f === 'esito' ? (buoni ? 'festa' : 'giu') : '';
+  $('.pres .gino').dataset.u = ['trionfo', 'fine', 'cassa', 'sipario'].includes(S.f) ? 'festa' : S.f === 'esito' ? (buoni ? 'festa' : 'giu') : '';
   const passo = S.n + S.f, m = mio.n === S.n ? mio : {}, k = [passo, S.cam, m.i, m.x, m.f, m.b, (m.o || []).join(''), casa.su, m.i !== undefined || S.f !== 'dom' ? '' : S.p.find(p => p[0] === me?.id)?.slice(5, 7)].join();
   if (!mostrata.startsWith(passo + ',')) {
     scade = Date.now() + num(S.resta); aperta = Date.now(); ultimoTic = 0;
@@ -732,15 +742,15 @@ ${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button d
     if (S.f === 'dom' && G && !S.q.mel) SUONI.via();
     if (S.f === 'esito') { const e = S.es[S.solo ? S.turno : me?.id]; e ? (giusto(e) ? SUONI.giusto() : SUONI.sbagliato()) : SUONI.rivela(); if (e && e[2]) coriandoli(40); try { if (e && !S.solo) navigator.vibrate?.(giusto(e) ? [60, 40, 60] : 200); } catch {} }
     if (S.f === 'punta') SUONI.suspense();
-    if (S.f === 'fine' || S.f === 'cassa' && S.to.n >= TORNEO.partite) { SUONI.trionfo(); coriandoli(220); }
+    if (S.f === 'trionfo' || S.f === 'sipario') { SUONI.trionfo(); coriandoli(220); }
     if (S.f !== 'dom') scrollTo(0, 0);
   } else if (S.pausa !== eraPausa) scade = Date.now() + num(S.resta);
   eraPausa = S.pausa;
   if (k !== mostrata) { mostrata = k; $('#scena').innerHTML = scena(); }
-  $('#prog').textContent = S.f === 'cassa' ? 'La cassa' : S.f === 'fine' ? 'Premiazione' : S.f === 'verdetto' ? 'Le scommesse' : S.mt ? `Si vince a ${S.mt}` : S.av[1] ? `Domanda ${Math.max(1, S.av[0])} di ${S.av[1]}` : '';
+  $('#prog').textContent = S.f === 'trionfo' ? 'Il trionfo' : S.f === 'sipario' ? 'Gran finale del torneo' : S.f === 'cassa' ? 'La cassa' : S.f === 'fine' ? 'Premiazione' : S.f === 'verdetto' ? 'Le scommesse' : S.mt ? `Si vince a ${S.mt}` : S.av[1] ? `Domanda ${Math.max(1, S.av[0])} di ${S.av[1]}` : '';
   const st = striscia(); if (st !== $('#strip').dataset.h) { $('#strip').dataset.h = st; $('#strip').innerHTML = st; }
   const bm = $('#bm'); bm.textContent = muto ? 'Audio: no' : 'Audio: sì'; if ($('#bv')) $('#bv').textContent = voceOn ? 'Voce: sì' : 'Voce: no';
-  const com = G ? (S.f === 'cassa' ? bott('rivincita', S.to.n >= TORNEO.partite ? 'Nuovo torneo' : 'Prossima partita', 'grande') : S.f === 'fine' ? (S.to ? bott('avanti', 'Vai alla cassa', 'grande') : bott('rivincita', 'Rivincita', 'grande')) : S.f === 'passa' ? bott('avanti', 'Ci sono!', 'grande') : (S.solo && ['scegli', 'punta', 'dom', 'segreto', 'scommetti'].includes(S.f)) ? '' : (S.f === 'dom' ? '' : S.f === 'segreto' || S.f === 'scommetti' ? bott('avanti', 'Salta', 'pic vuoto') : bott('avanti', 'Avanti', 'pic grande')) + (S.solo || !S.resta ? '' : bott('pausa', S.pausa ? 'Riprendi' : 'Pausa', 'pic vuoto'))) + bott('esci', 'Esci', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto');
+  const com = G ? (S.f === 'sipario' ? bott('rivincita', 'Nuovo torneo', 'grande') : S.f === 'cassa' ? (S.to.n >= TORNEO.partite ? bott('avanti', 'Gran finale', 'grande') : bott('rivincita', 'Prossima partita', 'grande')) : S.f === 'fine' ? (S.to ? bott('avanti', 'Vai alla cassa', 'grande') : bott('rivincita', 'Rivincita', 'grande')) : S.f === 'passa' ? bott('avanti', 'Ci sono!', 'grande') : (S.solo && ['scegli', 'punta', 'dom', 'segreto', 'scommetti'].includes(S.f)) ? '' : (S.f === 'dom' ? '' : S.f === 'segreto' || S.f === 'scommetti' ? bott('avanti', 'Salta', 'pic vuoto') : bott('avanti', 'Avanti', 'pic grande')) + (S.solo || !S.resta ? '' : bott('pausa', S.pausa ? 'Riprendi' : 'Pausa', 'pic vuoto'))) + bott('esci', 'Esci', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto');
   if (com !== $('#com').dataset.h) { $('#com').dataset.h = com; $('#com').innerHTML = com; }
   stato(); tempo();
 }
