@@ -384,6 +384,32 @@ Cambio! Entra {n}.
 Largo ai pollici di {n}.
 Turno di {n}. Silenzio in tribuna.
 Il testimone passa a {n}.
+@entra
+Ecco {n}! Fate spazio sul divano.
+Entra {n}, e lo studio si illumina!
+Un applauso per {n}! Anche due.
+{n} è fra noi. Nascondete i pasticcini.
+Guardate che ingresso, {n}!
+Signore e signori, {n}! In carne, ossa e telefono.
+Arriva {n}, con la faccia di chi vuole vincere.
+{n} in studio! La regia si agita.
+Largo a {n}! Che portamento!
+Finalmente {n}! Senza, non si poteva cominciare.
+Ed ecco {n}, direttamente dalla cucina!
+Occhio, c'è {n}. La gara si fa dura.
+{n}! Il pubblico in delirio, il gatto un po' meno.
+Che eleganza, {n}! Le ciabatte donano.
+Attenzione: {n} ha portato pure i rinforzi.
+Una leggenda varca la soglia: {n}!
+@verde
+{n} è al verde: fate una colletta!
+{n} ha finito gli spiccioli, ma non lo stile.
+A {n} resta il barile. Panoramico, però.
+{n} accetta offerte, anche in torrone.
+Il portafoglio di {n} fa l'eco.
+{n} ha investito tutto in simpatia.
+Per {n} niente soldi, ma un posto fisso a tavola.
+{n} torna a casa nel barile. Con dignità!
 @palio
 In palio ci sono {n} euro quiz. Finti, ma pesantissimi.
 Montepremi di {n} euro quiz! Il notaio è il gatto.
