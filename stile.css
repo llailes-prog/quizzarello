@@ -249,3 +249,19 @@ main{padding-top:8px}
 @media(min-width:800px) and (orientation:landscape){.tv .scenetta{height:60vh;max-height:60vh}.tv .sce .gi .scenetta{height:50vh}.tv .sce figcaption b{font-size:4.4vh}.tv .sce figcaption{font-size:2.8vh}}
 @media(prefers-reduced-motion:reduce){.scenetta *{animation:none!important}}
 @media(max-width:699px){.sce{gap:8px}.sce:has(figure:nth-child(3)) b{font-size:17px}.sce:has(figure:nth-child(3)) figcaption{font-size:14px}.scenetta{max-height:46vh}}
+
+/* chi gioca, conteggio e squadre */
+.avs.fam{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}.fam button{padding:4px 2px;border-width:3px}
+.conta{display:flex;align-items:center;gap:12px}.conta b{font:400 34px/1 var(--t);color:var(--giallo);min-width:1.4em;text-align:center}.conta .b{min-width:52px;font-size:26px;padding:4px 0}
+.manca{font-weight:800}.manca.ok{color:#7dffb0}
+.squadre{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.sq{background:var(--notte);border-radius:16px;padding:10px;min-width:0}.sq input{width:100%;margin-bottom:8px}
+.sq .gente{min-height:0;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}.sq .gente button{font-weight:800;font-size:14px;line-height:1.15;overflow-wrap:anywhere;padding:4px;border-radius:12px;background:var(--rosso)}
+.lobby .sq{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;opacity:.75}.lobby .sq.ok{opacity:1;outline:3px solid #7dffb0}
+.lobby .sq b,.sqs b{display:block}.lobby .sq b{font:400 22px/1.1 var(--t)}.lobby .sq small{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}.lobby .sq em{font-style:normal;font-weight:800;font-size:15px;color:var(--giallo)}.lobby .sq.ok em{color:#7dffb0}
+.sqs{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;text-align:left}.sqs:disabled{opacity:.5}
+.mem{display:block;font:700 14px/1.2 Nunito,sans-serif;opacity:.9;overflow-wrap:anywhere}
+@media(min-width:800px) and (orientation:landscape){.lobby .conta .b{min-height:38px;min-width:44px}.lobby .squadre{gap:1vh 10px}.lobby .sq{padding:.8vh 10px;grid-template-columns:7vh minmax(0,1fr)}.lobby .sq b{font-size:clamp(16px,2.8vh,26px)}.lobby .sq small,.lobby .sq em{font-size:clamp(13px,2vh,18px)}.lobby .col{gap:1vh}.tv .mem{font-size:clamp(13px,2vh,20px)}
+.tv .cassa.pieni{font-size:clamp(11px,1.75vh,20px);border-spacing:0 .15vh}.tv .cassa.pieni .av{width:2.4vh}.tv .cassa.pieni td{padding:0 12px}}
+@media(min-width:800px) and (max-height:600px) and (orientation:landscape){.lobby .com{position:sticky;bottom:0;background:linear-gradient(#0000,var(--notte) 35%);padding:4px 0}.lobby .com .b{min-height:40px;padding:4px 14px}.lobby .conta .b{min-height:30px;font-size:18px}.lobby .conta b{font-size:24px}.lobby h3{font-size:20px!important}.lobby p{font-size:13px}}
+@media(min-width:800px) and (orientation:landscape){.lobby .squadre:has(.sq:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}

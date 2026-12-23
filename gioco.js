@@ -175,8 +175,28 @@ const PREMI = {
 
 /* ---------- regia: vive sul dispositivo che crea la partita ---------- */
 let G = null, me = null, rete = null, S = null, inLinea = true, ruolo = '';
-const casa = { pagina: 'casa', codice: '', nome: mem.leggi('nome', ''), av: mem.leggi('av', Math.random() * 12 | 0), modo: 'normale', diff: 'giusta', lungo: 'completa', secondi: 20, manche: { cultura: true, conosci: true, voi: true, pop: true, tempo: true, motivi: true, vf: true, natale: true }, scommessa: true, meta: 0, torneo: false, tipo: 'quiz', gioco: false, locali: [] };
+const casa = { pagina: 'casa', codice: '', nome: mem.leggi('nome', ''), av: mem.leggi('av', Math.random() * 12 | 0), modo: 'normale', diff: 'giusta', lungo: 'completa', secondi: 20, manche: { cultura: true, conosci: true, voi: true, pop: true, tempo: true, motivi: true, vf: true, natale: true }, scommessa: true, meta: 0, torneo: false, tipo: 'quiz', gioco: false, locali: [], quanti: mem.leggi('quanti', 6), squadre: false, sqn: mem.leggi('sqn', 2), rosa: mem.leggi('rosa', []), nomi: mem.leggi('nomi', []) };
 { const m = new Date(); casa.manche.natale = m.getMonth() === 11 || (m.getMonth() === 0 && m.getDate() < 7); }
+
+/* ---------- chi gioca e squadre ---------- */
+const NOMI_SQ = ['Renne', 'Torroni', 'Pandori', 'Tombole', 'Befane', 'Zampogne'];
+const segnaRosa = () => { mem.scrivi('rosa', casa.rosa); mem.scrivi('quanti', casa.quanti); mem.scrivi('sqn', casa.sqn); };
+const nomeSq = i => (casa.nomi[i] || '').trim() || NOMI_SQ[i];
+// chi non ha squadra (o ne aveva una tolta) va in quella con meno persone
+function sistemaSq() {
+  const n = t => casa.rosa.filter(x => x.t === t).length;
+  for (const x of casa.rosa) if (!(x.t >= 0 && x.t < casa.sqn)) { x.t = -1; x.t = [...Array(casa.sqn).keys()].sort((a, b) => n(a) - n(b))[0]; }
+}
+// una squadra è un giocatore come gli altri, con dentro le persone: risponde il telefono del capitano
+function faiSquadre() {
+  const l = [];
+  for (let i = 0; i < casa.sqn; i++) {
+    const m = casa.rosa.filter(x => x.t === i).map(x => [x.n, x.av]); let n = nomeSq(i), k = 2;
+    while (l.some(q => q.n.toLowerCase() === n.toLowerCase())) n = nomeSq(i).slice(0, 12) + ' ' + k++;
+    if (!m.length) return null; l.push({ n, av: m[0][1], m });
+  }
+  return l;
+}
 
 const punti = G => [...G.p].sort((a, b) => b.s - a.s);
 const vivo = p => G.solo || p.on;
@@ -219,8 +239,8 @@ function chiudiTorneo() { // una volta sola, a partita finita: quote e premi si 
 function vistaTorneo() {
   if (!G.torneo || !['lobby', 'fine', 'cassa'].includes(G.fase)) return 0;
   let t = leggiTorneo(); const fine = G.fase !== 'lobby'; if (!fine && t.n >= TORNEO.partite) t = torneoVuoto();
-  if (!fine) G.p.forEach(p => iscritto(t, p));
-  const l = Object.values(t.g).sort((a, b) => b.sal - a.sal || b.v - a.v).slice(0, 14).map(x => [x.n, x.av, x.cap, x.sal, fine && G.vinti && G.vinti[conto(x.n)] || 0]);
+  // in attesa si vede solo chi c'è stasera; in cassa tutti quelli che hanno giocato almeno una partita
+  const l = (fine ? Object.values(t.g) : G.p.map(p => iscritto(t, p))).sort((a, b) => b.sal - a.sal || b.v - a.v).slice(0, 16).map(x => [x.n, x.av, x.cap, x.sal, fine && G.vinti && G.vinti[conto(x.n)] || 0]);
   return { n: t.n + (fine ? 0 : 1), l, pr: fine ? 0 : premiTorneo(Math.max(2, G.p.length)), q: G.p.length };
 }
 // partita lampo: quattro manche a rotazione, prima quelle che non si vedono da più tempo
@@ -261,15 +281,16 @@ function scaletta() {
 }
 
 function creaPartita(solo) {
-  G = { v: 1, id: nuovoId(), codice: solo ? '' : [...Array(4)].map(() => caso([...'ABCDEFGHLMNPRSTUVZ'])).join(''), da: Date.now(), solo, modo: casa.modo, diff: casa.diff, tipo: casa.tipo, lungo: casa.lungo, manche: { ...casa.manche }, scommessa: casa.scommessa, meta: casa.meta, torneo: casa.torneo, sec: casa.secondi, p: [], passi: [], i: -1, fase: 'lobby', n: 0, dice: '', fine: 0 };
-  if (solo) G.p = casa.locali.map(x => giocatore(nuovoId(), x.n, x.av));
+  const sq = casa.squadre ? faiSquadre() : 0, manche = { ...casa.manche }; if (sq) manche.conosci = manche.voi = false;
+  G = { v: 1, id: nuovoId(), codice: solo ? '' : [...Array(4)].map(() => caso([...'ABCDEFGHLMNPRSTUVZ'])).join(''), da: Date.now(), solo, modo: casa.modo, diff: casa.diff, tipo: sq ? 'quiz' : casa.tipo, lungo: casa.lungo, manche, sq, quanti: casa.quanti, rosa: casa.rosa.map(x => [x.n, x.av]), scommessa: casa.scommessa, meta: casa.meta, torneo: casa.torneo, sec: casa.secondi, p: [], passi: [], i: -1, fase: 'lobby', n: 0, dice: '', fine: 0 };
+  if (solo) G.p = (sq || casa.locali).map(x => giocatore(nuovoId(), x.n, x.av));
 }
 const avatar = v => { v = num(v) | 0; return v >= 0 && v < 12 + PROFILI.length ? v : 0; };
 // nome e personaggio si cambiano solo in attesa, prima che la partita cominci
 function rinomina(p, nome) { let n = nome, k = 2; while (G.p.some(x => x !== p && x.n.toLowerCase() === n.toLowerCase())) n = nome.slice(0, 12) + ' ' + k++; p.n = n; }
 // un personaggio di famiglia è di uno solo: chi arriva secondo riceve un animale libero
 function veste(p, av) {
-  p.dv = av; av = avatar(av); const presi = G.p.filter(x => x !== p).map(x => x.av);
+  p.dv = av; av = avatar(av); if (G.sq) return p.av = av; const presi = G.p.filter(x => x !== p).map(x => x.av);
   p.av = av > 11 && presi.includes(av) ? ANIMALI.map((_, i) => i).find(i => !presi.includes(i)) ?? 0 : av;
 }
 const suggerito = n => !n || PROFILI.some(x => x.n === n.replace(/ \d+$/, ''));
@@ -283,6 +304,7 @@ function comincia() {
   if (!G.p.length) return;
   if (G.tipo === 'noi' && G.p.filter(vivo).length < 2) return avviso('Per le domande su di voi servono almeno due giocatori.');
   if (G.tipo !== 'noi' && !Object.values(G.manche).some(Boolean)) return avviso('Scegli almeno una manche.');
+  if (G.sq && G.p.filter(vivo).length < 2) return avviso('Servono almeno due squadre collegate.');
   if (G.torneo && G.p.filter(vivo).length < 2) return avviso('Per il torneo servono almeno due giocatori.');
   G.scom = {}; G.arrivo = 0; G.pagato = 0; G.vinti = 0;
   G.p = G.p.filter(vivo);
@@ -325,10 +347,12 @@ function entra(p) {
   if (p.k === 'trionfo') { // chi vince in trionfo; nel barile solo chi è ultimo da solo e senza un punto
     const l = punti(G), u = l[l.length - 1]; G.fase = 'trionfo'; durata(12);
     G.scena = { v: l.filter(x => x.s === l[0].s).slice(0, 2).map(x => [x.n, x.av, num(x.s) + ' punti']), p: l.length > 1 && u.s <= 0 && l[0].s > 0 && l[l.length - 2].s > u.s ? [[u.n, u.av, '0 punti']] : [] };
-    G.dice = l.length > 1 && l[0].s === l[1].s ? frase('pari') : frase('fine', l[0].n) + (G.scena.p.length ? ` E ${u.n} torna a casa nel barile.` : '');
+    const sq = G.sq && !(l.length > 1 && l[0].s === l[1].s) && G.sq.find(q => q.n === l[0].n);
+    if (sq) { G.scena.v = sq.m.slice(0, 3).map(m => [m[0], m[1], sq.n]); if (G.scena.v.length > 2) G.scena.p = []; }
+    G.dice = sq ? `Vince la squadra ${sq.n}: ${sq.m.map(m => m[0]).join(', ')}!` : l.length > 1 && l[0].s === l[1].s ? frase('pari') : frase('fine', l[0].n) + (G.scena.p.length ? ` E ${u.n} torna a casa nel barile.` : '');
   }
   if (p.k === 'sipario') { // fine torneo: il salvadanaio più ricco e il più povero
-    const l = Object.values(leggiTorneo().g).filter(x => x.cap < TORNEO.capitale).sort((a, b) => b.sal - a.sal || b.v - a.v), u = l[l.length - 1]; G.fase = 'sipario'; durata(0);
+    const l = Object.values(leggiTorneo().g).filter(x => x.cap < TORNEO.capitale).sort((a, b) => b.sal - a.sal || b.v - a.v || b.cap - a.cap), u = l[l.length - 1]; G.fase = 'sipario'; durata(0);
     G.scena = { v: l.filter(x => x.sal === l[0].sal && x.v === l[0].v).slice(0, 2).map(x => [x.n, x.av, euro(x.sal) + ' €Q']), p: l.length > 1 && u.sal < l[0].sal ? [[u.n, u.av, euro(u.sal) + ' €Q']] : [] };
     G.dice = `${l[0].n} vince il torneo!` + (G.scena.p.length ? ` ${u.n}, invece, è al verde: fate una colletta!` : '');
   }
@@ -447,6 +471,11 @@ function finale() {
   const albo = mem.leggi('albo', []); albo.unshift([l[0].n, l[0].s, new Date().toLocaleDateString('it-IT')]); mem.scrivi('albo', albo.slice(0, 20));
 }
 
+// chi era segnato fra i presenti e non si è ancora collegato
+function mancanti() {
+  const c = G.p.map(p => p.n.toLowerCase());
+  return (G.rosa || []).filter(x => !c.includes(x[0].toLowerCase()) && !(x[1] > 11 && G.p.some(p => p.av === x[1]))).slice(0, Math.max(0, G.quanti - G.p.length));
+}
 function vista() {
   const dom = G.fase === 'dom' || G.fase === 'esito';
   const tot = G.passi.filter(p => p.k === 'dom').length, fatte = G.passi.slice(0, G.i + 1).filter(p => p.k === 'dom').length;
@@ -456,7 +485,7 @@ function vista() {
     q: dom ? { c: G.q.c, t: G.q.t, o: G.q.o, via: G.q.via || 0, vf: G.q.vf || 0, fin: G.finale ? 1 : 0, ord: G.q.ord ? (G.fase === 'esito' ? G.q.ord : 1) : 0, anni: G.fase === 'esito' && G.q.anni || 0, mel: G.q.mel || 0, voto: G.q.voto || 0, ids: G.q.ids || 0, voti: G.fase === 'esito' && G.q.voti || 0 } : G.fase === 'segreto' ? { c: 9, t: G.per.t, o: G.per.o } : 0,
     ok: G.fase === 'esito' ? G.q.ok : -1, es: G.fase === 'esito' ? G.esiti : 0,
     fatto: G.fase === 'dom' ? Object.keys(G.ris) : G.fase === 'punta' ? Object.keys(G.bet) : G.fase === 'scommetti' ? Object.keys(G.scom) : [], cf: G.fase === 'punta' ? G.catFin : -1,
-    p: G.p.map(p => [p.id, p.n, p.av, p.s, p.g, p.x, p.f, vivo(p) ? 1 : 0, p.ko || 0]), sc: G.fase === 'verdetto' ? [G.capo, G.esito2] : 0, mt: G.meta || 0, ps: G.fase === 'scommetti' ? poste() : 0, to: vistaTorneo(), sn: ['trionfo', 'sipario'].includes(G.fase) ? G.scena : 0, pr: G.fase === 'fine' ? G.premi : 0
+    p: G.p.map(p => [p.id, p.n, p.av, p.s, p.g, p.x, p.f, vivo(p) ? 1 : 0, p.ko || 0]), sc: G.fase === 'verdetto' ? [G.capo, G.esito2] : 0, mt: G.meta || 0, ps: G.fase === 'scommetti' ? poste() : 0, to: vistaTorneo(), sq: G.sq ? G.sq.map(q => [q.n, q.av, q.m]) : 0, att: G.fase === 'lobby' && !G.sq && !G.solo ? [G.quanti, mancanti()] : 0, sn: ['trionfo', 'sipario'].includes(G.fase) ? G.scena : 0, pr: G.fase === 'fine' ? G.premi : 0
   };
 }
 function aggiorna() { S = vista(); rete?.manda(S); mostra(); }
@@ -466,21 +495,24 @@ function presenti(l) { // la regia riceve l'elenco dei dispositivi collegati
   if (!G || G.solo) return;
   const vivi = new Set(me ? [me.id] : []); let cambia = false;
   const gioc = l.filter(d => d && d.ruolo === 'gioca' && typeof d.id === 'string' && /^[a-z0-9]{3,12}$/.test(d.id));
-  for (const d of gioc) {
+  for (let d of gioc) {
+    if (G.sq) { const q = G.sq[d.sq]; if (!q) continue; d = { ...d, nome: q.n, av: q.av }; }
     const n = String(d.nome || '').trim().slice(0, 14); if (!n) continue;
     vivi.add(d.id);
     const suo = G.p.find(p => p.id === d.id);
     if (suo) {
-      if (G.fase === 'lobby' && suo.nd !== undefined) { if (suo.nd !== n) { suo.nd = n; rinomina(suo, n); cambia = true; } if (suo.dv !== d.av) { veste(suo, d.av); cambia = true; } }
+      if (G.fase === 'lobby' && suo.nd !== undefined) { if (suo.nd !== n && G.sq && G.p.some(p => p !== suo && p.n === n)) continue; if (suo.nd !== n) { suo.nd = n; rinomina(suo, n); cambia = true; } if (suo.dv !== d.av) { veste(suo, d.av); cambia = true; } }
       continue;
     }
     const vecchio = G.p.find(p => (p.n.toLowerCase() === n.toLowerCase() || p.nd === n) && !gioc.some(z => z.id === p.id) && p.id !== me?.id);
     if (vecchio) { if (G.scom) for (const b of Object.values(G.scom)) if (b.su === vecchio.id) b.su = d.id; if (G.quote) G.quote = G.quote.map(x => x === vecchio.id ? d.id : x); for (const o of [G.ris, G.bet, G.esiti, G.scom]) if (o && o[vecchio.id] !== undefined) { o[d.id] = o[vecchio.id]; delete o[vecchio.id]; } if (G.turno === vecchio.id) G.turno = d.id; if (G.chi === vecchio.id) G.chi = d.id; if (G.q && G.q.ids) G.q.ids = G.q.ids.map(x => x === vecchio.id ? d.id : x); G.passi.forEach(x => { if (x.turno === vecchio.id) x.turno = d.id; if (x.chi === vecchio.id) x.chi = d.id; }); vecchio.id = d.id; vecchio.nd = n; vecchio.dv = d.av; cambia = true; }
+    else if (G.sq && G.p.some(p => p.n === n)) continue;
     else if (G.p.length < MAX && !['trionfo', 'fine', 'cassa', 'sipario'].includes(G.fase)) {
       let nome = n, k = 2; while (G.p.some(p => p.n.toLowerCase() === nome.toLowerCase())) nome = n.slice(0, 12) + ' ' + k++;
       const p = giocatore(d.id, nome, 0); veste(p, d.av); p.nd = n; G.p.push(p); cambia = true; SUONI.via();
     }
   }
+  if (G.fase === 'lobby' && G.quanti < G.p.length) G.quanti = G.p.length;
   for (const p of G.p) if (p.on !== vivi.has(p.id)) { p.on = vivi.has(p.id); cambia = true; }
   if (G.fase === 'lobby') G.p = G.p.filter(p => p.on);
   reazioni(l);
@@ -510,7 +542,7 @@ function gioca(patch) { // azione del giocatore di questo telefono
   else spedisci();
   mostra();
 }
-const spedisci = () => rete?.manda({ ruolo: 'gioca', id: me.id, nome: me.nome, av: me.av, a: mio, r: me.r || 0 });
+const spedisci = () => rete?.manda({ ruolo: 'gioca', id: me.id, nome: me.nome, av: me.av, a: mio, r: me.r || 0, sq: me.sq ?? -1 });
 let voltiVisti = new Map();
 function reazioni(l) {
   l = l.map(d => d?.ruolo === 'regia' && Array.isArray(d.re) ? { ruolo: 'gioca', id: 'regia', r: d.re, nome: d.re[2] } : d);
@@ -540,7 +572,8 @@ async function entraPartita() {
   mem.scrivi('nome', n); mem.scrivi('av', casa.av);
   const v = mem.leggi('ingresso', null);
   me = { id: v && v.c === c && Date.now() - v.t < 6e7 ? v.id : nuovoId(), nome: n, av: casa.av };
-  mem.scrivi('ingresso', { c, id: me.id, t: Date.now(), nome: n });
+  if (v && v.id === me.id) me.sq = v.sq ?? null;
+  mem.scrivi('ingresso', { c, id: me.id, t: Date.now(), nome: n, sq: me.sq ?? null });
   ruolo = 'gioca'; casa.pagina = 'attesa'; mostra();
   try {
     rete = await apriRete(c, me.id, daRegia, linea); spedisci();
@@ -569,7 +602,21 @@ function stato() {
 const bott = (a, t, c = '', x = '') => `<button class="b ${c}" data-a="${a}" ${x}>${t}</button>`;
 const seg = (k, opz) => `<div class="seg">${opz.map(([v, t]) => `<button data-a="opz" data-k="${k}" data-v="${v}" aria-pressed="${String(casa[k]) === String(v)}">${t}</button>`).join('')}</div>`;
 const famiglia = (k, sel, presi = []) => PROFILI.length ? `<div class="avs fam">${PROFILI.map((p, i) => `<button data-a="${k}" data-v="${i + 12}" aria-pressed="${i + 12 === sel}" ${presi.includes(i + 12) ? 'disabled' : ''}>${animale(i + 12)}${E(p.n)}${presi.includes(i + 12) ? '<small>preso</small>' : ''}</button>`).join('')}</div>` : '';
-const sceltaAv = (sel, k = 'av', presi) => `${famiglia(k, sel, presi)}<div class="avs">${ANIMALI.map((a, i) => `<button data-a="${k}" data-v="${i}" aria-pressed="${i === sel}" aria-label="${a[0]}">${animale(i)}</button>`).join('')}</div>`;
+const sceltaAv = (sel, k = 'av', presi) => `${famiglia(k, sel, presi)}<details class="bestie" ${casa.bestie ? 'open' : ''}><summary>Oppure un animale${sel < 12 ? ': ' + E(ANIMALI[sel][0]) : ''}</summary><div class="avs">${ANIMALI.map((a, i) => `<button data-a="${k}" data-v="${i}" aria-pressed="${i === sel}" aria-label="${a[0]}">${animale(i)}</button>`).join('')}</div></details>`;
+const contatore = (k, v, min, max) => `<div class="conta">${bott('conta', '−', 'pic', `data-k="${k}" data-v="-1" aria-label="Uno in meno" ${v <= min ? 'disabled' : ''}`)}<b>${num(v)}</b>${bott('conta', '+', 'pic', `data-k="${k}" data-v="1" aria-label="Uno in più" ${v >= max ? 'disabled' : ''}`)}</div>`;
+function chiGioca() { // elenco da toccare: personaggi di famiglia più eventuali ospiti
+  const c = n => casa.rosa.some(x => x.n === n), osp = casa.rosa.filter(x => !PROFILI.some(p => p.n === x.n));
+  return `<div class="avs fam">${PROFILI.map((p, i) => `<button data-a="chic" data-v="${E(p.n)}" aria-pressed="${c(p.n)}">${animale(i + 12)}${E(p.n)}</button>`).join('')}${osp.map(x => `<button data-a="chic" data-v="${E(x.n)}" aria-pressed="true">${animale(x.av)}${E(x.n)}</button>`).join('')}</div><label class="c">Manca qualcuno? Scrivi il nome<input type="text" id="ospite" maxlength="14" autocomplete="off"></label>${bott('ospite', 'Aggiungi', 'pic due')}`;
+}
+function comeSiGioca(solo) {
+  const sq = casa.squadre;
+  return `<div class="op"><b>Si gioca</b>${seg('squadre', [[false, 'Ognuno per sé'], [true, 'A squadre']])}${sq ? '<p class="small">Una risposta per squadra, decisa insieme.' + (solo ? ' Vi passate il telefono.' : ' Basta il telefono del capitano.') + '</p>' : ''}</div>
+${sq ? `<div class="op"><b>Chi gioca? ${casa.rosa.length ? 'Siete in ' + casa.rosa.length : 'Toccate i presenti'}</b>${chiGioca()}</div>
+<div class="op"><b>Quante squadre?</b>${contatore('sqn', casa.sqn, 2, 6)}${bott('sorteggia', 'Sorteggia le squadre', 'pic due', casa.rosa.length ? '' : 'disabled')}<p class="small">Per spostare qualcuno a mano, toccalo: passa alla squadra dopo.</p>
+<div class="squadre">${[...Array(casa.sqn).keys()].map(i => `<div class="sq"><input type="text" data-sq="${i}" maxlength="14" autocomplete="off" aria-label="Nome della squadra ${i + 1}" value="${E(nomeSq(i))}"><div class="gente">${casa.rosa.map((x, j) => x.t === i ? `<button data-a="sposta" data-v="${j}">${animale(x.av)}${E(x.n)}</button>` : '').join('') || '<p class="small">Ancora nessuno</p>'}</div></div>`).join('')}</div></div>`
+    : solo ? '' : `<div class="op"><b>Quanti giocate?</b>${contatore('quanti', casa.quanti, 2, 20)}${casa.quanti > MAX ? `<p class="small">Fino a ${MAX} si gioca ognuno per sé. Oltre, conviene fare le squadre.</p>${bott('opz', 'Gioca a squadre', 'pic due', 'data-k="squadre" data-v="true"')}` : ''}
+<details class="chi" ${casa.chi ? 'open' : ''}><summary>Segna chi c'è${casa.rosa.length ? ': ' + casa.rosa.length : ' (se vuoi)'}</summary><div class="col"><p class="small">Così in attesa si vede chi manca.</p>${chiGioca()}</div></details></div>`}`;
+}
 const MODI = { ragazzi: 'Domande più semplici, adatte anche ai più giovani.', normale: 'Domande per tutta la famiglia.', adulti: 'Domande per tutti, più una manche maliziosa, mai esplicita. Solo se non ci sono minori.' };
 
 const MANCHE = { cultura: 'Cultura generale', conosci: 'Quanto mi conosci?', voi: 'Chi tra voi...', pop: 'Pop e pettegolezzi', tempo: 'Viaggio nel tempo', motivi: 'Motivetti', vf: 'Vero o falso', natale: 'Natale' };
@@ -581,16 +628,16 @@ function minuti(solo) { // stima con sei giocatori
   return Math.max(5, Math.round(d * .5 / 5) * 5 + 5);
 }
 function opzioni(solo) {
-  const quiz = casa.tipo !== 'noi', t = minuti(solo);
+  const quiz = casa.squadre || casa.tipo !== 'noi', t = minuti(solo);
   const tt = leggiTorneo(), corso = tt.n > 0 && tt.n < TORNEO.partite;
-  return `<div class="op"><b>Torneo</b>${seg('torneo', [[false, 'Partita singola'], [true, 'Euro quiz']])}${casa.torneo ? `<p class="small">Soldi finti: 10 euro quiz a testa, 2 a partita, 5 partite. Chi ha il salvadanaio più ricco vince.${corso ? ` In corso: tocca alla partita ${tt.n + 1} di ${TORNEO.partite}.` : ''}</p>${corso ? bott('ricomincia', casa.sicuro ? 'Tocca ancora per azzerare' : 'Ricomincia il torneo da capo', 'pic due') : ''}` : ''}</div>
-<div class="op"><b>Partita</b>${seg('tipo', [['quiz', 'Quiz completo'], ['noi', 'Solo domande su di noi']])}</div>
+  return `${casa.squadre ? '' : `<div class="op"><b>Torneo</b>${seg('torneo', [[false, 'Partita singola'], [true, 'Euro quiz']])}${casa.torneo ? `<p class="small">Soldi finti: 10 euro quiz a testa, 2 a partita, 5 partite. Chi ha il salvadanaio più ricco vince.${corso ? ` In corso: tocca alla partita ${tt.n + 1} di ${TORNEO.partite}.` : ''}</p>${corso ? bott('ricomincia', casa.sicuro ? 'Tocca ancora per azzerare' : 'Ricomincia il torneo da capo', 'pic due') : ''}` : ''}</div>
+<div class="op"><b>Partita</b>${seg('tipo', [['quiz', 'Quiz completo'], ['noi', 'Solo domande su di noi']])}</div>`}
 <div class="op"><b>Domande</b>${seg('modo', [['ragazzi', 'Ragazzi'], ['normale', 'Normale'], ['adulti', 'Solo adulti']])}<p class="small">${MODI[casa.modo]}</p></div>
 ${quiz ? `<div class="op"><b>Difficoltà</b>${seg('diff', [['leggera', 'Leggera'], ['giusta', 'Media'], ['tosta', 'Tosta']])}</div>
-<div class="op"><b>Manche</b><div class="seg chips">${Object.entries(MANCHE).filter(([k]) => !solo || k !== 'voi').map(([k, n]) => `<button data-a="manche" data-v="${k}" aria-pressed="${!!casa.manche[k]}">${n}</button>`).join('')}</div><p class="small">Tocca per accendere o spegnere.</p></div>` : ''}
+<div class="op"><b>Manche</b><div class="seg chips">${Object.entries(MANCHE).filter(([k]) => (!solo || k !== 'voi') && !(casa.squadre && (k === 'voi' || k === 'conosci'))).map(([k, n]) => `<button data-a="manche" data-v="${k}" aria-pressed="${!!casa.manche[k]}">${n}</button>`).join('')}</div><p class="small">Tocca per accendere o spegnere.</p></div>` : ''}
 <div class="op"><b>Durata</b>${seg('lungo', [['lampo', 'Lampo'], ['breve', 'Breve'], ['completa', 'Completa']])}${t ? `<p class="small">${casa.lungo === 'lampo' ? 'Quattro manche a rotazione. ' : ''}Circa ${t} minuti in sei${casa.torneo ? ', a partita' : ''}.</p>` : ''}</div>
 <details id="altre" ${casa.altre ? 'open' : ''}><summary>Altre opzioni: scommessa, traguardo, tempo</summary><div class="col">
-<div class="op"><b>Scommessa iniziale</b>${seg('scommessa', [[true, 'Sì'], [false, 'No']])}<p class="small">All'inizio si punta su chi vincerà. Da tre giocatori in su.</p></div>
+<div class="op"><b>Scommessa iniziale</b>${seg('scommessa', [[true, 'Sì'], [false, 'No']])}<p class="small">All'inizio si punta su chi vincerà. Da tre ${casa.squadre ? 'squadre' : 'giocatori'} in su.</p></div>
 <div class="op"><b>La partita finisce</b>${seg('meta', [[0, 'A fine manche'], [3000, 'A 3000 punti'], [5000, 'A 5000 punti']])}<p class="small">Con il traguardo, appena qualcuno ci arriva si va al gran finale.</p></div>
 <div class="op"><b>Tempo per rispondere</b>${seg('secondi', [[15, '15 secondi'], [20, '20 secondi'], [30, '30 secondi']])}</div></div></details>`;
 }
@@ -607,15 +654,15 @@ function pagina() {
   if (p === 'attesa') return `<div class="tit" style="margin:auto"><div style="width:150px;margin:auto">${gino(true)}</div><h1>Un attimo...</h1><p>Accendo le luci dello studio.</p>${bott('casa', 'Annulla', 'pic vuoto')}</div>`;
   if (p === 'crea') return `<div class="casa" style="max-width:640px"><div class="riga">${indietro}<h2 style="font-size:32px">Nuova partita</h2></div>
 <div class="pan col"><div class="op"><b>Questo dispositivo</b>${seg('gioco', [[false, 'Fa da schermo (TV, tablet)'], [true, 'È il mio telefono, gioco']])}<p class="small">${casa.gioco ? 'Solo telefoni: ognuno vede domande e risposte sul suo.' : 'Le domande appaiono qui, le risposte si danno dai telefoni.'}</p></div>
-${casa.gioco ? `<label class="c">Il tuo nome<input type="text" id="nome" maxlength="14" autocomplete="off" value="${E(casa.nome)}"></label>${sceltaAv(casa.av)}` : ''}${opzioni()}</div>${nostre()}<div class="fondo">${bott('apri', 'Apri lo studio')}</div></div>`;
+${comeSiGioca()}${casa.gioco && !casa.squadre ? `<label class="c">Il tuo nome<input type="text" id="nome" maxlength="14" autocomplete="off" value="${E(casa.nome)}"></label>${sceltaAv(casa.av)}` : ''}${opzioni()}</div>${nostre()}<div class="fondo">${bott('apri', 'Apri lo studio')}</div></div>`;
   if (p === 'entra') return `<div class="casa" style="max-width:560px"><div class="riga">${indietro}<h2 style="font-size:32px">Entra nella partita</h2></div>
 <div class="pan col"><label class="c">Codice sullo schermo<input type="text" id="codice" maxlength="4" autocomplete="off" autocapitalize="characters" value="${E(casa.codice)}"></label>
 <label class="c">Il tuo nome<input type="text" id="nome" maxlength="14" autocomplete="off" value="${E(casa.nome)}"></label><b>Il tuo personaggio</b>${sceltaAv(casa.av)}</div><div class="fondo">${bott('entra', 'Entra')}</div></div>`;
   if (p === 'solo') return `<div class="casa" style="max-width:640px"><div class="riga">${indietro}<h2 style="font-size:32px">Un telefono solo</h2></div>
-<div class="pan col"><p>Vi passate il telefono: a ogni turno uno sceglie la categoria e risponde.</p>
+<div class="pan col">${comeSiGioca(true)}${casa.squadre ? '' : `<p>Vi passate il telefono: a ogni turno uno sceglie la categoria e risponde.</p>
 <div class="gente">${casa.locali.map((g, i) => `<div>${animale(g.av)}${E(g.n)}<br>${bott('toglig', 'Togli', 'pic vuoto', `data-v="${i}"`)}</div>`).join('')}</div>
-${PROFILI.length && casa.locali.length < MAX ? '<b>Tocca chi gioca</b>' + famiglia('famiglia', -1, casa.locali.map(g => g.av)) : ''}${casa.locali.length < MAX ? `<label class="c">Aggiungi giocatore<input type="text" id="nuovo" maxlength="14" autocomplete="off"></label>${bott('aggiungig', 'Aggiungi', 'due')}` : ''}</div>
-<div class="pan col">${opzioni(true)}</div><div class="fondo">${bott('viasolo', 'Si comincia', '', casa.locali.length ? '' : 'disabled')}</div></div>`;
+${PROFILI.length && casa.locali.length < MAX ? '<b>Tocca chi gioca</b>' + famiglia('famiglia', -1, casa.locali.map(g => g.av)) : ''}${casa.locali.length < MAX ? `<label class="c">Aggiungi giocatore<input type="text" id="nuovo" maxlength="14" autocomplete="off"></label>${bott('aggiungig', 'Aggiungi', 'due')}` : ''}`}</div>
+<div class="pan col">${opzioni(true)}</div><div class="fondo">${bott('viasolo', 'Si comincia', '', casa.squadre || casa.locali.length ? '' : 'disabled')}</div></div>`;
   const s = mem.leggi('partita', null), rip = s && s.G && !['fine', 'cassa', 'sipario'].includes(s.G.fase) && s.G.i >= 0 && Date.now() - s.quando < 6e6, albo = mem.leggi('albo', []);
   return `<div class="casa"><div class="palco">${palco()}</div><h1 style="position:absolute;clip-path:inset(50%)">Casa Quiz</h1>
 ${rip ? `<div class="pan riga"><span style="flex:1 1 200px">C'è una partita rimasta a metà.</span>${bott('riprendi', 'Riprendi', 'pic')}</div>` : ''}
@@ -626,18 +673,31 @@ ${albo.length ? `<div class="pan"><h3 style="font-size:24px">Albo d'oro</h3>${al
 }
 
 const indirizzo = () => location.href.split('#')[0] + '#' + S.cod;
+const membri = n => { const q = S.sq && S.sq.find(x => x[0] === n); return q ? `<small class="mem">${q[2].map(m => E(m[0])).join(', ')}</small>` : ''; };
+const delSq = q => S.p.find(x => x[1] === q[0]);
+function scegliSq() {
+  return `<div class="casa" style="max-width:560px"><h2 style="font-size:32px">Di che squadra sei?</h2><p>Risponde un telefono solo per squadra: quello del capitano.</p>
+${S.sq.map((q, i) => { const p = delSq(q), presa = p && p[7] && p[0] !== me.id; return `<button class="scelta sqs" data-a="sq" data-v="${i}" ${presa ? 'disabled' : ''}>${animale(q[1])}<span><b>${E(q[0])}</b>${q[2].map(m => E(m[0])).join(', ')}${presa ? '<br>Ha già il suo telefono' : ''}</span></button>`; }).join('')}
+<div class="riga">${bott('guarda', 'Guardo e basta', 'pic due')}${bott('esci', 'Esci', 'pic vuoto')}</div></div>`;
+}
+function presenze() {
+  if (S.sq) { const ok = S.sq.filter(q => delSq(q)).length; return `<h3 style="font-size:26px">Squadre pronte: ${ok} di ${S.sq.length}</h3><div class="squadre">${S.sq.map(q => `<div class="sq ${delSq(q) ? 'ok' : ''}">${animale(q[1])}<span><b>${E(q[0])}</b><small>${q[2].map(m => E(m[0])).join(', ')}</small><em>${delSq(q) ? 'Pronta' : 'Manca il capitano'}</em></span></div>`).join('')}</div>`; }
+  const [tot, chi] = S.att, m = tot - S.p.length;
+  return `<div class="riga"><h3 style="font-size:26px;flex:1">In studio: ${S.p.length} di ${num(tot)}</h3>${G ? contatore('quanti', tot, Math.max(1, S.p.length), MAX) : ''}</div>${m > 0 ? `<p class="manca">${m === 1 ? 'Ne manca uno' : 'Ne mancano ' + num(m)}${chi.length ? ': ' + chi.map(x => E(x[0])).join(', ') : ''}</p>` : '<p class="manca ok">Ci siete tutti!</p>'}${S.to ? tabellone(S.to) : `<div class="gente">${S.p.map(p => `<div>${animale(p[2])}${E(p[1])}</div>`).join('')}${chi.map(x => `<div class="via">${animale(x[1])}${E(x[0])}</div>`).join('')}</div>`}`;
+}
 function lobby() {
+  const tutti = S.sq ? S.sq.every(delSq) : S.p.length >= S.att[0], sq = S.sq && me ? S.sq[me.sq] : 0;
   const mioP = me && pp(me.id);
   let qr = '';
   if (!inClaude() && location.protocol.startsWith('http')) { const q = qrcode(0, 'M'); q.addData(indirizzo()); q.make(); qr = `<div class="qr">${q.createSvgTag({ scalable: true, margin: 1 })}</div>`; }
-  return `<div class="lobby"><div class="largo pres">${gino()}<div class="fum">${G ? 'Benvenuti! Prendete posto: ' + (qr ? 'inquadrate il codice o scrivete le quattro lettere.' : 'aprite Casa Quiz sul telefono e scrivete le quattro lettere.') : mioP && mioP[2] !== me.av && PROFILI[me.av - 12] ? E(PROFILI[me.av - 12].n) + ' è già preso: scegli un altro personaggio!' : 'Sei in studio! Aspettiamo gli altri, poi si parte.'}</div></div>
+  return `<div class="lobby"><div class="largo pres">${gino()}<div class="fum">${G && tutti ? 'Ci siamo tutti! Quando volete, si comincia.' : G ? `${S.sq ? 'Benvenuti!' : S.p.length ? `Siete ${S.p.length} su ${num(S.att[0])}.` : `Vi aspetto in ${num(S.att[0])}!`} Prendete posto: ` + (qr ? 'inquadrate il codice o scrivete le quattro lettere.' : 'aprite Casa Quiz sul telefono e scrivete le quattro lettere.') : sq ? 'Sei il capitano della squadra ' + E(sq[0]) + '. Decidete insieme e rispondi tu!' : !S.sq && mioP && mioP[2] !== me.av && PROFILI[me.av - 12] ? E(PROFILI[me.av - 12].n) + ' è già preso: scegli un altro personaggio!' : 'Sei in studio! Aspettiamo gli altri, poi si parte.'}</div></div>
 <div class="pan col"><p style="text-align:center;font-weight:800">Codice della partita</p><div class="cod">${E(S.cod)}</div>${qr}</div>
-<div class="pan col" style="align-content:start"><h3 style="font-size:26px">In studio: ${S.p.length}</h3>${S.to ? tabellone(S.to) : `<div class="gente">${S.p.map(p => `<div>${animale(p[2])}${E(p[1])}</div>`).join('')}</div>`}</div>
-<div class="largo com">${G ? bott('via', 'Si comincia!', '', S.p.length ? '' : 'disabled') : ''}${mioP ? bott('tu', 'Cambia personaggio', G ? 'pic vuoto' : 'pic') : ''}${G ? bott('voce', voceOn ? 'Voce: sì' : 'Voce: no', 'pic vuoto') : ''}${bott('esci', 'Esci', 'pic vuoto')}</div><p id="linea" class="largo nota"></p></div>`;
+<div class="pan col" style="align-content:start">${presenze()}</div>
+<div class="largo com">${G ? bott('via', tutti ? 'Si comincia!' : 'Comincia lo stesso', tutti ? '' : 'due', S.p.length ? '' : 'disabled') : ''}${S.sq && me ? bott('sq', sq ? 'Cambia squadra' : 'Scegli la squadra', 'pic vuoto', 'data-v=""') : ''}${mioP && !S.sq ? bott('tu', 'Cambia personaggio', G ? 'pic vuoto' : 'pic') : ''}${G ? bott('voce', voceOn ? 'Voce: sì' : 'Voce: no', 'pic vuoto') : ''}${bott('esci', 'Esci', 'pic vuoto')}</div><p id="linea" class="largo nota"></p></div>`;
 }
 
 const gemme = g => `<div class="gem" role="img" aria-label="${[0, 1, 2, 3, 4, 5].filter(i => g >> i & 1).length} gemme su 6">${[0, 1, 2, 3, 4, 5].map(i => `<i ${g >> i & 1 ? `style="background:${COLORI[i]};outline:2px solid #fff"` : ''}></i>`).join('')}</div>`;
-const classifica = io => { const l = [...S.p].sort((a, b) => b[3] - a[3]); return `<div class="cls">${l.map(p => `<div class="p ${p[0] === io ? 'io' : ''}"><span class="n">${1 + l.filter(z => z[3] > p[3]).length}</span>${animale(p[2], l.length < 2 || l[0][3] === l[l.length - 1][3] ? '' : p[3] === l[0][3] ? 'festa' : p[3] === l[l.length - 1][3] ? 'giu' : '')}<div>${E(p[1])}${gemme(p[4])}</div><span class="s">${num(p[3])}</span></div>`).join('')}</div>`; };
+const classifica = io => { const l = [...S.p].sort((a, b) => b[3] - a[3]); return `<div class="cls">${l.map(p => `<div class="p ${p[0] === io ? 'io' : ''}"><span class="n">${1 + l.filter(z => z[3] > p[3]).length}</span>${animale(p[2], l.length < 2 || l[0][3] === l[l.length - 1][3] ? '' : p[3] === l[0][3] ? 'festa' : p[3] === l[l.length - 1][3] ? 'giu' : '')}<div>${E(p[1])}${membri(p[1])}${gemme(p[4])}</div><span class="s">${num(p[3])}</span></div>`).join('')}</div>`; };
 
 function scena() {
   const io = S.solo ? S.turno : me?.id, p = S.p.find(x => x[0] === io), m = mio.n === S.n ? mio : {}, chi = S.p.find(x => x[0] === S.turno);
@@ -689,9 +749,9 @@ function scena() {
   }
   return '';
 }
-function riprendiTorneo() { const n = leggiTorneo().n; if (n > 0 && n < TORNEO.partite && !casa.torneo) { casa.torneo = true; casa.lungo = 'lampo'; } }
+function riprendiTorneo() { const n = leggiTorneo().n; if (n > 0 && n < TORNEO.partite && !casa.torneo && !casa.squadre) { casa.torneo = true; casa.lungo = 'lampo'; } }
 function tabellone(t, fine) {
-  const tanti = t.l.length > 7 ? ' tanti' : '';
+  const tanti = t.l.length > 12 ? ' tanti pieni' : t.l.length > 7 ? ' tanti' : '';
   return `${!fine ? `<p style="font-weight:800">Torneo euro quiz, partita ${num(t.n)} di ${TORNEO.partite}. Montepremi ${euro(t.q * TORNEO.quota)}, premi ${t.pr.map(euro).join(' / ')}.</p>` : `<div class="dq" style="--cat:#ffe14a"><p>Torneo degli euro quiz</p><h3>${t.n >= TORNEO.partite ? 'Classifica finale' : `Dopo ${num(t.n)} ${t.n === 1 ? 'partita' : 'partite'} su ${TORNEO.partite}`}</h3></div>`}
 <table class="cassa${tanti}"><tr><th>Giocatore</th><th>Capitale</th><th>Salvadanaio</th></tr>${t.l.map(x => `<tr><td>${animale(x[1], x[4] ? 'festa' : '')}<span>${E(x[0])}${x[4] ? `<small>+${euro(x[4])}</small>` : ''}</span></td><td>${euro(x[2])}</td><td><b>${euro(x[3])}</b></td></tr>`).join('')}</table>`;
 }
@@ -722,8 +782,10 @@ const striscia = () => ['classifica', 'trionfo', 'fine', 'cassa', 'sipario', 'pa
 let mostrata = '';
 function mostra() {
   const metti = (k, html) => { if (k !== chiave) { chiave = k; app.innerHTML = html(); } };
-  if (!S) return metti('casa' + JSON.stringify([casa.pagina, casa.modo, casa.diff, casa.lungo, casa.secondi, casa.manche, casa.scommessa, casa.meta, casa.torneo, casa.sicuro, casa.tipo, casa.gioco, casa.av, casa.locali, casa.giro]), pagina);
-  if (S.f === 'lobby') { metti('lobby' + S.p.map(p => p[0] + p[1] + '.' + p[2]) + voceOn + me?.av + JSON.stringify(S.to), lobby); mostrata = ''; stato(); return; }
+  if (!S) return metti('casa' + JSON.stringify([casa.pagina, casa.modo, casa.diff, casa.lungo, casa.secondi, casa.manche, casa.scommessa, casa.meta, casa.torneo, casa.sicuro, casa.tipo, casa.gioco, casa.av, casa.locali, casa.giro, casa.quanti, casa.squadre, casa.sqn, casa.rosa]), pagina);
+  if (S.sq && me && !G && me.sq != null) { const p = delSq(S.sq[me.sq] || ['']); if (!S.sq[me.sq] || p && p[7] && p[0] !== me.id) { me.sq = null; avviso('Quella squadra ha già il suo telefono.'); } }
+  if (S.sq && me && me.sq == null && !me.guarda) { mostrata = ''; return metti('sq' + JSON.stringify([S.sq, S.p.map(p => [p[0], p[7]])]), scegliSq); }
+  if (S.f === 'lobby') { metti('lobby' + S.p.map(p => p[0] + p[1] + '.' + p[2]) + voceOn + me?.av + me?.sq + JSON.stringify([S.to, S.att, S.sq]), lobby); mostrata = ''; stato(); return; }
   if (!$('.studio') || chiave !== 'studio' + S.id) {
     chiave = 'studio' + S.id; mostrata = '';
     app.innerHTML = `<div class="studio ${me ? '' : 'tv'}"><div class="testa"><h2 id="prog"></h2><div class="riga">${G ? bott('voce', '', 'pic vuoto', 'id="bv"') : ''}${bott('muto', '', 'pic vuoto', 'id="bm"')}</div></div>
@@ -760,19 +822,46 @@ let eraPausa = 0;
 let sicuro = 0;
 const AZIONI = {
   casa: () => { esci(); casa.pagina = 'casa'; }, crea: () => { casa.pagina = 'crea'; riprendiTorneo(); }, vaientra: () => casa.pagina = 'entra', vaisolo: () => { casa.pagina = 'solo'; riprendiTorneo(); },
-  opz(v, b) { const k = b.dataset.k; casa[k] = v === 'true' ? true : v === 'false' ? false : k === 'secondi' || k === 'meta' ? +v : v; if (k === 'torneo' && casa.torneo) casa.lungo = 'lampo'; },
+  opz(v, b) { const k = b.dataset.k; casa[k] = v === 'true' ? true : v === 'false' ? false : k === 'secondi' || k === 'meta' ? +v : v; if (k === 'torneo' && casa.torneo) casa.lungo = 'lampo'; if (k === 'squadre' && casa.squadre) { casa.torneo = false; sistemaSq(); } },
+  conta(v, b) {
+    if (S && G) { G.quanti = Math.min(MAX, Math.max(1, G.p.length, G.quanti + +v)); mem.scrivi('quanti', Math.max(2, G.quanti)); return aggiorna(); }
+    const k = b.dataset.k; casa[k] = Math.min(k === 'sqn' ? 6 : 20, Math.max(2, casa[k] + +v)); if (k === 'sqn') sistemaSq(); segnaRosa();
+  },
+  chic(v) {
+    const i = casa.rosa.findIndex(x => x.n === v), pari = casa.quanti === casa.rosa.length;
+    if (i >= 0) casa.rosa.splice(i, 1); else if (casa.rosa.length < 24) casa.rosa.push({ n: v, av: PROFILI.findIndex(p => p.n === v) + 12, t: -1 });
+    casa.quanti = Math.min(20, Math.max(2, pari ? 0 : casa.quanti, casa.rosa.length)); sistemaSq(); segnaRosa();
+  },
+  ospite() {
+    const n = $('#ospite').value.trim(); if (!n) return avviso('Scrivi un nome.');
+    if (casa.rosa.some(x => x.n.toLowerCase() === n.toLowerCase())) return avviso('Questo nome c\'è già.');
+    const p = PROFILI.find(x => x.n.toLowerCase() === n.toLowerCase()); if (p) return AZIONI.chic(p.n);
+    const l = ANIMALI.map((_, i) => i), liberi = l.filter(i => !casa.rosa.some(x => x.av === i)); casa.rosa.push({ n, av: caso(liberi.length ? liberi : l), t: -1 });
+    casa.quanti = Math.min(20, Math.max(casa.quanti, casa.rosa.length)); sistemaSq(); segnaRosa();
+  },
+  sorteggia() { mescola(casa.rosa).forEach((x, i) => x.t = i % casa.sqn); segnaRosa(); },
+  sposta(v) { const x = casa.rosa[v]; x.t = (x.t + 1) % casa.sqn; segnaRosa(); },
+  guarda: () => { me.guarda = 1; },
+  sq(v) {
+    if (v === '') { me.sq = null; me.guarda = 0; if (G) { G.p = G.p.filter(p => p.id !== me.id); aggiorna(); } else spedisci(); return; }
+    const q = S.sq[v]; me.sq = +v; me.nome = q[0];
+    if (G) { G.p = G.p.filter(p => p.id !== me.id); if (G.p.some(p => p.n === q[0])) { me.sq = null; return; } G.p.push(giocatore(me.id, q[0], q[1])); aggiorna(); salva(); }
+    else { const i = mem.leggi('ingresso', null); if (i) mem.scrivi('ingresso', { ...i, sq: +v }); spedisci(); }
+  },
   av(v) { casa.av = +v; const p = PROFILI[v - 12], n = casa.nome.trim(); if (p && suggerito(n)) casa.nome = p.n; },
   famiglia(v) { const p = PROFILI[v - 12]; if (casa.locali.length >= MAX) return; if (casa.locali.some(g => g.n.toLowerCase() === p.n.toLowerCase())) return avviso('Il nome ' + p.n + ' c\'è già.'); casa.locali.push({ n: p.n, av: +v }); },
   tu() { const p = S && S.f === 'lobby' && pp(me?.id); if (!p) return; tuo = { id: p[0], n: p[1], av: p[2] }; pannello(); $('#tu').showModal(); }, entra: entraPartita,
   apri() {
-    if (casa.gioco && !casa.nome.trim()) return avviso('Scrivi il tuo nome.');
+    if (casa.squadre && !faiSquadre()) return avviso('Ogni squadra deve avere almeno una persona.');
+    if (!casa.squadre && casa.quanti > MAX) return avviso('Ognuno per sé si gioca al massimo in ' + MAX + '. Scegli A squadre.');
+    if (casa.gioco && !casa.squadre && !casa.nome.trim()) return avviso('Scrivi il tuo nome.');
     creaPartita(false);
-    if (casa.gioco) { mem.scrivi('nome', casa.nome.trim()); mem.scrivi('av', casa.av); me = { id: nuovoId(), nome: casa.nome.trim(), av: casa.av }; G.p.push(giocatore(me.id, me.nome.slice(0, 14), me.av)); }
+    if (casa.gioco && casa.squadre) me = { id: nuovoId(), nome: '', av: 0, sq: null }; else if (casa.gioco) { mem.scrivi('nome', casa.nome.trim()); mem.scrivi('av', casa.av); me = { id: nuovoId(), nome: casa.nome.trim(), av: casa.av }; G.p.push(giocatore(me.id, me.nome.slice(0, 14), me.av)); }
     apri();
   },
   aggiungig() { const n = $('#nuovo').value.trim(); if (!n) return avviso('Scrivi un nome.'); if (casa.locali.some(g => g.n.toLowerCase() === n.toLowerCase())) return avviso('Questo nome c\'è già.'); const liberi = ANIMALI.map((_, i) => i).filter(i => !casa.locali.some(g => g.av === i)); casa.locali.push({ n, av: caso(liberi) }); setTimeout(() => $('#nuovo')?.focus()); },
   toglig: v => casa.locali.splice(+v, 1),
-  viasolo() { creaPartita(true); ruolo = 'regia'; comincia(); },
+  viasolo() { if (casa.squadre && !faiSquadre()) return avviso('Ogni squadra deve avere almeno una persona.'); creaPartita(true); ruolo = 'regia'; comincia(); },
   aggiungi() {
     const v = ['nq', 'n0', 'n1', 'n2', 'n3'].map(i => $('#' + i).value.trim());
     if (v.some(x => !x)) return avviso('Servono la domanda e quattro risposte.');
@@ -809,9 +898,9 @@ document.addEventListener('click', e => {
   sveglia(); if (b.dataset.a !== 'faccia' && b.dataset.a !== 'risp' && !S) SUONI.tocco();
   AZIONI[b.dataset.a](b.dataset.v, b); mostra();
 });
-document.addEventListener('input', e => { if (e.target.id === 'nome') casa.nome = e.target.value; if (e.target.id === 'codice') casa.codice = e.target.value.toUpperCase(); });
-document.addEventListener('toggle', e => { if (e.target.id === 'nostre') casa.apri = e.target.open; if (e.target.id === 'altre') casa.altre = e.target.open; }, true);
-document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = { nuovo: 'aggiungig', nome: 'entra', codice: 'entra' }[e.target.id]; if (b) $(`[data-a=${b}]`)?.click(); });
+document.addEventListener('input', e => { if (e.target.id === 'nome') casa.nome = e.target.value; if (e.target.dataset.sq) { casa.nomi[e.target.dataset.sq] = e.target.value; mem.scrivi('nomi', casa.nomi); } if (e.target.id === 'codice') casa.codice = e.target.value.toUpperCase(); });
+document.addEventListener('toggle', e => { if (e.target.id === 'nostre') casa.apri = e.target.open; if (e.target.id === 'altre') casa.altre = e.target.open; if (e.target.className === 'bestie') casa.bestie = e.target.open; if (e.target.className === 'chi') casa.chi = e.target.open; }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = { nuovo: 'aggiungig', ospite: 'ospite', nome: 'entra', codice: 'entra' }[e.target.id]; if (b) $(`[data-a=${b}]`)?.click(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S) sveglia(); });
 
 /* ---------- coriandoli ---------- */
