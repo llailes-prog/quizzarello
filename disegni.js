@@ -46,7 +46,24 @@ const LUCIFERO = (() => {
 <g class="testone"><g transform="translate(0 6)">${testa}</g></g>
 <g class="braccio"><path d="M144 198q28 6 26 40l-24 4z" fill="#171b2c"/><path d="M151 199l17-3" stroke="#8a1226" stroke-width="7"/><circle cx="160" cy="186" r="12" fill="#e8b086"/><rect x="153" y="158" width="14" height="46" rx="5" fill="#40404e"/><circle cx="160" cy="152" r="13" fill="#d9a441"/><path d="M149 148h22M148 154h24" stroke="#8a5f14" stroke-width="2"/><path d="M150 186h20" stroke="#0003" stroke-width="2"/></g>`;
 })();
-const gino = parla => `<svg class="gino${parla ? ' parla' : ''}" viewBox="24 8 154 254" role="img" aria-label="Lucifero, il presentatore">${LUCIFERO}</svg>`;
+// Luciferina, che gli dà il cambio: la versione diabolica di Vane, con la coroncina di rose nere e braci
+const LUCIFERINA = (() => {
+  const { base } = PROFILI.find(p => p.n === 'Vane'), buio = { '#ff6fae': '#b3001b', '#e63f8c': '#5c0010', '#f0443a': '#e8001c', '#c4231d': '#7a0010', '#fff7ee': '#2a2028', '#f3d9c8': '#e8001c', '#ff5fa2': '#c2001f', '#d62f7c': '#5c0010', '#a77bff': '#2a2028', '#7a4ae0': '#b3001b', '#ff9db8': '#8a0014', '#ee6d90': '#e8001c', '#7be0c0': '#ff8a1f', '#c79bff': '#e8001c', '#ffd66b': '#ffb400', '#86b8ff': '#ff5a1f', '#5dffb0': '#ff5a1f', '#ffd84d': '#ffb400', '#5a8bff': '#ff5a1f', '#ff7af0': '#ff2a2a', '#e4e6ee': '#e8001c', '#e8605a': '#c2001f' },
+    occhio = l => `<path d="M${l * 9} -3Q${l * 20} -17 ${l * 36} -15Q${l * 33} 5 ${l * 20} 5Q${l * 11} 4 ${l * 9} -3z" fill="#fff1ec"/><circle cx="${l * 22}" cy="-5" r="7" fill="#d40018"/><circle cx="${l * 22}" cy="-4" r="4" fill="#ff5a1f"/><circle cx="${l * 22}" cy="-5" r="2.500" fill="#1a0000"/><circle cx="${l * 22 + 2.500}" cy="-7.500" r="1.400" fill="#fff"/><path d="M${l * 8} -3Q${l * 20} -18 ${l * 40} -19" stroke="#0e0b12" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    occhi = `<g transform="translate(100 103) scale(.95)"><g class="brace">${occhio(-1)}${occhio(1)}</g><g class="palp" fill="#cf9470"><path d="M-9 -3Q-20 -19 -38 -17Q-34 6 -20 6-10 5-9 -3zM9 -3Q20 -19 38 -17 34 6 20 6 10 5 9 -3z"/></g></g>`,
+    sopracciglia = '<path d="M92 86Q78 70 58 72q-1-3 2-5 20-3 35 13zM108 86q14-16 34-14 1-3-2-5-20-3-35 13z" fill="#120c12"/>',
+    bocca = '<g class="bocca"><path d="M76 128q14 1 22-3 5 3 8 0 12 3 24-9-4 21-24 24-22 1-30-12z" fill="#8a0014"/><path d="M82 130q22 5 43-7-6 12-20 14-15 0-23-7z" fill="#4a0716"/><path d="M84 130.500q20 4 38-5-1 4-5 6-16 5-33-1z" fill="#fffaf2"/><path d="M95 131.500h7v5q-3 2-6 0zM103 131.300l7-.8v5q-3 2-6 1z" fill="#fffaf2" stroke="#c9b0a6" stroke-width=".8"/></g><circle cx="128" cy="112" r="1.700" fill="#4a2a20"/>';
+  let testa = base.slice(base.indexOf('<path d="M84 136h32v26')).replace('<path d="M80 160q20 18 40 0" stroke="#453a50" stroke-width="5" fill="none" stroke-linecap="round"/>', '').replace('§e', occhi).replace('§b', sopracciglia).replace('§m', bocca);
+  for (const c in buio) testa = testa.split(c).join(buio[c]);
+  return `
+<path d="M50 120q-18 60-8 104h26l6-90zM150 120q18 60 8 104h-26l-6-90z" fill="#1d1516"/>
+<path d="M34 262q-2-60 38-76h56q40 14 38 76z" fill="#a80a20"/><path d="M72 186q28 34 56 0l-6-8H78z" fill="#deaa85"/><path d="M68 186q4 40 32 48 28-8 32-48l14 8q-6 40-22 68H76q-16-28-22-68z" fill="#1a1218"/><path d="M72 188q6 34 28 42 22-8 28-42" stroke="#e8001c" stroke-width="2.500" fill="none"/>
+<path d="M70 186Q56 168 52 150q20 6 28 34zM130 186q14-18 18-36-20 6-28 34z" fill="#c2001f"/><path d="M70 186Q56 168 52 150M130 186q14-18 18-36" stroke="#ffb400" stroke-width="1.500" fill="none"/><path d="M84 178q16 14 32 0" stroke="#c9a24a" stroke-width="2" fill="none"/><path d="M100 185l6 7-6 9-6-9z" fill="#e8001c" stroke="#c9a24a" stroke-width="1.500"/>
+<g class="testone"><g transform="translate(0 10)">${testa}</g></g>
+<g class="braccio"><path d="M140 200q32 4 30 38l-26 4z" fill="#a80a20"/><circle cx="160" cy="188" r="11" fill="#deaa85"/><rect x="153" y="160" width="14" height="46" rx="5" fill="#40404e"/><circle cx="160" cy="154" r="13" fill="#d9a441"/><path d="M149 150h22M148 156h24" stroke="#8a5f14" stroke-width="2"/><path d="M151 184h18M151 189h18" stroke="#0003" stroke-width="2"/><path d="M149 183l-5-3M149 189l-6 0" stroke="#e8001c" stroke-width="3.500" stroke-linecap="round"/></g>`;
+})();
+// chi presenta in questo momento: 0 Lucifero, 1 Luciferina
+const PRESENTA = ['Lucifero', 'Luciferina'], gino = (parla, chi = 0) => `<svg class="gino${parla ? ' parla' : ''}" viewBox="24 8 154 254" role="img" aria-label="${PRESENTA[chi]}">${chi ? LUCIFERINA : LUCIFERO}</svg>`;
 
 // I due pinscher e il bimbo che stanno davanti alla famiglia
 const PINSCHER = `<svg viewBox="0 0 80 100"><path d="M60 78q16-2 14-20" stroke="#1d191c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M24 98q-4-36 16-42 22 6 22 42z" fill="#1d191c"/><path d="M32 62q8 14 16 0l2 14q-10 8-20 0z" fill="#b5642c"/><path d="M27 98q-3-12 3-18h6v18zM46 98V80h6q6 6 4 18z" fill="#1d191c"/><path d="M24 98q0-6 6-6t7 6zM45 98q0-6 6-6t7 6z" fill="#b5642c"/>

@@ -384,7 +384,6 @@ Per qualcuno {n} resta un enigma.
 Votate in segreto. Niente calci sotto il tavolo!
 Qui vince la maggioranza, non la verità.
 Votate! E dopo, amici come prima.
-Urne aperte! Il voto è segreto, le facce no.
 Siate onesti. Siate spietati. Siate rapidi.
 Un voto a testa, rancori esclusi.
 Avete già in mente un nome, vero?

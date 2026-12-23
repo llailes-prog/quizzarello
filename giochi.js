@@ -1,0 +1,118 @@
+// Manche con le mani: loghi, coppie da collegare, disegni col dito. Qui domande, schermate e tocchi; punti e tempi stanno in gioco.js.
+Object.assign(CATEGORIE, { 19: 'Indovina il marchio', 20: 'Collega le coppie', 21: 'Chi l\'ha disegnato?', 22: 'Chi l\'ha detto?', 23: 'Continua tu' });
+Object.assign(COLORI, { 19: '#c62828', 20: '#1763c6', 21: '#7b2fb0', 22: '#8a5a00', 23: '#0b7a4b' });
+const nuovi = (l, chiave) => { let n = l.filter(x => !usate.has(chiave(x))); if (!n.length) { l.forEach(x => usate.delete(chiave(x))); n = l; } const x = caso(n); segna(chiave(x)); return x; };
+function pescaLogo(modo, diff) {
+  const facile = modo === 'ragazzi' || diff === 'leggera', liv = facile ? 1 : caso(diff === 'tosta' ? [2, 2, 3] : [1, 1, 2, 2, 3]);
+  const x = nuovi(LOGHI.filter(l => l[2] === liv), l => 'l:' + l[0]), [, t, altri] = GRUPPI_LOGHI[x[1]];
+  const o = mescola([x[0], ...mescola([...LOGHI.filter(l => l[1] === x[1] && l !== x).map(l => l[0]), ...altri]).slice(0, 3)]), ok = o.indexOf(x[0]);
+  return { c: 19, t, o, ok, lg: LOGHI.indexOf(x) + 1, vela: facile ? 0 : diff === 'tosta' ? 2 : 1, via: mescola([0, 1, 2, 3].filter(i => i !== ok)).slice(0, 2) };
+}
+function pescaCoppie(modo, diff) {
+  const x = nuovi(COPPIE.filter(c => modo === 'ragazzi' ? c.d < 3 : diff === 'leggera' ? c.d < 3 : diff === 'tosta' ? c.d > 1 : true), c => 'c:' + c.t), l = mescola(x.l).slice(0, 4), dx = mescola([0, 1, 2, 3]);
+  return { c: 20, t: x.t, o: l.map(y => y[0]), dx: dx.map(i => l[i][1]), ord: [0, 1, 2, 3].map(i => dx.indexOf(i)), ok: -5 };
+}
+const daContinuare = modo => nuovi(modo === 'adulti' ? [...INIZI.tutti, ...INIZI.grandi] : INIZI.tutti, x => 's:' + x);
+const daDisegnare = modo => nuovi(modo === 'adulti' ? [...DA_DISEGNARE.tutti, ...DA_DISEGNARE.grandi] : DA_DISEGNARE.tutti, x => 'g:' + x);
+function pescaDisegno() { // un disegno (o un finale scritto) non ancora mostrato; se non ce ne sono la domanda salta
+  const l = G.p.filter(p => (G.fogli || {})[p.id] && !G.mostrati.includes(p.id)); if (!l.length || G.p.length < 3) return null;
+  const a = caso(l), o = mescola([a, ...mescola(G.p.filter(p => p !== a)).slice(0, 3)]); G.mostrati.push(a.id); G.chi = a.id;
+  if (G.scritti) return { c: 23, t: `${G.tema} «${G.fogli[a.id]}»`, o: o.map(p => p.n), ok: o.indexOf(a) };
+  return { c: 21, t: `Tema: ${G.tema}. Chi è l'artista?`, o: o.map(p => p.n), ok: o.indexOf(a), dis: G.fogli[a.id] };
+}
+
+/* ---------- loghi ---------- */
+function vistaLogo(q, es) {
+  const l = LOGHI[q.lg - 1]; if (!l) return '';
+  const passato = S.lim ? Math.max(0, S.lim * 1000 - num(S.resta)) : 0;
+  return `<div class="logo ${es ? '' : 'v' + num(q.vela)}" style="--gia:-${passato}ms"><svg viewBox="${l[4]}" aria-label="Simbolo da indovinare"><path fill="#${l[3]}" d="${l[5]}"/></svg></div>`;
+}
+
+/* ---------- coppie ---------- */
+let lacci = { n: -1, m: [] }, presa = null;
+const legami = () => lacci.n === S.n ? lacci : lacci = { n: S.n, m: [-1, -1, -1, -1], su: null };
+function vistaCoppie(q, es, p, m) {
+  const testa = `<div class="dq" style="--cat:${COLORI[20]}"><p>${CATEGORIE[20]}</p><h3>${E(q.t)}</h3></div>`;
+  if (es) {
+    const e = p && S.es[p[0]], suo = e && e[3];
+    return `${testa}<div class="ris fila">${q.ord.map((x, i) => `<div class="r ${suo ? (suo[i] === x ? 'si' : 'no mancata') : 'r' + i}"><span>${E(q.o[i])}</span><em>${E(q.dx[x])}</em></div>`).join('')}</div>${quantiPosti()}${e ? `<p class="esito faccia">${animale(p[2], umore(e, p))}${e[1] ? '+' + num(e[1]) + ' punti!' : 'Niente punti'}</p><p class="nota">${suo ? num(e[0]) + ' coppie giuste su 4' : 'Tempo scaduto'}</p>` : ''}`;
+  }
+  const inviato = !!m.o, pezzo = (t, i, l) => p ? `<button class="r${i} ${l}" data-lato="${l}" data-i="${i}" ${inviato ? 'disabled' : ''}>${E(t)}</button>` : `<div class="r r${i}">${E(t)}</div>`;
+  return `${testa}<div class="tempo"><i></i></div><div class="coppie ${p ? 'mani' : ''}"><svg></svg><div>${q.o.map((t, i) => pezzo(t, i, 'sx')).join('')}</div><div>${q.dx.map((t, i) => pezzo(t, i, 'dx')).join('')}</div></div>${!p ? '<p class="nota">Unitele sul telefono: trascinate il dito da una casella all\'altra.</p>' : inviato ? '<p class="esito">Coppie inviate!</p>' : `<div class="aiuti"><span id="quante" class="nota"></span>${bott('coppiefatte', 'Conferma', 'pic due')}</div>`}`;
+}
+const FILI = ['#7fb8ff', '#ffb27a', '#d6a2ff', '#6fe3d6'];
+function fili(x, y) { // ridisegna i collegamenti (e quello sotto il dito)
+  const box = document.querySelector('.coppie.mani'); if (!box || !S.q) return;
+  const L = legami(), r = box.getBoundingClientRect(), m = mio.n === S.n && mio.o || L.m, c = (l, i) => { const b = box.querySelector(`[data-lato=${l}][data-i="${i}"]`).getBoundingClientRect(); return [(l === 'sx' ? b.right : b.left) - r.left, b.top + b.height / 2 - r.top]; };
+  const filo = (a, b, i) => `<path d="M${a.join(' ')}L${b.join(' ')}" stroke="${FILI[i]}"/><circle cx="${a[0]}" cy="${a[1]}" r="7" fill="${FILI[i]}"/><circle cx="${b[0]}" cy="${b[1]}" r="7" fill="${FILI[i]}"/>`;
+  let h = m.map((d, i) => d >= 0 ? filo(c('sx', i), c('dx', d), i) : '').join('');
+  if (presa && x !== undefined) h += filo(c(presa.l, presa.i), [x - r.left, y - r.top], presa.l === 'sx' ? presa.i : 0);
+  box.querySelector('svg').innerHTML = h;
+  box.querySelectorAll('button').forEach(b => { const i = +b.dataset.i, l = b.dataset.lato; b.classList.toggle('scelta', !!L.su && L.su.l === l && L.su.i === i); b.style.outlineColor = l === 'dx' && m.includes(i) ? FILI[m.indexOf(i)] : ''; b.classList.toggle('presa', l === 'dx' ? m.includes(i) : m[i] >= 0); });
+  const n = m.filter(d => d >= 0).length, q = document.getElementById('quante'); if (q) q.textContent = n < 4 ? `${n} su 4` : 'Tutte unite!';
+  const ok = document.querySelector('[data-a=coppiefatte]'); if (ok) ok.disabled = n < 4;
+}
+function lega(a, b) { // a e b: { l: lato, i: indice }
+  if (a.l === b.l) return false; const L = legami(), s = a.l === 'sx' ? a.i : b.i, d = a.l === 'dx' ? a.i : b.i;
+  L.m = L.m.map(x => x === d ? -1 : x); L.m[s] = d; L.su = null; SUONI.tocco(); try { navigator.vibrate?.(20); } catch {} return true;
+}
+const casella = e => { const b = e?.closest?.('.coppie.mani button:not([disabled])'); return b ? { l: b.dataset.lato, i: +b.dataset.i } : null; };
+document.addEventListener('pointerdown', e => { const b = casella(e.target); if (!b || presa) return; presa = { ...b, id: e.pointerId, x: e.clientX, y: e.clientY }; try { e.target.releasePointerCapture(e.pointerId); } catch {} });
+document.addEventListener('pointermove', e => { if (presa && e.pointerId === presa.id && S?.q?.dx) fili(e.clientX, e.clientY); });
+document.addEventListener('pointerup', e => {
+  if (!presa || e.pointerId !== presa.id) return; const da = presa; presa = null; if (!S?.q?.dx || S.f !== 'dom') return;
+  const a = casella(document.elementFromPoint(e.clientX, e.clientY)), L = legami();
+  if (a && a.l === da.l && a.i === da.i) { if (!(L.su && lega(L.su, a))) L.su = L.su && L.su.l === a.l && L.su.i === a.i ? null : { l: a.l, i: a.i }; } // solo un tocco: prima una casella, poi l'altra
+  else if (a) lega(da, a);
+  fili();
+});
+document.addEventListener('pointercancel', () => { if (presa) { presa = null; if (S?.q?.dx) fili(); } });
+addEventListener('resize', () => { if (document.querySelector('.coppie.mani')) fili(); });
+
+/* ---------- disegni ---------- */
+// Un disegno è testo: colore + coppie di caratteri (x, y da 0 a 89), tratti separati da ";". Al massimo 2600 caratteri, così passa in un messaggio solo.
+const PENNE = ['#1d1d24', '#e5243f', '#1763c6', '#0b9a5b', '#f08a00'], FOGLIO = 2600;
+const VALIDI = [...Array(92)].map((_, i) => String.fromCharCode(35 + i)).filter(c => c !== ';' && c !== '\\').join('');
+const foglioOk = t => typeof t === 'string' && t.length > 4 && t.length <= FOGLIO && [...t].every(c => c === ';' || VALIDI.includes(c));
+const segniDi = t => String(t).split(';').filter(x => x.length > 2).map(x => { const p = []; for (let i = 1; i + 1 < x.length; i += 2) p.push([VALIDI.indexOf(x[i]), VALIDI.indexOf(x[i + 1])]); return [+x[0] || 0, p]; });
+const lineaSvg = ([c, p]) => { let d = `M${p[0].join(' ')}`; if (p.length < 2) d += 'l.1 0'; else { for (let i = 1; i < p.length - 1; i++) d += `Q${p[i].join(' ')} ${(p[i][0] + p[i + 1][0]) / 2} ${(p[i][1] + p[i + 1][1]) / 2}`; d += `L${p[p.length - 1].join(' ')}`; } return `<path d="${d}" stroke="${PENNE[c] || PENNE[0]}"/>`; };
+const foglioSvg = t => `<svg class="foglio" viewBox="-2 -2 93 93" aria-label="Disegno">${segniDi(t).map(lineaSvg).join('')}</svg>`;
+let foglio = { n: -1, t: [], c: 0 }, penna = null;
+const mioFoglio = () => foglio.n === S.n ? foglio : foglio = { n: S.n, t: [], c: foglio.c };
+const scritto = () => foglio.t.join(';');
+function vistaDisegna(p, m) {
+  const testa = `<div class="dq" style="--cat:${COLORI[21]}"><p>${CATEGORIE[21]}</p><h3>${p ? 'Disegna' : 'Disegnate tutti'} ${E(S.dg)}!</h3></div><div class="tempo"><i></i></div>`;
+  if (!p) return `${testa}<div class="tavolozza">✏️</div><p class="esito">${S.fatto.length} su ${S.p.filter(x => x[7]).length} hanno consegnato</p><p class="nota">Ognuno sul suo telefono, senza farsi vedere. Poi si indovina chi è l'artista.</p>`;
+  if (m.g) return `${testa}<div class="tela fatta">${foglioSvg(m.g)}</div><p class="esito">Capolavoro consegnato!</p>`;
+  return `${testa}<div class="tela" id="tela"><svg class="foglio" viewBox="-2 -2 93 93"></svg></div><div class="penne">${PENNE.map((c, i) => `<button data-a="penna" data-v="${i}" aria-label="Colore ${i + 1}" style="background:${c}"></button>`).join('')}${bott('cancella', 'Indietro', 'pic')}${bott('consegna', 'Consegna', 'pic due')}</div>`;
+}
+function ridisegnaFoglio() {
+  const s = document.querySelector('#tela svg'); if (!s || !S || S.f !== 'disegna') return; const f = mioFoglio();
+  s.innerHTML = segniDi(scritto()).map(lineaSvg).join(''); document.querySelectorAll('.penne [data-a=penna]').forEach((b, i) => b.classList.toggle('scelta', i === f.c));
+  const c = document.querySelector('[data-a=consegna]'); if (c) c.disabled = scritto().length < 6;
+}
+const puntoFoglio = e => { const r = document.querySelector('#tela svg').getBoundingClientRect(), k = v => Math.max(0, Math.min(89, Math.round(v * 93 - 2))); return [k((e.clientX - r.left) / r.width), k((e.clientY - r.top) / r.height)]; };
+const segno = ([x, y]) => VALIDI[x] + VALIDI[y];
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest?.('#tela') || penna || S?.f !== 'disegna') return; e.preventDefault(); const f = mioFoglio(); if (scritto().length > FOGLIO - 12) return avviso('Foglio pieno: consegna o torna indietro.');
+  const p = puntoFoglio(e); penna = { id: e.pointerId, p }; f.t.push(f.c + segno(p)); ridisegnaFoglio();
+});
+document.addEventListener('pointermove', e => {
+  if (!penna || e.pointerId !== penna.id || S?.f !== 'disegna' || foglio.n !== S.n || !document.querySelector('#tela')) return;
+  for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = puntoFoglio(x); if (Math.hypot(p[0] - penna.p[0], p[1] - penna.p[1]) < 1.8 || scritto().length > FOGLIO - 4) continue; penna.p = p; foglio.t[foglio.t.length - 1] += segno(p); }
+  ridisegnaFoglio();
+});
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => { if (penna && e.pointerId === penna.id) penna = null; });
+document.addEventListener('touchmove', e => { if (e.target.closest?.('#tela, .coppie.mani')) e.preventDefault(); }, { passive: false });
+function consegna() {
+  if (S && S.f === 'scrivi') { const t = pulito($('#finale')?.value); if (t && !(mio.n === S.n && mio.g)) { $('#finale').blur(); gioca({ g: t }); } return; }
+  if (!S || S.f !== 'disegna' || mio.n === S.n && mio.g || foglio.n !== S.n || scritto().length < 6) return; penna = null; gioca({ g: scritto() }); }
+
+/* ---------- finali scritti ---------- */
+const pulito = t => typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, 70) : '';
+function vistaScrivi(p, m) {
+  const testa = `<div class="dq" style="--cat:${COLORI[23]}"><p>${CATEGORIE[23]}</p><h3>${E(S.dg)}</h3></div><div class="tempo"><i></i></div>`;
+  if (!p) return `${testa}<div class="tavolozza">💬</div><p class="esito">${S.fatto.length} su ${S.p.filter(x => x[7]).length} hanno scritto</p><p class="nota">Scrivete il finale che volete, più è vostro meglio è. Poi si indovina chi è stato.</p>`;
+  if (m.g) return `${testa}<p class="esito">«${E(m.g)}»</p><p class="nota">Inviato! Adesso faccia da poker.</p>`;
+  return `${testa}<textarea id="finale" maxlength="70" rows="2" placeholder="Scrivi il tuo finale" autocomplete="off" aria-label="Il tuo finale"></textarea><div class="aiuti">${bott('consegna', 'Invia', 'pic due')}</div>`;
+}
