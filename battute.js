@@ -1,13 +1,17 @@
-// Le battute di Gino Lustrini. {n} diventa il nome del giocatore: niente maschili o femminili riferiti a {n}.
+// Le battute di Lucifero. {n} diventa il nome del giocatore: niente maschili o femminili riferiti a {n}.
 const FRASI = Object.fromEntries(`
 @inizio
-Buonasera e benvenuti a Quizzarello! Io sono Gino Lustrini, e questa giacca brilla più di me.
+Buonasera, anime mie! Io sono Lucifero, e stasera si scherza col fuoco.
+Benvenuti! Fa caldo qui, o sono arrivato io?
+Che bella famiglia! Quasi quasi vi porto tutti giù da me.
+Spegnete i telefoni. Anzi no, vi servono per peccare di presunzione.
+Buonasera e benvenuti a Quizzarello! Io sono Lucifero, ma stasera faccio il bravo. Forse.
 Signore e signori, spegnete il forno e accendete il cervello: si gioca!
 Benvenuti! Il regolamento è semplice: chi sa risponde, chi non sa fa finta.
 Che bella famiglia! E quello chi è? Ah, il telecomando.
 Buonasera dal divano più famoso d'Italia!
 Luci, musica, sipario! E qualcuno abbassi il volume del vicino.
-Eccoci qua! Ho stirato la giacca apposta per voi.
+Eccoci qua! Ho lucidato i cornetti apposta per voi.
 Benvenuti a Quizzarello, dove l'unica cosa seria è il mio nodo alla cravatta.
 Allacciate le ciabatte: si parte!
 Questo è Quizzarello, il quiz simpatico come un tarzanello!
@@ -17,6 +21,10 @@ Pubblico in piedi! Va bene, anche seduto. Va bene, anche sdraiato.
 Sono emozionato come la prima volta. Che poi era ieri.
 Benvenuti! Vi avverto: io so tutte le risposte. Me le scrivono.
 @apre
+Alzo un po' le fiamme: si riparte!
+Nuova manche. Ho affilato il forcone.
+Questa l'ho preparata di notte, ridendo da solo.
+Vi vedo troppo tranquilli. Rimedio subito.
 Scaldate i pollici!
 Silenzio in studio, anche la zia.
 Chi sbaglia porta il caffè.
@@ -43,6 +51,13 @@ Riempite i bicchieri, poi si riparte.
 Chi ha il telefono scarico alzi la mano. Anzi, corra.
 Occhi allo schermo, orecchie a me.
 @domanda
+Questa è una domanda diabolica. Prego!
+Ditemi, che cosa desiderate davvero? I punti, lo so.
+Vi tento: la risposta giusta è la prima. O forse no.
+Sento odore di bruciato. È qualcuno che pensa.
+Il diavolo fa le pentole. Voi pensate ai coperchi.
+Guardatemi negli occhi. No, meglio di no: leggete.
+Per un aiutino accetto anime usate, in buono stato.
 Attenzione alla domanda.
 Questa la sapeva pure mia nonna.
 Qui si vede chi ha studiato.
@@ -104,6 +119,8 @@ Non tutte le risposte che luccicano sono d'oro.
 Prego, stupitemi.
 Il cervello è un muscolo: riscaldatelo.
 @tutti
+Tutti giusti? Che noia, preferivo un po' di caos.
+Angioletti! Tutti giusti. Mi viene l'orticaria.
 Tutti giusti! Ma chi siete, un'enciclopedia?
 Che squadra! Mi commuovo, e si rovina il trucco.
 En plein! La regia controlla se c'è un trucco.
@@ -120,6 +137,8 @@ Avete risposto all'unanimità, come per il dolce.
 Applausi a tutti, anche al divano.
 Impeccabili. Era troppo facile, dite la verità.
 @nessuno
+Nessuno! Oh, che serata meravigliosa.
+Tutti sbagliati! Mi scalda il cuore, ammesso di averne uno.
 Nessuno?! Fingiamo che non sia successo.
 Silenzio imbarazzante. Lo adoro.
 Zero su tutta la linea. La regia piange.
@@ -139,9 +158,13 @@ Pazienza! La cultura è sopravvalutata. No, non è vero.
 Niente da fare. Passiamo al dolce?
 Uniti nell'errore, come una vera famiglia.
 @alcuni
+C'è chi sale in paradiso e c'è chi mi fa compagnia.
+Chi ha sbagliato venga pure giù: ho tenuto il posto al caldo.
+{n} mi ha venduto l'anima? Non ricordo la firma.
+Qualche errore qua e là. Sono di ottimo umore.
 Bene chi ha risposto giusto. Agli altri, un panettone di consolazione.
 C'è chi sa e c'è chi tira a caso. Funziona uguale!
-Che tensione, mi si scollano i baffi!
+Che tensione, mi fumano i cornetti!
 {n} ringrazia e incassa.
 La più veloce delle risposte giuste? Quella di {n}.
 Metà studio esulta, metà guarda il soffitto.
@@ -180,6 +203,7 @@ Che bagarre! Parola bellissima, bagarre.
 Alcuni volano, altri fanno rullaggio.
 Mi segno i nomi di chi ha sbagliato. Scherzo. Forse.
 @uno
+Solo {n}! Gli altri, un girone tutto per voi.
 Solo {n} ci ha preso! Applauso!
 {n} contro tutti, e la spunta!
 Una voce sola, quella giusta: {n}!
@@ -188,11 +212,12 @@ Tutti di là, {n} di qua. Aveva ragione {n}.
 E {n} saluta la compagnia!
 Punti in esclusiva per {n}.
 Solo {n}! Gli altri prendano appunti.
-{n} brilla nel buio. Più della mia giacca.
+{n} brilla nel buio. Più dei miei occhi.
 Colpo solitario di {n}!
 Questa la sapeva solo {n}. E si vede.
 In mezzo al disastro, spunta {n}.
 @soloSi
+Giusto! Diabolicamente giusto.
 Esatto! Il pubblico impazzisce, cioè il gatto.
 Giusto! E senza battere ciglio.
 Risposta perfetta. Mi inchino, piano, per la schiena.
@@ -214,6 +239,7 @@ Sì sì sì! Scusate l'entusiasmo.
 Giusto! La cultura abita qui.
 Esatto, al primo colpo!
 @soloNo
+Sbagliata! Ah, che soddisfazione. Scusa, mi è scappato.
 Peccato! Ma con che stile.
 No, ma ci hai messo il cuore.
 Sbagliata! Succede ai migliori. E anche agli altri.
@@ -235,6 +261,8 @@ Ops! Giriamo pagina in fretta.
 No. Però adesso la sai per sempre.
 Sfuggita! Come il telecomando fra i cuscini.
 @classifica
+Comanda {n}. L'invidia è un peccato, ma stasera vale.
+{n} in vetta. Superbia? Io la adoro.
 In testa c'è {n}. Gli altri facciano finta di niente.
 {n} guida la classifica, ma il divano è lungo.
 Occhio a {n}, che oggi vola!
@@ -260,6 +288,7 @@ Guida {n}. Agli altri consiglio una camomilla.
 Ecco i numeri, e i numeri dicono {n}.
 In testa {n}, a ruota tutti gli altri.
 @scelta
+{n}, cedi alla tentazione: quale categoria?
 {n}, scegli la categoria. Con saggezza, o almeno con stile.
 Tocca a {n}: chi è in coda sceglie. È la dura legge del varietà.
 {n}, il destino è nel tuo pollice.
@@ -269,6 +298,7 @@ La parola a {n}. Categoria?
 {n}, è il momento della rimonta: scegli bene.
 Decide {n}. Vietato corrompere.
 @punta
+Quanto puntate? L'avidità è il mio peccato preferito.
 È la finale! Quanto rischiate? Chi non risica non rosica.
 Ultima domanda. Puntate, ma non la casa.
 Si decide tutto adesso. Coraggio o prudenza?
@@ -277,6 +307,7 @@ Una domanda, una puntata, zero scuse.
 Chi è indietro osi, chi è avanti sudi.
 Fuori i punti! È l'ultima occasione.
 @fine
+Vince {n}! Per festeggiare, stasera niente fiamme.
 Vince {n}! Musica, luci, coriandoli!
 E il campione di stasera è... {n}! Che serata!
 Trionfa {n}! Fate spazio sul divano.
@@ -366,6 +397,7 @@ Nessun voto? Avete paura delle conseguenze!
 Urne vuote. Che diplomatici.
 Tutti astenuti. Che prudenza.
 @scommetti
+Una scommessa col diavolo? Che cosa può andare storto?
 Prima di cominciare: chi vincerà stasera? Scommettete!
 Fuori i pronostici! Vietato puntare su di sé.
 Chi ha la faccia da vittoria? Puntate!
@@ -386,6 +418,8 @@ Largo ai pollici di {n}.
 Turno di {n}. Silenzio in tribuna.
 Il testimone passa a {n}.
 @entra
+Ecco {n}! Un'anima nuova, che delizia.
+{n} varca la soglia dell'inferno! Cioè, del salotto.
 Ecco {n}! Fate spazio sul divano.
 Entra {n}, e lo studio si illumina!
 Un applauso per {n}! Anche due.
@@ -403,6 +437,7 @@ Che eleganza, {n}! Le ciabatte donano.
 Attenzione: {n} ha portato pure i rinforzi.
 Una leggenda varca la soglia: {n}!
 @verde
+{n} è al verde. Posso offrire un contratto?
 {n} è al verde: fate una colletta!
 {n} ha finito gli spiccioli, ma non lo stile.
 A {n} resta il barile. Panoramico, però.
@@ -412,6 +447,7 @@ Il portafoglio di {n} fa l'eco.
 Per {n} niente soldi, ma un posto fisso a tavola.
 {n} torna a casa nel barile. Con dignità!
 @palio
+{n} euro quiz! Soldi finti, tentazione vera.
 In palio ci sono {n} euro quiz. Finti, ma pesantissimi.
 Montepremi di {n} euro quiz! Il notaio è il gatto.
 Sul piatto {n} euro quiz. Il piatto, dopo, si lava.
@@ -660,7 +696,7 @@ s Vilma, la tua risposta però era più bella!
 s Vilma ne aveva una migliore. La mettiamo agli atti.
 s Sbagliata? Per me Vilma ha comunque vinto la serata.
 b Vilma! Bis! Bis! Bis!
-b Giusta! Vilma ne sa una più di Gino.
+b Giusta! Vilma ne sa una più del diavolo.
 b Brava Vilma! Aragosta per tutti!
 u Vilma sale! Il pubblico chiede il bis.
 g Vilma scende a prendere un'altra fetta. Torna subito.
@@ -670,7 +706,7 @@ t Lailes, ti rubo la sedia da regista!
 t Lailes, il sopracciglio non vale come risposta!
 t Lailes, anche la regia risponde come tutti gli altri!
 t Lailes, non puoi rifare la scena: tocca!
-t Lailes, quei baffi finti ti rallentano!
+t Lailes, quei cornetti finti ti rallentano!
 s Lailes, il quiz è tuo e lo sbagli pure?
 s Stop! Lailes chiede di rifarla. Richiesta respinta.
 s Lailes, il sopracciglio era sicuro. La risposta no.

@@ -160,7 +160,7 @@ function dici(t, forte, attesa = 160) {
 function pannelloVoce() {
   const l = voci(), s = voceScelta(), b = (a, v, t, p) => `<button data-a="${a}" data-v="${E(v)}" aria-pressed="${p}">${E(t)}</button>`;
   $('#tu').dataset.p = 'voce';
-  $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">La voce di Gino</h3><div class="seg">${b('voceacc', 1, 'Accesa', voceOn)}${b('voceacc', 0, 'Spenta', !voceOn)}</div>
+  $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">La voce di Lucifero</h3><div class="seg">${b('voceacc', 1, 'Accesa', voceOn)}${b('voceacc', 0, 'Spenta', !voceOn)}</div>
 ${voceOn ? `<b>Tono</b><div class="seg">${b('tono', 'profondo', 'Profondo', tono() === 'profondo')}${b('tono', 'medio', 'Medio', tono() === 'medio')}${b('tono', 'naturale', 'Naturale', tono() === 'naturale')}</div>
 ${l.length > 1 ? `<b>Voce</b><div class="seg">${l.slice(0, 8).map((v, i) => b('voceuri', v.voiceURI, `Voce ${i + 1}${maschio(v) ? ' (uomo)' : ''}`, v === s)).join('')}</div>` : `<p class="small">${l.length ? 'Questo dispositivo ha una sola voce italiana. Su Android puoi cambiarla nelle impostazioni: cerca "sintesi vocale".' : 'Su questo dispositivo non trovo voci italiane.'}</p>`}${bott('voceprova', 'Prova la voce', 'pic due')}` : ''}<div class="fondo">${bott('tuochiudi', 'Fatto')}</div></div>`;
 }
@@ -610,7 +610,7 @@ function tempo() {
   const r = S.pausa ? S.resta : Math.max(0, scade - Date.now()), q = Math.min(1, r / ((S.f === 'dom' ? S.lim : S.f === 'segreto' ? 40 : S.f === 'scommetti' ? 45 : 25) * 1000));
   b.firstElementChild.style.transform = `scaleX(${q})`; b.classList.toggle('fretta', r < 5000);
   if (S.f !== 'dom' || !G || !ticOn || S.pausa || !r || S.q.mel && r > 5000) return;
-  // un colpo al secondo, due negli ultimi cinque, quattro negli ultimi due; piano mentre Gino parla
+  // un colpo al secondo, due negli ultimi cinque, quattro negli ultimi due; piano mentre il presentatore parla
   const passo = r > 5000 ? 1000 : r > 2000 ? 500 : 250, k = Math.floor(r / passo) * passo, fra = (r - k) / 1000;
   if (k > 0 && k !== ultimoTic && fra < .25) { ultimoTic = k; const parla = voceOn && Date.now() < parlaFino; SUONI.tic(k / passo % 2 === 0, fra, (r > 5000 ? .07 : .12) * (parla ? .35 : 1)); }
 }
@@ -721,7 +721,7 @@ ${quiz ? `<div class="op"><b>Difficoltà</b>${seg('diff', [['leggera', 'Leggera'
 <div class="op"><b>Scommessa iniziale</b>${seg('scommessa', [[true, 'Sì'], [false, 'No']])}<p class="small">All'inizio si punta su chi vincerà. Da tre ${casa.squadre ? 'squadre' : 'giocatori'} in su.</p></div>
 <div class="op"><b>La partita finisce</b>${seg('meta', [[0, 'A fine manche'], [3000, 'A 3000 punti'], [5000, 'A 5000 punti']])}<p class="small">Con il traguardo, appena qualcuno ci arriva si va al gran finale.</p></div>
 <div class="op"><b>Tempo per rispondere</b>${seg('secondi', [[15, '15 secondi'], [20, '20 secondi'], [30, '30 secondi']])}</div>
-${casa.squadre ? '' : `<div class="op"><b>Frecciatine di Gino</b>${seg('frecce', [[true, 'Sì'], [false, 'No']])}<p class="small">Battute personali a chi tarda, sbaglia o indovina.</p></div>`}
+${casa.squadre ? '' : `<div class="op"><b>Frecciatine di Lucifero</b>${seg('frecce', [[true, 'Sì'], [false, 'No']])}<p class="small">Battute personali a chi tarda, sbaglia o indovina.</p></div>`}
 ${solo ? '' : `<div class="op"><b>Scenetta quando uno entra</b>${seg('scene', [[true, 'Sì'], [false, 'No']])}</div>`}</div></details>`;
 }
 function nostre() {
@@ -1018,7 +1018,7 @@ ${b('azzeratutto', 'Azzera tutto', t ? 'Euro quiz e salvadanai da capo per tutti
   muto(v, b) { if (!muto && b.textContent.includes('tocca')) return; muto = !muto; mem.scrivi('muto', muto); }, voce() { pannelloVoce(); if (!$('#tu').open) $('#tu').showModal(); },
   voceacc(v) { voceOn = v === '1'; mem.scrivi('voce', voceOn); if (!voceOn) try { speechSynthesis.cancel(); } catch {} pannelloVoce(); },
   tono(v) { mem.scrivi('tono', v); pannelloVoce(); AZIONI.voceprova(); }, voceuri(v) { mem.scrivi('voceUri', v); pannelloVoce(); AZIONI.voceprova(); },
-  voceprova: () => dici('Buonasera! Sono Gino Lustrini, e questa è la mia voce.', true)
+  voceprova: () => dici('Buonasera! Sono Lucifero, e questa è la mia voce.', true)
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;

@@ -32,23 +32,26 @@ function animale(i, umore) {
 ${naso}${sopr}<path d="${bocca}" fill="${piena}" stroke="#2a0410" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
 
-// Gino Lustrini, il presentatore: personaggio inventato
-const GINO_DENTRO = `
-<path d="M34 262q-2-66 40-76h52q42 10 40 76z" fill="#e6006f"/><path d="M118 186h8q42 10 40 76h-34z" fill="#b30057"/>
-<path d="M78 186 100 236 122 186z" fill="#fff"/><path d="M78 184 98 240 62 214zM122 184 102 240 138 214z" fill="#8c0045"/>
-<g fill="#ffd3ea"><circle cx="52" cy="218" r="2.5"/><circle cx="60" cy="240" r="2.5"/><circle cx="46" cy="246" r="2"/><circle cx="142" cy="222" r="2.5"/><circle cx="150" cy="244" r="2.5"/><circle cx="132" cy="250" r="2"/><circle cx="80" cy="250" r="2"/><circle cx="118" cy="254" r="2"/></g>
-<path d="M80 190 98 197 80 206zM120 190 102 197 120 206z" fill="#ffe14a"/><circle cx="100" cy="198" r="5" fill="#d9a900"/>
-<g class="testone"><rect x="87" y="150" width="26" height="36" rx="10" fill="#e8a27c"/>
-<ellipse cx="54" cy="104" rx="9" ry="13" fill="#e8a27c"/><ellipse cx="146" cy="104" rx="9" ry="13" fill="#e8a27c"/>
-<path d="M56 84q0-40 44-40t44 40v34q0 46-44 46t-44-46z" fill="#ffc09a"/><path d="M144 84v34q0 46-44 46-8 0-14-2 40-10 42-78z" fill="#f0a67f"/>
-<path d="M50 92C38 34 78 10 108 18c36-14 60 26 44 74-4-18-12-28-22-32-26 8-48 4-58-4-10 6-18 18-22 36z" fill="#3b1420"/><path d="M66 48q22-24 58-14-34 0-50 20z" fill="#6d2a3c"/>
-<circle cx="82" cy="96" r="11" fill="#fff"/><circle cx="118" cy="96" r="11" fill="#fff"/><circle cx="84" cy="97" r="5.5" fill="#241018"/><circle cx="120" cy="97" r="5.5" fill="#241018"/><circle cx="82" cy="95" r="1.8" fill="#fff"/><circle cx="118" cy="95" r="1.8" fill="#fff"/>
-<g class="palp" fill="#f0a67f"><circle cx="82" cy="96" r="11.5"/><circle cx="118" cy="96" r="11.5"/></g>
-<path d="M68 79q12-10 25-2M107 77q13-8 25 2" stroke="#3b1420" stroke-width="5" fill="none" stroke-linecap="round"/>
-<g class="bocca"><path d="M78 134h44q-4 22-22 22t-22-22z" fill="#7a0f24"/><path d="M81 134h38l-2 7H83z" fill="#fff"/></g>
-<path d="M100 106q9 12 0 14-9-2 0-14z" fill="#e0906a"/><path d="M100 124c-8-8-28-2-36 8 14 0 26 4 36-2 10 6 22 2 36 2-8-10-28-16-36-8z" fill="#3b1420"/></g>
-<g class="braccio"><path d="M146 196q26 8 22 40l-20 2z" fill="#e6006f"/><circle cx="160" cy="184" r="12" fill="#ffc09a"/><rect x="153" y="156" width="14" height="46" rx="5" fill="#2b2b35"/><circle cx="160" cy="150" r="13" fill="#b9bdc9"/><path d="M149 146h22M148 152h24" stroke="#7c8191" stroke-width="2"/></g>`;
-const gino = parla => `<svg class="gino${parla ? ' parla' : ''}" viewBox="26 8 152 254" role="img" aria-label="Gino Lustrini, il presentatore">${GINO_DENTRO}</svg>`;
+// Lucifero, il presentatore: personaggio inventato, elegante e un po' diavoletto
+const LUCIFERO = `
+<g class="coda"><path d="M160 262q34-14 20-40-7-14 2-24" stroke="#2a0410" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M185 172l9 26-12-4-11 7z" fill="#ff4a3d" stroke="#2a0410" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/><path d="M160 262q34-14 20-40-7-14 2-24" stroke="#ff4a3d" stroke-width="5.500" fill="none" stroke-linecap="round"/></g>
+<path d="M30 262q-2-64 40-76h60q42 12 40 76z" fill="#191922"/><path d="M130 186q42 12 40 76h-32z" fill="#0c0c12"/><path d="M32 240q4-40 40-54" stroke="#4a4a5e" stroke-width="2.500" fill="none"/>
+<path d="M76 184 100 252 124 184z" fill="#8f1026"/><path d="M84 184 100 214 116 184z" fill="#e8aa84"/><path d="M80 178 100 214 86 222 70 190zM120 178 100 214 114 222 130 190z" fill="#b3152f"/><circle cx="100" cy="228" r="2" fill="#2a0410"/><circle cx="100" cy="242" r="2" fill="#2a0410"/>
+<path d="M72 184 98 256 56 218 66 212 58 204zM128 184 102 256 144 218 134 212 142 204z" fill="#34343f"/><path d="M72 184 98 256M128 184 102 256" stroke="#5c5c70" stroke-width="1.500"/><path d="M136 230l16-3 1 7-5-3-4 5-4-4-4 4z" fill="#e11d2e"/>
+<g class="testone"><path d="M86 146h28v36q-14 14-28 0z" fill="#d6936e"/>
+<path d="M64 48Q46 38 50 12 58 30 80 34zM136 48Q154 38 150 12 142 30 120 34z" fill="#ff4a3d" stroke="#2a0410" stroke-width="2"/><path d="M56 26q4 10 14 14M144 26q-4 10-14 14" stroke="#ff8a8a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="55" cy="104" rx="8" ry="13" fill="#d6936e"/><ellipse cx="145" cy="104" rx="8" ry="13" fill="#d6936e"/>
+<path d="M56 80q0-36 44-36t44 36v32q0 22-16 38-12 14-28 14t-28-14q-16-16-16-38z" fill="#f3bb94"/><path d="M144 80v32q0 22-16 38-12 14-28 14 36-16 34-84z" fill="#e2a27b"/>
+<path d="M57 112q3 24 17 38 12 14 26 14t26-14q14-14 17-38-6 14-14 18-28-10-58 0-8-4-14-18z" fill="#4a2a24" opacity=".3"/>
+<path d="M53 98C44 58 62 26 104 26c38 0 54 30 43 72-3-14-7-24-13-31-26-1-46-6-60-14-9 9-17 24-21 45z" fill="#17100f"/><path d="M70 50q20-20 56-12M66 60q-6 8-8 18M88 34q22-6 40 8" stroke="#5a4038" stroke-width="3.500" fill="none" stroke-linecap="round"/>
+<path d="M69 98q12-13 26-1-3 9-13 9-10 0-13-8zM131 98q-12-13-26-1 3 9 13 9 10 0 13-8z" fill="#fff"/><g class="brace"><circle cx="83" cy="97.500" r="6.500" fill="#e8001c"/><circle cx="117" cy="97.500" r="6.500" fill="#e8001c"/><circle cx="83" cy="97.500" r="3.800" fill="#ff7a1f"/><circle cx="117" cy="97.500" r="3.800" fill="#ff7a1f"/></g><path d="M83 93.500q2 4 0 8-2-4 0-8zM117 93.500q2 4 0 8-2-4 0-8z" fill="#2a0000"/><circle cx="85.500" cy="95" r="1.500" fill="#fff"/><circle cx="119.500" cy="95" r="1.500" fill="#fff"/>
+<path d="M68 98q13-14 28 0M132 98q-13-14-28 0" stroke="#17100f" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g class="palp" fill="#e2a27b"><ellipse cx="82" cy="98" rx="14" ry="9"/><ellipse cx="118" cy="98" rx="14" ry="9"/></g>
+<path d="M66 86q14-9 29 1" stroke="#17100f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M106 82q12-14 28-7" stroke="#17100f" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M101 100q-1 12 6 18-5 5-12 2" stroke="#c07f5a" stroke-width="3.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="bocca"><path d="M80 134q22 7 44-8 0 22-22 24-16 0-22-16z" fill="#6d0a1e"/><path d="M83 135q21 5 39-6 0 6-2 9-18 8-34 3z" fill="#fff"/></g><path d="M124 126q4-1 6-5" stroke="#b56f4f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M96 158q4 3 8 0" stroke="#4a2a24" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></g>
+<g class="braccio"><path d="M144 198q28 6 24 40l-22 4z" fill="#191922"/><path d="M151 199l17-3" stroke="#b3152f" stroke-width="7"/><circle cx="160" cy="186" r="12" fill="#f3bb94"/><rect x="153" y="158" width="14" height="46" rx="5" fill="#40404e"/><circle cx="160" cy="152" r="13" fill="#d9a441"/><path d="M149 148h22M148 154h24" stroke="#8a5f14" stroke-width="2"/><path d="M150 186h20" stroke="#0003" stroke-width="2"/></g>`;
+const gino = parla => `<svg class="gino${parla ? ' parla' : ''}" viewBox="20 6 180 256" role="img" aria-label="Lucifero, il presentatore">${LUCIFERO}</svg>`;
 
 function palco() {
   const lamp = [...Array(18)].map((_, i) => `<circle class="lampada" cx="${227 + i * 32.1}" cy="42" r="7"/><circle class="lampada" cx="${243 + i * 32.1 - 16}" cy="168" r="7"/>`).join('');
@@ -58,7 +61,7 @@ function palco() {
 <rect width="1000" height="430" fill="url(#fondo)"/><path d="M330 0 120 430h360zM670 0 520 430h360z" fill="#ffe14a14"/><ellipse cx="500" cy="424" rx="480" ry="52" fill="#4d0514"/>
 <g fill="#ffd21f"><rect x="205" y="22" width="590" height="166" rx="34"/></g><rect x="222" y="58" width="556" height="96" rx="18" fill="#2a0410"/><g fill="#c98e00">${lamp}</g>
 <text x="500" y="133" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,Impact,sans-serif" font-size="82" fill="#ffe14a" textLength="510" lengthAdjust="spacingAndGlyphs">QUIZZARELLO</text>
-<svg x="418" y="180" width="164" height="250" viewBox="26 8 152 254" class="gino">${GINO_DENTRO}</svg>
+<svg x="418" y="180" width="164" height="250" viewBox="20 6 180 256" class="gino">${LUCIFERO}</svg>
 ${podio(200, 0, '#1763c6')}${podio(312, 5, '#7b2fb0')}${podio(598, 3, '#b34700')}${podio(710, 8, '#0b7369')}
 ${tenda}<g transform="matrix(-1 0 0 1 1000 0)">${tenda}</g></svg>`;
 }

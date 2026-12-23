@@ -39,7 +39,7 @@ function alVerde(i, nome, cartello = '0,00 €Q') {
 }
 
 /* ---------- scenette d'ingresso ---------- */
-// Pezzi componibili: un oggetto in mano, un modo di entrare, una battuta di Gino. Gli oggetti sono disegnati attorno a 0 0.
+// Pezzi componibili: un oggetto in mano, un modo di entrare, una battuta di Lucifero. Gli oggetti sono disegnati attorno a 0 0.
 const OGGETTI = {
   panettone: '<path d="M-24 4q-10-26 10-32 14-10 28 0 20 6 10 32z" fill="#a85f24"/><path d="M-22 2h44l-5 28h-34z" fill="#ffe9c4"/><path d="M-14 4l3 25M0 4v25M14 4l-3 25" stroke="#e0b878" stroke-width="3"/><g fill="#5a2a10"><circle cx="-10" cy="-14" r="3"/><circle cx="4" cy="-22" r="3"/><circle cx="12" cy="-9" r="3"/></g>',
   tazza: '<path d="M-18-12h34v30q-2 10-17 10t-17-10z" fill="#fff"/><path d="M16-6q16 0 12 14-3 8-13 6" stroke="#fff" stroke-width="6" fill="none"/><path d="M-18 0h34v8h-34z" fill="#e4002b"/><path d="M-8-18q-6-8 0-14M6-18q-6-8 0-14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>',
@@ -67,7 +67,7 @@ OGGETTI.spolverino = '<g transform="rotate(16)"><rect x="-4" y="-8" width="8" he
 OGGETTI.cestino = '<path d="M-26 0q26-62 52 0" stroke="#7a3f1c" stroke-width="5" fill="none"/>' + [[-16, -4], [14, -5], [-1, -12]].map(([x, y]) => `<path d="M${x - 5} ${y}h10l2 16h-14z" fill="#fff3dc"/><path d="M${x - 14} ${y + 2}q0-17 14-17t14 17z" fill="#8a4a1f"/>`).join('') + '<path d="M-30 6h60l-7 30h-46z" fill="#d99a3c"/><path d="M-28 16h56M-26 26h52M-14 6l3 30M0 6v30M14 6l-3 30" stroke="#8a5a1f" stroke-width="3"/>';
 const MOSSE = ['corsa', 'tuffo', 'danza', 'giravolta', 'scivola', 'molla'];
 // Scenette su misura, per soprannome. Solo cose allegre: il file è pubblico.
-// o: oggetto, m: movimento, u: espressione, dice: fumetti in sequenza, fx: scenografia, entra e verde: battute di Gino, piange: fumetto nel barile
+// o: oggetto, m: movimento, u: espressione, dice: fumetti in sequenza, fx: scenografia, entra e verde: battute di Lucifero, piange: fumetto nel barile
 const fumo = (x, y, c) => `<g class="${c}" fill="#fff"><circle cx="${x}" cy="${y}" r="20"/><circle cx="${x - 22}" cy="${y + 8}" r="15"/><circle cx="${x + 22}" cy="${y + 8}" r="16"/><circle cx="${x + 6}" cy="${y - 16}" r="14"/></g>`;
 const FX = {
   disastro: `<path d="M-74 190h96" stroke="#7a3f1c" stroke-width="10" stroke-linecap="round"/><g class="mensola"><rect x="-70" y="150" width="14" height="35" fill="#1763c6"/><rect x="-54" y="144" width="12" height="41" fill="#1f9d6a"/></g><g class="vaso"><path d="M-22 146h32q4 26-8 38h-16q-12-12-8-38z" fill="#ff9d3c"/><path d="M-6 146q-4-24-18-26M-6 146q0-26 10-34" stroke="#2fa35a" stroke-width="5" fill="none"/><circle cx="-26" cy="118" r="8" fill="#ff5fa2"/><circle cx="6" cy="110" r="8" fill="#ffe14a"/></g><g class="cocci" fill="#ff9d3c"><path d="M-34 396l10-16 8 16zM-10 398l14-12 4 12zM10 396l6-20 12 18z"/></g>${fumo(-8, 372, 'nuvola')}`,
@@ -95,7 +95,7 @@ const SOPRA = {
   rosso: '<ellipse class="rosso" cx="160" cy="128" rx="44" ry="54" fill="#ff1d1d"/>',
   cuffie: '<path d="M113 130Q108 58 160 56t47 74" stroke="#20222b" stroke-width="10" fill="none"/><rect x="101" y="112" width="20" height="38" rx="9" fill="#59c3ff"/><rect x="199" y="112" width="20" height="38" rx="9" fill="#59c3ff"/>',
   moto: '<path d="M66 318L88 366M88 366h62M232 366l-30-66" stroke="#aab1bf" stroke-width="9" stroke-linecap="round" fill="none"/><g class="ruota"><circle cx="84" cy="368" r="29" fill="#20222b"/><circle cx="84" cy="368" r="15" fill="#cfd5e2"/><path d="M84 353v30M69 368h30" stroke="#20222b" stroke-width="3"/></g><g class="ruota"><circle cx="236" cy="368" r="29" fill="#20222b"/><circle cx="236" cy="368" r="15" fill="#cfd5e2"/><path d="M236 353v30M221 368h30" stroke="#20222b" stroke-width="3"/></g><path d="M72 306h72l22 12h40l14 26-36 26h-66l-26-34z" fill="#e4002b"/><path d="M70 300q36-14 76 6l-4 10H78z" fill="#20222b"/><path d="M196 300l22-16h16" stroke="#20222b" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="222" cy="312" r="12" fill="#ffe14a"/><path d="M50 372h40" stroke="#aab1bf" stroke-width="10" stroke-linecap="round"/><g class="sgas" fill="#fff"><circle cx="34" cy="370" r="9"/><circle cx="14" cy="362" r="13"/><circle cx="-12" cy="352" r="17"/></g>',
-  baffi: '<g class="baffi"><path d="M160 148q-12-12-26-4-10 6-20 0 8 20 28 16 12-2 18-8 6 6 18 8 20 4 28-16-10 6-20 0-14-8-26 4z" fill="#3b1420"/></g><path d="M160 190l-22-13v26zM160 190l22-13v26z" fill="#ffe14a"/><circle cx="160" cy="190" r="6" fill="#c98e00"/><g fill="#fff" opacity=".85"><circle cx="120" cy="220" r="3"/><circle cx="140" cy="250" r="3"/><circle cx="196" cy="232" r="3"/><circle cx="184" cy="264" r="3"/><circle cx="124" cy="266" r="3"/></g>',
+  cornetti: '<g class="baffi"><path d="M126 82Q108 72 112 44 120 62 142 66zM194 82Q212 72 208 44 200 62 178 66z" fill="#e11d2e"/><path d="M118 58q4 10 14 14M202 58q-4 10-14 14" stroke="#ff8a8a" stroke-width="3" fill="none" stroke-linecap="round"/></g><path d="M140 176l20 34 20-34 12 8-32 60-32-60z" fill="#8f1026"/>',
 };
 const SCENE = {
   Frax: [{ o: 'telefono', m: 'calma', u: '', fx: 'disastro', dice: ['...', 'BIP!', 'Non sono stato io!'], entra: ['Arriva {n}. E dietro è già crollato qualcosa.', '{n} in studio! Chi ha rotto il vaso? Silenzio.', 'Ecco {n}. Il BIP lo mette la regia, per sicurezza.'], verde: ['{n} ha rotto anche il salvadanaio!', 'I soldi di {n} sono spariti. Nessuno sa niente.'], piange: 'Non sono stato io!' }],
@@ -126,7 +126,7 @@ const SCENE = {
     { o: 'mestolo', m: 'danza', u: '', poi: 'festa', fx: 'faro', dice: ['L\'aragosta?', 'Magari!', 'Io porto il limone!'], entra: ['{n}, serve una risposta! ... Aragosta per tutti, offre {n}.', 'Avevo detto risposta, {n}. Ma adesso ho fame.'] },
   ],
   Lailes: [
-    { o: 'microfono', m: 'giravolta', u: '', fx: 'faro', sopra: 'baffi', giacca: '#d1006c', dice: ['Buonasera!', 'Sono Gino Lustrini.', 'Quello vero.'], entra: ['Un momento. Quei baffi sono miei!', 'Fermi tutti: qui c\'è un\'imitazione. E quella giacca dona pure!'], verde: ['{n} ha impegnato anche i baffi finti.', '{n} è al verde. E io mi riprendo la giacca!'], piange: 'Era tutto calcolato.' },
+    { o: 'microfono', m: 'giravolta', u: '', fx: 'faro', sopra: 'cornetti', giacca: '#191922', dice: ['Buonasera!', 'Sono Lucifero.', 'Quello vero.'], entra: ['Un momento. Quei cornetti sono miei!', 'Fermi tutti: qui c\'è un\'imitazione. E quella giacca dona pure!'], verde: ['{n} ha impegnato anche i cornetti finti.', '{n} è al verde. E io mi riprendo la giacca!'], piange: 'Era tutto calcolato.' },
     { o: 'ciak', m: 'calma', sopra: '', giacca: '', u: '', fx: 'faro', dice: ['Fermi tutti.', 'Buona la prima!', 'Anzi, rifacciamola.'], entra: ['Oh no, la regia in persona. Mi raccomando, applausi.', 'Quel sopracciglio alzato mi mette in soggezione.'] }],
 };
 let giroScena = 0;

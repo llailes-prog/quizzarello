@@ -313,3 +313,6 @@ main{padding-top:8px}
 .ruota{transform-box:fill-box;transform-origin:center;animation:ruota .5s 3 linear}@keyframes ruota{to{transform:rotate(360deg)}}.sgas{animation:lampo .3s infinite alternate}
 
 .motto{text-align:center;font:400 clamp(19px,3vw,30px)/1.15 var(--t);color:var(--giallo)}
+
+.gino .coda{transform-origin:150px 262px;animation:codina 1.8s infinite alternate ease-in-out}@keyframes codina{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}.gino .brace{animation:brace 2.2s infinite alternate}@keyframes brace{from{opacity:.8}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.gino .coda,.gino .brace{animation:none}}
