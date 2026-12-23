@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 35;
+const MAX = 12, VERSIONE = 36;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -413,7 +413,7 @@ function entra(p) {
     const [vince, perde] = estremi(), chi = p.n === 'vince' ? vince : ['perde', 'sconfitta', 'spiega'].includes(p.n) ? perde : null, n = p.n === 'vince' ? 't-' + chi?.av : p.n === 'perde' ? 's-' + chi?.av : p.n;
     if (!filmati[n] || ['vince', 'perde', 'sconfitta', 'spiega'].includes(p.n) && !chi || n === 'spiega' && G.spiegata) return avanti();
     if (n === 'spiega') G.spiegata = 1; // la botte si spiega una volta a serata
-    G.fase = 'apertura'; G.film = n; G.filmChi = p.n === 'vince' || p.n === 'perde' ? chi.n : ''; G.dice = FILM[p.n][0]; durata(p.n === 'entrata' && voceOn && !muto ? 9.2 : n === 't-18' ? 7.2 : FILM[p.n][1]);
+    G.fase = 'apertura'; G.film = n; G.filmChi = p.n === 'vince' || p.n === 'perde' ? chi.n : ''; G.dice = FILM[p.n][0]; durata(p.n === 'entrata' && voceOn && !muto ? 9.2 : n === 't-18' ? 8.9 : FILM[p.n][1]);
   }
   if (p.k === 'sfilata') {
     if (!chi) return avanti();
@@ -910,7 +910,7 @@ function preparaFinale() {
 }
 async function preparaFilm(n) {
   if (n in filmati) return; filmati[n] = '';
-  try { const x = await fetch('clip/' + n + '.mp4'); if (!x.ok) throw x.status; filmati[n] = URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: 'video/mp4' })); } catch { delete filmati[n]; }
+  try { const x = await fetch('clip/' + n + '.mp4?v=' + VERSIONE); if (!x.ok) throw x.status; filmati[n] = URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: 'video/mp4' })); } catch { delete filmati[n]; }
 }
 function film() {
   let e = $('#film'); const si = S && S.f === 'apertura' && filmati[S.fl];
