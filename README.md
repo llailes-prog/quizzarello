@@ -16,3 +16,5 @@ Gioco a quiz in stile televisivo, da giocare in famiglia. Uno schermo (TV, table
 I messaggi passano da server pubblici: usare solo nomi o soprannomi.
 
 Librerie incluse: [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.10.1 e [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, entrambe con licenza MIT.
+
+Si gioca qui: https://llailes-prog.github.io/quizzarello/
