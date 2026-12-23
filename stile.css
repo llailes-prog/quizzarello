@@ -235,3 +235,9 @@ main{padding-top:8px}
 @media(max-width:480px){.lobby .com{flex-wrap:wrap}}
 .lobby .com:not(:has([data-a=via])){position:static;background:none}
 #tu{padding-bottom:0}#tu .fondo{margin:0 -18px;bottom:0}
+
+.esito.faccia{display:flex;align-items:center;justify-content:center;gap:12px}.esito.faccia .av{width:84px;flex:none;animation:pop .45s both}
+@media(max-height:700px){.esito.faccia .av{width:64px}}
+@media(min-width:800px) and (orientation:landscape){.tv .strip:not(:has(.g:nth-child(8))) .g{grid-template-columns:9vh auto;font-size:clamp(15px,2.5vh,26px)}.tv .strip:not(:has(.g:nth-child(8))) .g .av{width:9vh}.tv .strip:not(:has(.g:nth-child(8))) .g span{font-size:clamp(18px,3vh,32px)}}
+@media(min-width:800px) and (orientation:landscape){.tv .pres{align-self:stretch}.tv .pres>svg{flex:0 1 auto;min-height:0}.tv .pres>.fum{flex:none}}
+@media(min-width:800px) and (orientation:landscape){.studio.tv{flex:none}}

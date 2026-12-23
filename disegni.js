@@ -25,10 +25,11 @@ function animale(i, umore) {
   const mus = nome === 'Pinguino' ? `<path d="M50 40C28 22 18 62 34 82q16 10 32 0C82 62 72 22 50 40z" fill="#fff"/>` : `<ellipse cx="50" cy="70" rx="19" ry="14" fill="${m}"/>`;
   const macchie = nome === 'Panda' ? `<ellipse cx="34" cy="51" rx="10" ry="12" fill="${scuro}"/><ellipse cx="66" cy="51" rx="10" ry="12" fill="${scuro}"/>` : '';
   const naso = nome === 'Pinguino' || nome === 'Gufo' ? '<path d="M42 59h16l-8 11z" fill="#ff9d1e"/>' : nome === 'Maiale' ? '<ellipse cx="50" cy="65" rx="11" ry="8" fill="#e87994"/><circle cx="46" cy="65" r="2" fill="#7a2a3e"/><circle cx="54" cy="65" r="2" fill="#7a2a3e"/>' : o === 'antenna' || o === 'antenne' || o === 'occhi' ? '' : '<path d="M44 61h12l-6 7z" fill="#2a0410"/>';
-  const bocca = umore === 'giu' ? 'M40 81q10-8 20 0' : 'M39 75q11 11 22 0';
+  const bocca = { giu: 'M40 81q10-8 20 0', rabbia: 'M39 81q5.500-7 11 0 5.500-7 11 0', oh: 'M50 73a4.500 5.500 0 1 0 .1 0z', festa: 'M37 73h26q-2 13-13 13t-13-13z' }[umore] || 'M39 75q11 11 22 0', piena = umore === 'festa' || umore === 'oh' ? '#8f1f38' : 'none';
+  const cigli = { giu: [6, 0], rabbia: [-6, 3], oh: [-2, -6] }[umore], sopr = cigli ? `<path d="M${40 - dx} ${y - 11 + cigli[0] / 2 + cigli[1]}l18 ${-cigli[0]}M${60 + dx} ${y - 11 + cigli[0] / 2 + cigli[1]}l-18 ${-cigli[0]}" stroke="#2a0410" stroke-width="4" stroke-linecap="round"/>` : '';
   return `<svg class="av" viewBox="0 0 100 100" role="img" aria-label="${nome}">${orecchie}<rect x="16" y="22" width="68" height="68" rx="${r}" fill="${c}"/><path d="M84 56v0a34 34 0 0 1-60 22q34 4 60-22z" fill="#0001"/>${macchie}${mus}
 <circle cx="${50 - dx}" cy="${y}" r="7.5" fill="#fff"/><circle cx="${50 + dx}" cy="${y}" r="7.5" fill="#fff"/><circle cx="${51 - dx}" cy="${y + 1}" r="4.2" fill="#1c0a10"/><circle cx="${51 + dx}" cy="${y + 1}" r="4.2" fill="#1c0a10"/><circle cx="${49.5 - dx}" cy="${y - 1}" r="1.4" fill="#fff"/><circle cx="${49.5 + dx}" cy="${y - 1}" r="1.4" fill="#fff"/>
-${naso}<path d="${bocca}" fill="none" stroke="#2a0410" stroke-width="3" stroke-linecap="round"/></svg>`;
+${naso}${sopr}<path d="${bocca}" fill="${piena}" stroke="#2a0410" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
 
 // Gino Lustrini, il presentatore: personaggio inventato

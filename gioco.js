@@ -277,7 +277,7 @@ let tuo = null;
 function pannello() {
   $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">Nome e personaggio</h3><label class="c">Nome<input type="text" id="tuonome" maxlength="14" autocomplete="off" value="${E(tuo.n)}"></label>${sceltaAv(tuo.av, 'tuoav', S.p.filter(x => x[0] !== tuo.id).map(x => x[2]))}<div class="fondo">${bott('tuosalva', 'Salva')}${bott('tuochiudi', 'Annulla', 'pic vuoto')}</div></div>`;
 }
-const giocatore = (id, n, av) => ({ id, n, av, s: 0, g: 0, x: 0, f: 0, on: true, ok: 0, tot: 0, ms: 0, fila: 0, top: 0, con: 0, rv: 0, rischio: 0, d: 0 });
+const giocatore = (id, n, av) => ({ id, n, av, s: 0, g: 0, x: 0, f: 0, on: true, ok: 0, tot: 0, ms: 0, fila: 0, top: 0, con: 0, rv: 0, rischio: 0, d: 0, ko: 0 });
 
 function comincia() {
   if (!G.p.length) return;
@@ -409,6 +409,7 @@ function chiudiDomanda() {
   const g = giusti.length, prot = G.p.find(p => p.id === G.chi);
   if (prot) { const d = 50 * g; prot.s += d; prot.d = d; G.esiti[prot.id] = [G.q.ok, d, 0]; }
   G.dice = prot ? frase(!g ? 'ioNessuno' : g === gioc.length ? 'ioTutti' : 'ioAlcuni', prot.n) : G.q.nota || (G.solo ? (g ? 'Esatto! Il pubblico impazzisce, cioè il gatto.' : 'Peccato! Ma con che stile.') : !g ? frase('nessuno') : g === gioc.length && g > 1 ? frase('tutti') : g === 1 && gioc.length > 1 ? frase('uno', giusti[0].n) : frase('alcuni'));
+  for (const p of G.p) { const e = G.esiti[p.id]; if (e) p.ko = (G.q.ord ? e[0] === 4 : e[0] === G.q.ok) ? 0 : (p.ko || 0) + 1; }
   durata(9); aggiorna(); salva();
 }
 
@@ -446,7 +447,7 @@ function vista() {
     q: dom ? { c: G.q.c, t: G.q.t, o: G.q.o, via: G.q.via || 0, vf: G.q.vf || 0, fin: G.finale ? 1 : 0, ord: G.q.ord ? (G.fase === 'esito' ? G.q.ord : 1) : 0, anni: G.fase === 'esito' && G.q.anni || 0, mel: G.q.mel || 0, voto: G.q.voto || 0, ids: G.q.ids || 0, voti: G.fase === 'esito' && G.q.voti || 0 } : G.fase === 'segreto' ? { c: 9, t: G.per.t, o: G.per.o } : 0,
     ok: G.fase === 'esito' ? G.q.ok : -1, es: G.fase === 'esito' ? G.esiti : 0,
     fatto: G.fase === 'dom' ? Object.keys(G.ris) : G.fase === 'punta' ? Object.keys(G.bet) : G.fase === 'scommetti' ? Object.keys(G.scom) : [], cf: G.fase === 'punta' ? G.catFin : -1,
-    p: G.p.map(p => [p.id, p.n, p.av, p.s, p.g, p.x, p.f, vivo(p) ? 1 : 0]), sc: G.fase === 'verdetto' ? [G.capo, G.esito2] : 0, mt: G.meta || 0, ps: G.fase === 'scommetti' ? poste() : 0, to: vistaTorneo(), pr: G.fase === 'fine' ? G.premi : 0
+    p: G.p.map(p => [p.id, p.n, p.av, p.s, p.g, p.x, p.f, vivo(p) ? 1 : 0, p.ko || 0]), sc: G.fase === 'verdetto' ? [G.capo, G.esito2] : 0, mt: G.meta || 0, ps: G.fase === 'scommetti' ? poste() : 0, to: vistaTorneo(), pr: G.fase === 'fine' ? G.premi : 0
   };
 }
 function aggiorna() { S = vista(); rete?.manda(S); mostra(); }
@@ -627,7 +628,7 @@ function lobby() {
 }
 
 const gemme = g => `<div class="gem" role="img" aria-label="${[0, 1, 2, 3, 4, 5].filter(i => g >> i & 1).length} gemme su 6">${[0, 1, 2, 3, 4, 5].map(i => `<i ${g >> i & 1 ? `style="background:${COLORI[i]};outline:2px solid #fff"` : ''}></i>`).join('')}</div>`;
-const classifica = io => { const l = [...S.p].sort((a, b) => b[3] - a[3]); return `<div class="cls">${l.map(p => `<div class="p ${p[0] === io ? 'io' : ''}"><span class="n">${1 + l.filter(z => z[3] > p[3]).length}</span>${animale(p[2])}<div>${E(p[1])}${gemme(p[4])}</div><span class="s">${num(p[3])}</span></div>`).join('')}</div>`; };
+const classifica = io => { const l = [...S.p].sort((a, b) => b[3] - a[3]); return `<div class="cls">${l.map(p => `<div class="p ${p[0] === io ? 'io' : ''}"><span class="n">${1 + l.filter(z => z[3] > p[3]).length}</span>${animale(p[2], l.length < 2 || l[0][3] === l[l.length - 1][3] ? '' : p[3] === l[0][3] ? 'festa' : p[3] === l[l.length - 1][3] ? 'giu' : '')}<div>${E(p[1])}${gemme(p[4])}</div><span class="s">${num(p[3])}</span></div>`).join('')}</div>`; };
 
 function scena() {
   const io = S.solo ? S.turno : me?.id, p = S.p.find(x => x[0] === io), m = mio.n === S.n ? mio : {}, chi = S.p.find(x => x[0] === S.turno);
@@ -650,7 +651,7 @@ function scena() {
   }
   if (S.f === 'verdetto') {
     const [capi, l] = S.sc;
-    return `<div class="dq" style="--cat:#ffe14a"><p>Primo prima delle scommesse</p><h3>${capi.slice(0, 3).map(i => E(pp(i)?.[1])).join(', ')}</h3></div><div class="urna">${l.map(([a, su, d]) => `<div class="${d > 0 ? 'primo' : ''}">${animale(pp(a)?.[2], d > 0 ? '' : 'giu')}<span><b>${E(pp(a)?.[1])}</b><small>ha puntato su ${E(pp(su)?.[1])}</small></span><em>${d > 0 ? '+' : ''}${num(d)}</em></div>`).join('')}</div>`;
+    return `<div class="dq" style="--cat:#ffe14a"><p>Primo prima delle scommesse</p><h3>${capi.slice(0, 3).map(i => E(pp(i)?.[1])).join(', ')}</h3></div><div class="urna">${l.map(([a, su, d]) => `<div class="${d > 0 ? 'primo' : ''}">${animale(pp(a)?.[2], d > 0 ? 'festa' : d < 0 ? 'rabbia' : 'oh')}<span><b>${E(pp(a)?.[1])}</b><small>ha puntato su ${E(pp(su)?.[1])}</small></span><em>${d > 0 ? '+' : ''}${num(d)}</em></div>`).join('')}</div>`;
   }
   if (S.f === 'segreto') {
     const mia = io && io === S.turno, testa = `<div class="dq" style="--cat:${COLORI[9]}"><p>${mia ? 'Solo per te: scegli la risposta più vera' : CATEGORIE[9]}</p><h3>${E(S.q.t)}</h3></div>`;
@@ -665,7 +666,7 @@ function scena() {
     const risp = q.o.map((o, i) => { const c = `r${i} ${es ? (i === S.ok ? 'si' : 'no') : tolte.includes(i) ? 'no' : ''} ${scelta === i ? 'mia' : ''}`; return p && !es ? `<button class="${c}" data-a="risp" data-v="${i}" ${libero && !tolte.includes(i) ? '' : 'disabled'}><b>${'ABCD'[i]}</b><span>${E(o)}</span></button>` : `<div class="r ${c}"><b>${'ABCD'[i]}</b><span>${E(o)}</span>${es && q.anni ? `<em>${E(q.anni[i])}</em>` : ''}</div>`; }).join('');
     let sotto = '';
     if (prot) sotto = es ? `<p class="esito">${num(S.es[io]?.[1]) ? '+' + num(S.es[io][1]) + ' punti: ti conoscono!' : 'Sei un mistero per tutti!'}</p>` : '<p class="nota">Stanno indovinando la tua risposta. Faccia da poker!</p>';
-    else if (es && p) { const [, d, g] = S.es[io] || [-1, 0, 0]; sotto = `<p class="esito">${d > 0 ? '+' + num(d) + ' punti!' : S.es[io]?.[0] === S.ok ? 'Esatto!' : d < 0 ? num(d) + ' punti' : 'Niente punti'}</p>${g ? `<p class="nota">${g === 2 ? 'Tutte e sei le gemme: 500 punti in più!' : 'Hai vinto la gemma ' + CATEGORIE[q.c] + '.'}</p>` : ''}`; }
+    else if (es && p) { const [, d, g] = S.es[io] || [-1, 0, 0]; sotto = `<p class="esito faccia">${S.es[io] ? animale(p[2], umore(S.es[io], p)) : ''}${d > 0 ? '+' + num(d) + ' punti!' : S.es[io]?.[0] === S.ok ? 'Esatto!' : d < 0 ? num(d) + ' punti' : 'Niente punti'}</p>${g ? `<p class="nota">${g === 2 ? 'Tutte e sei le gemme: 500 punti in più!' : 'Hai vinto la gemma ' + CATEGORIE[q.c] + '.'}</p>` : ''}`; }
     else if (p && libero && !q.vf && !q.fin && !S.chi) sotto = `<div class="aiuti">${bott('doppio', m.x ? 'Raddoppio attivo' : 'Raddoppia', 'pic due ' + (m.x ? 'on' : ''), p[5] || m.x ? 'disabled' : '')}${bott('mezzi', '50 e 50', 'pic due', p[6] || m.f ? 'disabled' : '')}</div>`;
     else if (p && !es && m.i !== undefined && !S.solo) sotto = '<p class="esito">Risposta inviata!</p>';
     return `<div class="dq" style="--cat:${COLORI[q.c] || '#ffe14a'}"><p>${q.fin ? 'Finale, ' : ''}${q.vf ? 'Vero o falso?' : CATEGORIE[q.c]}</p><h3>${E(q.t)}</h3></div>${es ? '' : '<div class="tempo"><i></i></div>'}<div class="ris">${risp}</div>${sotto}${q.mel && (G || S.solo) ? `<div class="aiuti">${bott('riascolta', 'Riascolta', 'pic due')}</div>` : ''}`;
@@ -673,7 +674,7 @@ function scena() {
   if (S.f === 'classifica') return `<div class="tit" style="padding:0"><h2 style="font-size:clamp(30px,5vw,56px)">Classifica</h2></div>${classifica(io)}`;
   if (S.f === 'cassa') return tabellone(S.to, true);
   if (S.f === 'fine') {
-    const l = [...S.p].sort((a, b) => b[3] - a[3]), pod = (i) => l[i] ? `<div class="p${i}">${animale(l[i][2])}${E(l[i][1])}<b>${1 + l.filter(z => z[3] > l[i][3]).length}</b></div>` : '';
+    const l = [...S.p].sort((a, b) => b[3] - a[3]), pod = (i) => l[i] ? `<div class="p${i}">${animale(l[i][2], i ? '' : 'festa')}${E(l[i][1])}<b>${1 + l.filter(z => z[3] > l[i][3]).length}</b></div>` : '';
     return `<div class="podio">${pod(1)}${pod(0)}${pod(2)}</div><div class="premi">${(S.pr || []).map((x, i) => `<div class="${i ? '' : 'oro'}"><b>${E(x[0])}: ${E(x[1])}</b>${E(x[2])}</div>`).join('')}</div>${classifica(io)}`;
   }
   return '';
@@ -682,7 +683,7 @@ function riprendiTorneo() { const n = leggiTorneo().n; if (n > 0 && n < TORNEO.p
 function tabellone(t, fine) {
   const tanti = t.l.length > 7 ? ' tanti' : '';
   return `${!fine ? `<p style="font-weight:800">Torneo euro quiz, partita ${num(t.n)} di ${TORNEO.partite}. Montepremi ${euro(t.q * TORNEO.quota)}, premi ${t.pr.map(euro).join(' / ')}.</p>` : `<div class="dq" style="--cat:#ffe14a"><p>Torneo degli euro quiz</p><h3>${t.n >= TORNEO.partite ? 'Classifica finale' : `Dopo ${num(t.n)} ${t.n === 1 ? 'partita' : 'partite'} su ${TORNEO.partite}`}</h3></div>`}
-<table class="cassa${tanti}"><tr><th>Giocatore</th><th>Capitale</th><th>Salvadanaio</th></tr>${t.l.map(x => `<tr><td>${animale(x[1])}<span>${E(x[0])}${x[4] ? `<small>+${euro(x[4])}</small>` : ''}</span></td><td>${euro(x[2])}</td><td><b>${euro(x[3])}</b></td></tr>`).join('')}</table>`;
+<table class="cassa${tanti}"><tr><th>Giocatore</th><th>Capitale</th><th>Salvadanaio</th></tr>${t.l.map(x => `<tr><td>${animale(x[1], x[4] ? 'festa' : '')}<span>${E(x[0])}${x[4] ? `<small>+${euro(x[4])}</small>` : ''}</span></td><td>${euro(x[2])}</td><td><b>${euro(x[3])}</b></td></tr>`).join('')}</table>`;
 }
 const pp = id => S.p.find(x => x[0] === id);
 const giusto = e => S.q && S.q.voto ? e[1] === 150 : S.q && S.q.ord ? e[0] === 4 : e[0] === S.ok;
@@ -690,7 +691,7 @@ function ordina(q, es, p, m) {
   const testa = `<div class="dq" style="--cat:${COLORI[12]}"><p>${CATEGORIE[12]}</p><h3>${E(q.t)}</h3></div>`;
   if (es) {
     const e = p && S.es[p[0]], suo = e && e[3];
-    return `${testa}<div class="ris fila">${q.ord.map((x, i) => `<div class="r ${suo && suo[i] === x ? 'si' : 'r' + i}"><b>${i + 1}</b><span>${E(q.o[x])}</span><em>${E(q.anni[x])}</em></div>`).join('')}</div>${e ? `<p class="esito">${e[1] ? '+' + num(e[1]) + ' punti!' : 'Niente punti'}</p><p class="nota">${suo ? num(e[0]) + ' su 4 al posto giusto' : 'Tempo scaduto'}</p>` : ''}`;
+    return `${testa}<div class="ris fila">${q.ord.map((x, i) => `<div class="r ${suo && suo[i] === x ? 'si' : 'r' + i}"><b>${i + 1}</b><span>${E(q.o[x])}</span><em>${E(q.anni[x])}</em></div>`).join('')}</div>${e ? `<p class="esito faccia">${animale(p[2], umore(e, p))}${e[1] ? '+' + num(e[1]) + ' punti!' : 'Niente punti'}</p><p class="nota">${suo ? num(e[0]) + ' su 4 al posto giusto' : 'Tempo scaduto'}</p>` : ''}`;
   }
   const o = m.o || [], fatto = o.length === 4;
   return `${testa}<div class="tempo"><i></i></div><div class="ris ${p ? 'fila' : ''}">${q.o.map((t, i) => { const n = o.indexOf(i); return p ? `<button class="r${i} ${n >= 0 ? 'mia' : ''}" data-a="metti" data-v="${i}" ${n >= 0 || fatto ? 'disabled' : ''}><b>${n >= 0 ? n + 1 : ''}</b><span>${E(t)}</span></button>` : `<div class="r r${i}"><b>?</b><span>${E(t)}</span></div>`; }).join('')}</div>${!p ? '' : fatto ? '<p class="esito">Ordine inviato!</p>' : `<div class="aiuti">${bott('azzera', o.length ? 'Ricomincia' : 'Toccali in ordine', 'pic due', o.length ? '' : 'disabled')}</div>`}`;
@@ -704,7 +705,9 @@ function voto(q, es, p, m) {
   const fatto = p && m.i !== undefined;
   return `${testa}<div class="tempo"><i></i></div><div class="voti">${q.o.map((n, i) => p ? `<button data-a="risp" data-v="${i}" class="${m.i === i ? 'mia' : ''}" ${fatto ? 'disabled' : ''}>${viso(i)}${E(n)}</button>` : `<div>${viso(i)}${E(n)}</div>`).join('')}</div>${fatto ? '<p class="esito">Voto segreto inviato!</p>' : ''}`;
 }
-const striscia = () => ['classifica', 'fine', 'cassa', 'passa', 'verdetto'].includes(S.f) ? '' : S.p.map(p => { const e = S.es && S.es[p[0]]; return `<div class="g ${S.fatto.includes(p[0]) ? 'fatto' : ''} ${p[7] ? '' : 'via'} ${e && giusto(e) ? 'giusto' : ''}">${animale(p[2], e && !giusto(e) ? 'giu' : '')}${E(p[1])}<span>${num(p[3])}</span></div>`; }).join('');
+// la faccia segue il gioco: esulta se indovina, si arrabbia se perde punti o sbaglia due volte di fila, resta di sasso se il tempo scade
+const umore = (e, p) => giusto(e) ? 'festa' : e[1] < 0 || p[8] > 1 && !S.q.voto ? 'rabbia' : S.q.voto ? (e[1] ? '' : 'oh') : e[0] === -1 || S.q.ord && !e[3] ? 'oh' : 'giu';
+const striscia = () => ['classifica', 'fine', 'cassa', 'passa', 'verdetto'].includes(S.f) ? '' : S.p.map(p => { const e = S.es && S.es[p[0]]; return `<div class="g ${S.fatto.includes(p[0]) ? 'fatto' : ''} ${p[7] ? '' : 'via'} ${e && giusto(e) ? 'giusto' : ''}">${animale(p[2], e && umore(e, p))}${E(p[1])}<span>${num(p[3])}</span></div>`; }).join('');
 
 let mostrata = '';
 function mostra() {
