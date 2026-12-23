@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 33;
+const MAX = 12, VERSIONE = 34;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -348,7 +348,7 @@ function scaletta() {
   }
   if (l.length && l[l.length - 1].k === 'classifica') l.pop();
   if (punta) a({ k: 'verdetto', fin: noi ? 1 : 0 });
-  if (casa.scene) a(...['sconfitta', 'perde', 'trionfo', 'vince'].map(n => ({ k: 'apertura', n, fin: 1 })));
+  if (casa.scene) a(...['sconfitta', 'spiega', 'perde', 'trionfo', 'vince'].map(n => ({ k: 'apertura', n, fin: 1 })));
   a({ k: 'trionfo', fin: 1 }); if (G.euro) a({ k: 'divisione', fin: 1 }); a({ k: 'fine', fin: 1 }); if (G.euro) a({ k: 'cassa', fin: 1 }, { k: 'sipario', fin: 1 }); return l;
 }
 
@@ -410,9 +410,10 @@ function entra(p) {
   const chi = G.p.find(x => x.id === p.turno);
   if (p.k === 'titolo') { G.fase = 'titolo'; G.tit = p.t; G.desc = p.d + (G.i ? '' : ' ' + mancanze(G.p.length)); G.dice = G.i ? frase('apre') : frase('inizio'); durata(G.i > 1 ? 4 : 6); }
   if (p.k === 'apertura') {
-    const [vince, perde] = estremi(), chi = p.n === 'vince' ? vince : ['perde', 'sconfitta'].includes(p.n) ? perde : null, n = p.n === 'vince' ? 't-' + chi?.av : p.n === 'perde' ? 's-' + chi?.av : p.n;
-    if (!filmati[n] || ['vince', 'perde', 'sconfitta'].includes(p.n) && !chi) return avanti();
-    G.fase = 'apertura'; G.film = n; G.filmChi = p.n === 'vince' || p.n === 'perde' ? chi.n : ''; G.dice = FILM[p.n][0]; durata(p.n === 'entrata' && voceOn && !muto ? 9.2 : FILM[p.n][1]);
+    const [vince, perde] = estremi(), chi = p.n === 'vince' ? vince : ['perde', 'sconfitta', 'spiega'].includes(p.n) ? perde : null, n = p.n === 'vince' ? 't-' + chi?.av : p.n === 'perde' ? 's-' + chi?.av : p.n;
+    if (!filmati[n] || ['vince', 'perde', 'sconfitta', 'spiega'].includes(p.n) && !chi || n === 'spiega' && G.spiegata) return avanti();
+    if (n === 'spiega') G.spiegata = 1; // la botte si spiega una volta a serata
+    G.fase = 'apertura'; G.film = n; G.filmChi = p.n === 'vince' || p.n === 'perde' ? chi.n : ''; G.dice = FILM[p.n][0]; durata(p.n === 'entrata' && voceOn && !muto ? 9.2 : n === 't-18' ? 7.2 : FILM[p.n][1]);
   }
   if (p.k === 'sfilata') {
     if (!chi) return avanti();
@@ -900,7 +901,7 @@ function fumata(grande) {
 }
 // filmati a tutto schermo: si scaricano in anticipo e, se mancano, il gioco va avanti senza
 const filmati = {}, FILM = { entrata: ['Buonasera! Sono Lucifero, e questa è la mia voce.', 6.6, 'Silenzio in sala: sta arrivando qualcuno.'], colpo: ['Colpo di scena!', 5, 'Che cosa sta combinando Lucifero?'], trionfo: ['Ecco il podio!', 6, 'Il podio aspetta chi ha vinto.'],
-  nessuno: ['Nessuno!', 5.2, 'Lucifero sta ridendo di voi.'], sconfitta: ['E in fondo alla classifica...', 6.4, 'Chi finirà nel barile?'], perde: ['Coraggio!', 5.2, 'Nel barile!'], vince: ['Che trionfo!', 5.2, 'Sul podio!'] };
+  nessuno: ['Nessuno!', 5.2, 'Lucifero sta ridendo di voi.'], sconfitta: ['E in fondo alla classifica...', 6.4, 'Chi finirà nel barile?'], spiega: ['Chi perde tutto resta in botte!', 7.2, 'Lucifero spiega la botte.'], perde: ['Coraggio!', 5.2, 'Nel barile!'], vince: ['Che trionfo!', 5.2, 'Sul podio!'] };
 // i filmati personali pesano: si scaricano solo quelli di chi è vicino alla cima o al fondo
 function preparaFinale() {
   if (!S || S.sq || !casa.scene || !(S.av[1] && S.av[0] >= S.av[1] * .5 || ['verdetto', 'apertura'].includes(S.f) && S.av[0])) return;
