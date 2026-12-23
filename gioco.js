@@ -175,7 +175,7 @@ const PREMI = {
 
 /* ---------- regia: vive sul dispositivo che crea la partita ---------- */
 let G = null, me = null, rete = null, S = null, inLinea = true, ruolo = '';
-const casa = { pagina: 'casa', codice: '', nome: mem.leggi('nome', ''), av: mem.leggi('av', Math.random() * 12 | 0), modo: 'normale', diff: 'giusta', lungo: mem.leggi('usaTorneo', true) ? 'lampo' : 'completa', secondi: 20, manche: { cultura: true, conosci: true, voi: true, pop: true, tempo: true, motivi: true, vf: true, natale: true }, scommessa: true, meta: 0, scene: mem.leggi('scene', true), torneo: mem.leggi('usaTorneo', true), tipo: 'quiz', gioco: false, locali: [], quanti: mem.leggi('quanti', 6), squadre: false, sqn: mem.leggi('sqn', 2), rosa: mem.leggi('rosa', []), nomi: mem.leggi('nomi', []) };
+const casa = { pagina: 'casa', codice: '', nome: mem.leggi('nome', ''), av: mem.leggi('av', Math.random() * 12 | 0), modo: 'normale', diff: 'giusta', lungo: mem.leggi('usaTorneo', true) ? 'lampo' : 'completa', secondi: 20, manche: { cultura: true, conosci: true, voi: true, pop: true, tempo: true, motivi: true, vf: true, natale: true }, scommessa: true, meta: 0, scene: mem.leggi('scene', true), frecce: mem.leggi('frecce', true), torneo: mem.leggi('usaTorneo', true), tipo: 'quiz', gioco: false, locali: [], quanti: mem.leggi('quanti', 6), squadre: false, sqn: mem.leggi('sqn', 2), rosa: mem.leggi('rosa', []), nomi: mem.leggi('nomi', []) };
 { const m = new Date(); casa.manche.natale = m.getMonth() === 11 || (m.getMonth() === 0 && m.getDate() < 7); }
 
 /* ---------- chi gioca e squadre ---------- */
@@ -283,7 +283,7 @@ function scaletta() {
 
 function creaPartita(solo) {
   const sq = casa.squadre ? faiSquadre() : 0, manche = { ...casa.manche }; if (sq) manche.conosci = manche.voi = false;
-  G = { v: 1, id: nuovoId(), codice: solo ? '' : [...Array(4)].map(() => caso([...'ABCDEFGHLMNPRSTUVZ'])).join(''), da: Date.now(), solo, modo: casa.modo, diff: casa.diff, tipo: sq ? 'quiz' : casa.tipo, lungo: casa.lungo, manche, sq, quanti: casa.quanti, rosa: casa.rosa.map(x => [x.n, x.av]), scommessa: casa.scommessa, meta: casa.meta, torneo: casa.torneo, sec: casa.secondi, p: [], passi: [], i: -1, fase: 'lobby', n: 0, dice: '', fine: 0 };
+  G = { v: 1, id: nuovoId(), codice: solo ? '' : [...Array(4)].map(() => caso([...'ABCDEFGHLMNPRSTUVZ'])).join(''), da: Date.now(), solo, modo: casa.modo, diff: casa.diff, tipo: sq ? 'quiz' : casa.tipo, lungo: casa.lungo, manche, sq, quanti: casa.quanti, rosa: casa.rosa.map(x => [x.n, x.av]), scommessa: casa.scommessa, frecce: casa.frecce, meta: casa.meta, torneo: casa.torneo, sec: casa.secondi, p: [], passi: [], i: -1, fase: 'lobby', n: 0, dice: '', fine: 0 };
   if (solo) G.p = (sq || casa.locali).map(x => giocatore(nuovoId(), x.n, x.av));
 }
 const avatar = v => { v = num(v) | 0; return v >= 0 && v < 12 + PROFILI.length ? v : 0; };
@@ -307,7 +307,7 @@ function comincia() {
   if (G.tipo === 'noi' && G.p.filter(vivo).length < 2) return avviso('Per le domande su di voi servono almeno due giocatori.');
   if (G.tipo !== 'noi' && !Object.values(G.manche).some(Boolean)) return avviso('Scegli almeno una manche.');
   if (G.sq && G.p.filter(vivo).length < 2) return avviso('Servono almeno due squadre collegate.');
-  chiudiIngressi(); G.scom = {}; G.arrivo = 0; G.pagato = 0; G.vinti = 0;
+  chiudiIngressi(); G.p.forEach(p => { delete p.po; }); G.scom = {}; G.arrivo = 0; G.pagato = 0; G.vinti = 0;
   G.p = G.p.filter(vivo);
   G.p.forEach(p => Object.assign(p, giocatore(p.id, p.n, p.av)));
   G.euro = !!G.torneo && G.p.length > 1; G.soldi = 0; // da soli non c'è montepremi
@@ -378,9 +378,13 @@ function entra(p) {
   if (p.k === 'punta') { G.fase = 'punta'; G.catFin = caso([0, 1, 2, 3, 4, 5]); G.bet = {}; G.dice = frase('punta'); durata(G.solo ? 0 : 25); }
   if (p.k === 'dom') {
     G.q = p.da === 'io' ? { c: 9, t: G.per.t, o: G.per.o, ok: G.segr } : p.da === 'voto' ? pescaVoto(G.modo) : p.da === 'motivo' ? pescaMotivo() : p.da === 'tempo' ? pescaTempo(G.modo, G.diff, p.ordine) : p.vf ? pescaVF() : pesca(p.da === 'scelta' ? G.scelta : p.da === 'finale' ? G.catFin : p.c, G.modo, G.diff);
-    G.finale = p.da === 'finale'; G.fase = 'dom'; G.lim = p.vf ? 10 : G.finale ? G.sec + 5 : G.sec; if (p.da === 'io' || p.da === 'motivo') G.lim = G.sec + 10; if (G.q.ord) G.lim = G.sec + 20; G.dice = p.da === 'io' ? frase('indovina', nomeDi(G.chi)) : p.da === 'voto' ? frase('vota') : p.da === 'motivo' ? 'Orecchie aperte... Musica, maestro!' : frase('domanda'); durata(G.lim + 1);
+    G.finale = p.da === 'finale'; G.fase = 'dom'; G.nd = num(G.nd) + 1; G.lim = p.vf ? 10 : G.finale ? G.sec + 5 : G.sec; if (p.da === 'io' || p.da === 'motivo') G.lim = G.sec + 10; if (G.q.ord) G.lim = G.sec + 20; G.dice = p.da === 'io' ? frase('indovina', nomeDi(G.chi)) : p.da === 'voto' ? frase('vota') : p.da === 'motivo' ? 'Orecchie aperte... Musica, maestro!' : frase('domanda'); durata(G.lim + 1);
   }
-  if (p.k === 'classifica') { G.fase = 'classifica'; const l = punti(G); G.dice = l[0].s ? frase('classifica', l[0].n) : 'Tutti a zero. Partenza col botto!'; durata(9); }
+  if (p.k === 'classifica') {
+    G.fase = 'classifica'; const l = punti(G); G.dice = l[0].s ? frase('classifica', l[0].n) : 'Tutti a zero. Partenza col botto!'; durata(9);
+    const posto = x => l.filter(y => y.s > x.s).length, mossi = G.p.filter(x => x.po !== undefined && x.po !== posto(x)), su = mossi.filter(x => posto(x) < x.po), k = su.length && Math.random() < .5 ? 'u' : 'g', t = l[0].s && freccia(k, k === 'u' ? su : mossi.filter(x => !su.includes(x)));
+    if (t) G.dice = t; G.p.forEach(x => x.po = posto(x));
+  }
   if (p.k === 'fine') { finale(); }
   aggiorna(); salva();
 }
@@ -426,6 +430,28 @@ function chiudiVoto() { // punti secondo la classifica dei voti: 150, 100, 50, p
   G.fase = 'esito'; G.dice = !primi.length ? frase('votoZero') : primi.length > 1 ? frase('votoPari') : frase('votato', G.q.o[primi[0]]);
   durata(10); aggiorna(); salva();
 }
+// ---------- frecciatine: mai due domande di fila, a turno fra tutti, senza ripetersi finché ce ne sono di nuove ----------
+function freccia(k, chi) {
+  if (!G.frecce || G.sq || !chi.length) return '';
+  const noti = G.p.filter(p => p.fr !== undefined).map(p => p.fr), min = noti.length ? Math.min(...noti) : 0; G.p.forEach(p => { p.fr ??= min; });
+  const l = mescola(chi).sort((a, b) => num(a.fr) - num(b.fr)).filter(p => num(p.fr) <= min + 1); // nessuno preso di mira
+  for (const p of l) {
+    const c = Object.hasOwn(FRECCE, p.n) && p.n !== 'ospite' ? p.n : 'ospite', chiave = 'f:' + c, gia = Array.isArray(dette[chiave]) ? dette[chiave] : [];
+    const tutte = FRECCE[c].map((x, i) => [x, i]).filter(([x]) => x.replace('+', '')[0] === k && !(x[0] === '+' && G.modo === 'ragazzi')), nuove = tutte.filter(x => !gia.includes(x[1]));
+    if (!nuove.length && k !== 't') continue; // finite: si torna alle frasi normali
+    const [x, i] = caso(nuove.length ? nuove : tutte); dette[chiave] = [...gia.filter(j => nuove.length || !tutte.some(y => y[1] === j)), i]; poi('dette', () => dette);
+    p.fr = num(p.fr) + 1; G.ultFr = G.nd; return x.replace(/^\+?. /, '').split('{n}').join(p.n);
+  }
+  return '';
+}
+function sollecita() { // a metà tempo, solo se qualcuno ha già risposto
+  if (G.fase !== 'dom' || G.sollecito === G.n || G.pausa || !G.fine || G.q.mel || G.chi || G.q.voto) return;
+  const r = G.fine - 1000 - Date.now(); if (r > G.lim * 500 || r < 4500) return;
+  try { if (voceOn && speechSynthesis.speaking) return; } catch {} // prima finisce di leggere la domanda
+  G.sollecito = G.n; if (num(G.nd) - num(G.ultFr, -9) < 3) return;
+  const l = inGioco(), manca = l.filter(p => !G.ris[p.id]); if (!G.solo && manca.length === l.length) return;
+  const t = freccia('t', manca); if (t) { G.dice = t; aggiorna(); }
+}
 function chiudiDomanda() {
   if (G.q.voto) return chiudiVoto();
   const giusti = [], gioc = inGioco(); G.esiti = {};
@@ -455,6 +481,10 @@ function chiudiDomanda() {
   const g = giusti.length, prot = G.p.find(p => p.id === G.chi);
   if (prot) { const d = 50 * g; prot.s += d; prot.d = d; G.esiti[prot.id] = [G.q.ok, d, 0]; }
   G.dice = prot ? frase(!g ? 'ioNessuno' : g === gioc.length ? 'ioTutti' : 'ioAlcuni', prot.n) : G.q.nota || (G.solo || gioc.length < 2 ? frase(g ? 'soloSi' : 'soloNo') : !g ? frase('nessuno') : g === gioc.length && g > 1 ? frase('tutti') : g === 1 && gioc.length > 1 ? frase('uno', giusti[0].n) : frase('alcuni', [...giusti].sort((a, b) => G.ris[a.id].ms - G.ris[b.id].ms)[0].n));
+  if (!prot && !G.q.nota && num(G.nd) - num(G.ultFr, -9) > 1 && Math.random() < .6) {
+    const k = g && (g === gioc.length || Math.random() < .5) ? 'b' : 's', t = freccia(k, k === 'b' ? giusti : gioc.filter(p => G.ris[p.id] && !giusti.includes(p)));
+    if (t) G.dice = t;
+  }
   for (const p of G.p) { const e = G.esiti[p.id]; if (e) p.ko = (G.q.ord ? e[0] === 4 : e[0] === G.q.ok) ? 0 : (p.ko || 0) + 1; }
   durata(9); aggiorna(); salva();
 }
@@ -564,6 +594,7 @@ let ultimoTic = 0;
 setInterval(() => {
   bocca();
   if (G && G.fine && !G.pausa && Date.now() > G.fine) avanti();
+  if (G && G.fase === 'dom') sollecita();
   tempo();
 }, 200);
 function tempo() {
@@ -676,10 +707,11 @@ function opzioni(solo) {
 ${quiz ? `<div class="op"><b>Difficoltà</b>${seg('diff', [['leggera', 'Leggera'], ['giusta', 'Media'], ['tosta', 'Tosta']])}</div>
 <div class="op"><b>Manche</b><div class="seg chips">${Object.entries(MANCHE).filter(([k]) => (!solo || k !== 'voi') && !(casa.squadre && (k === 'voi' || k === 'conosci'))).map(([k, n]) => `<button data-a="manche" data-v="${k}" aria-pressed="${!!casa.manche[k]}">${n}</button>`).join('')}</div><p class="small">Tocca per accendere o spegnere.</p></div>` : ''}
 <div class="op"><b>Durata</b>${seg('lungo', [['lampo', 'Lampo'], ['breve', 'Breve'], ['completa', 'Completa']])}${t ? `<p class="small">${casa.lungo === 'lampo' ? 'Quattro manche a rotazione. ' : ''}Circa ${t} minuti in sei${casa.torneo ? ', a partita' : ''}.</p>` : ''}</div>
-<details id="altre" ${casa.altre ? 'open' : ''}><summary>Altre opzioni: scommessa, traguardo, tempo, scenette</summary><div class="col">
+<details id="altre" ${casa.altre ? 'open' : ''}><summary>Altre opzioni: scommessa, traguardo, tempo, battute</summary><div class="col">
 <div class="op"><b>Scommessa iniziale</b>${seg('scommessa', [[true, 'Sì'], [false, 'No']])}<p class="small">All'inizio si punta su chi vincerà. Da tre ${casa.squadre ? 'squadre' : 'giocatori'} in su.</p></div>
 <div class="op"><b>La partita finisce</b>${seg('meta', [[0, 'A fine manche'], [3000, 'A 3000 punti'], [5000, 'A 5000 punti']])}<p class="small">Con il traguardo, appena qualcuno ci arriva si va al gran finale.</p></div>
 <div class="op"><b>Tempo per rispondere</b>${seg('secondi', [[15, '15 secondi'], [20, '20 secondi'], [30, '30 secondi']])}</div>
+${casa.squadre ? '' : `<div class="op"><b>Frecciatine di Gino</b>${seg('frecce', [[true, 'Sì'], [false, 'No']])}<p class="small">Battute personali a chi tarda, sbaglia o indovina.</p></div>`}
 ${solo ? '' : `<div class="op"><b>Scenetta quando uno entra</b>${seg('scene', [[true, 'Sì'], [false, 'No']])}</div>`}</div></details>`;
 }
 function nostre() {
@@ -834,7 +866,7 @@ function ridisegna(el, l) {
 let mostrata = '';
 function mostra() {
   const metti = (k, html) => { if (k !== chiave) { chiave = k; app.innerHTML = html(); } };
-  if (!S) return metti('casa' + JSON.stringify([casa.pagina, casa.modo, casa.diff, casa.lungo, casa.secondi, casa.manche, casa.scommessa, casa.meta, casa.scene, casa.torneo, casa.sicuro, !S && leggiTorneo().n, casa.tipo, casa.gioco, casa.av, casa.locali, casa.giro, casa.pagina === 'casa' && !!invito, casa.quanti, casa.squadre, casa.sqn, casa.rosa]), pagina);
+  if (!S) return metti('casa' + JSON.stringify([casa.pagina, casa.modo, casa.diff, casa.lungo, casa.secondi, casa.manche, casa.scommessa, casa.meta, casa.scene, casa.frecce, casa.torneo, casa.sicuro, !S && leggiTorneo().n, casa.tipo, casa.gioco, casa.av, casa.locali, casa.giro, casa.pagina === 'casa' && !!invito, casa.quanti, casa.squadre, casa.sqn, casa.rosa]), pagina);
   if (S.sq && me && !G && me.sq != null) { const p = delSq(S.sq[me.sq] || ['']); if (!S.sq[me.sq] || p && p[7] && p[0] !== me.id) { me.sq = null; avviso('Quella squadra ha già il suo telefono.'); } }
   if (S.sq && me && me.sq == null && !me.guarda) { mostrata = ''; return metti('sq' + JSON.stringify([S.sq, S.p.map(p => [p[0], p[7]])]), scegliSq); }
   if (S.f === 'lobby') { metti('lobby' + S.p.map(p => p[0] + p[1] + '.' + p[2]) + voceOn + me?.av + me?.sq + JSON.stringify([S.to, S.att, S.sq, S.nt]), lobby); mostrata = ''; stato(); return; }
@@ -858,7 +890,10 @@ ${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button d
     if (S.f === 'punta') SUONI.suspense();
     if (S.f === 'trionfo' || S.f === 'sipario') { SUONI.trionfo(); coriandoli(130); }
     if (S.f !== 'dom') scrollTo(0, 0);
-  } else if (S.pausa !== eraPausa) scade = Date.now() + num(S.resta);
+  } else {
+    if (S.f === 'dom' && $('#fum').textContent !== S.dice) { $('#fum').textContent = S.dice; if (G) dici(S.dice, true); }
+    if (S.pausa !== eraPausa) scade = Date.now() + num(S.resta);
+  }
   eraPausa = S.pausa;
   if (k !== mostrata) {
     const nuova = !mostrata.startsWith(passo + ','); mostrata = k; const s = $('#scena'); s.innerHTML = scena();
@@ -879,7 +914,7 @@ $('#tu').addEventListener('close', () => { if (fermoIo && G && G.pausa) { AZIONI
 const AZIONI = {
   installa() { const i = invito; invito = null; i?.prompt(); },
   casa: () => { esci(); casa.pagina = 'casa'; }, crea: () => { casa.pagina = 'crea'; riprendiTorneo(); }, vaientra: () => casa.pagina = 'entra', vaisolo: () => { casa.pagina = 'solo'; riprendiTorneo(); },
-  opz(v, b) { const k = b.dataset.k; casa[k] = v === 'true' ? true : v === 'false' ? false : k === 'secondi' || k === 'meta' ? +v : v; if (k === 'scene') mem.scrivi('scene', casa.scene); if (k === 'torneo') { mem.scrivi('usaTorneo', casa.torneo); if (casa.torneo) casa.lungo = 'lampo'; } if (k === 'squadre') { casa.torneo = !casa.squadre && mem.leggi('usaTorneo', true); if (casa.squadre) sistemaSq(); } },
+  opz(v, b) { const k = b.dataset.k; casa[k] = v === 'true' ? true : v === 'false' ? false : k === 'secondi' || k === 'meta' ? +v : v; if (k === 'scene' || k === 'frecce') mem.scrivi(k, casa[k]); if (k === 'torneo') { mem.scrivi('usaTorneo', casa.torneo); if (casa.torneo) casa.lungo = 'lampo'; } if (k === 'squadre') { casa.torneo = !casa.squadre && mem.leggi('usaTorneo', true); if (casa.squadre) sistemaSq(); } },
   conta(v, b) {
     if (S && G) { G.quanti = Math.min(MAX, Math.max(1, G.p.length, G.quanti + +v)); mem.scrivi('quanti', Math.max(2, G.quanti)); return aggiorna(); }
     const k = b.dataset.k; casa[k] = Math.min(k === 'sqn' ? 6 : 20, Math.max(2, casa[k] + +v)); if (k === 'sqn') sistemaSq(); segnaRosa();
@@ -945,10 +980,11 @@ const AZIONI = {
     const b = (a, t, d, c = 'due') => `<div class="col voce">${bott(a, t, c)}<p class="small">${d}</p></div>`, t = leggiTorneo().n;
     $('#tu').dataset.p = 'menu';
     $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">Menu</h3>${S.f === 'lobby' ? '' : b('nuovapartita', 'Nuova partita', (G.solo ? 'Ricomincia subito con gli stessi giocatori.' : 'Si torna alla sala d\'attesa: i telefoni restano collegati.') + (G.euro && !G.pagato ? ' Questa partita non conta e nessuno paga la quota.' : ''))}
-${b('azzeratutto', 'Azzera tutto', t ? 'Euro quiz e salvadanai da capo per tutti.' : 'Il torneo degli euro quiz è già all\'inizio.')}${b('escidavvero', 'Esci', 'Chiude lo studio e scollega i telefoni. Gli euro quiz restano salvati.', 'vuoto')}<div class="fondo">${bott('tuochiudi', 'Continua')}</div></div>`;
+${b('azzeratutto', 'Azzera tutto', t ? 'Euro quiz e salvadanai da capo per tutti.' : 'Il torneo degli euro quiz è già all\'inizio.')}${b('escidavvero', 'Esci', 'Chiude lo studio e scollega i telefoni. Gli euro quiz restano salvati.', 'vuoto')}${G.sq ? '' : bott('frecce', G.frecce ? 'Frecciatine: sì' : 'Frecciatine: no', 'pic vuoto')}<div class="fondo">${bott('tuochiudi', 'Continua')}</div></div>`;
     if (!$('#tu').open) $('#tu').showModal();
     if (G.fine && !G.pausa) { AZIONI.pausa(); fermoIo = 1; } // col menu aperto il tempo si ferma
   },
+  frecce() { G.frecce = casa.frecce = !G.frecce; mem.scrivi('frecce', G.frecce); salva(); AZIONI.menu(); },
   azzeratutto() {
     $('#tu').dataset.p = 'azzera';
     $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">Azzerare tutto?</h3><p>Tutti tornano a 10 euro quiz e i salvadanai si svuotano.${G && S.f !== 'lobby' ? ' La partita in corso si chiude.' : ''} Non si può annullare.</p><p class="small">Le domande già uscite restano ricordate, così non si ripetono.</p><div class="fondo">${bott('azzeraok', 'Sì, azzera')}${bott('tuochiudi', 'Annulla', 'pic vuoto')}</div></div>`;

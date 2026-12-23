@@ -423,3 +423,265 @@ Il ragioniere ha finito i conti.
 Soldi finti, soddisfazione vera.
 Alla cassa, senza spingere!
 `.trim().split(/^@/m).filter(Boolean).map(b => { const [k, ...l] = b.trim().split('\n'); return [k, l]; }));
+
+// Frecciatine per soprannome. t: ci mette troppo (corte: si leggono mentre si gioca), s: sbaglia, b: azzecca, u: sale, g: scende.
+// Con + davanti: mai in modalità Ragazzi. "ospite" vale per chi non ha le sue.
+const FRECCE = Object.fromEntries(`
+@Mirko
+t Mirko, ancora un livello e poi rispondi? No, adesso!
+t Mirko, stacco il wifi in tre, due, uno...
+t Mirko, muoviti a rispondere o ti vendo la PlayStation!
+t Mirko, metti in pausa il gioco e tocca un tasto!
+t Mirko, togli le cuffie: tocca a te!
+t Mirko, qui non c'è il salvataggio automatico!
+s Mirko, su questa ci voleva il tutorial.
+s Livello non superato, Mirko. Riprova alla prossima!
+s Mirko ha premuto il tasto sbagliato del joypad.
+b Mirko! Livello superato, e senza trucchi!
+b Punteggio record per Mirko. Senza togliere le cuffie!
+b Mirko risponde come gioca: velocissimo.
+u Mirko sale di livello! Chi lo ferma più?
+g Mirko perde una vita, ma ne ha altre di scorta.
+@Gaia
+t Gaia, non pensare a truccarti: dammi una risposta!
+t Gaia, ti nascondo il mascara! Rispondi!
+t Gaia, ti butto via i trucchi se non ti muovi!
+t Gaia, il rossetto dopo: prima la risposta!
+t Gaia, posa lo specchio e tocca un tasto!
+t Gaia, il selfie può aspettare. Io no!
+s Gaia, quattrocentomila parole e proprio quella no!
+s Gaia, sbagliata. Però che luce, in quella foto!
+s Questa non la pubblichiamo, vero Gaia?
+b Gaia! Risposta giusta e trucco perfetto!
+b Brava Gaia! Adesso raccontacelo in meno di un'ora.
+b Gaia azzecca, e il selfie della vittoria è già pronto.
+u Gaia in salita! I follower esultano.
+g Gaia scende, ma con che stile!
+@Frax
+t Frax, muoviti! Non stai mica facendo i compiti!
+t Frax, guarda che ti metto a fare i compiti!
+t Frax, qui non prendi nessun voto: rispondi!
+t Frax, non sei interrogato, ma muoviti!
+t Frax, è suonata la campanella! Tocca un tasto!
+t Frax, alza gli occhi dal telefono! Ah no, serve quello.
+t Frax, troppo silenzio: controllo il vaso.
+t Frax, che cosa stai combinando? Rispondi!
+s Tranquillo Frax, questa non finisce sul registro.
+s Frax, stavolta sei stato proprio tu!
+s Frax, niente nota. Però il BIP l'ho sentito.
+b Frax! Altro che compiti: qui si vince!
+b Interrogazione superata, Frax! Dieci e lode!
+b Giusta! Chi è stato? Frax! E stavolta lo ammette.
+b Bravo Frax, e senza rompere niente!
+u Frax sale zitto zitto. Primo della classe!
+g Frax scende. Dice che non è stato lui.
+@Asix
+t Asix, i piatti ti aspettano. Meglio rispondere!
+t Asix, metti un cuore a una risposta, dai!
+t Asix, molla i social e tocca un tasto!
+t Asix, o rispondi o apparecchi. Scegli tu!
+t Asix, sbrigati, o apro l'aceto!
+t Asix, sei online? Allora rispondi!
+s Asix, per penitenza stasera apparecchi tu.
+s Sbagliata! Asix fa la faccia di chi sente l'aceto.
+s Asix, questa niente cuoricini.
+b Asix! Esonero dai piatti per una sera!
+b Brava Asix, questa merita mille cuori.
+b Asix azzecca senza staccare gli occhi dal telefono. Talento!
+u Asix sale: sono i vantaggi di non apparecchiare.
+g Asix scende. Qualcuno ha aperto l'aceto?
+@Vane
+t Vane, silenzio sospetto! Stai cambiando idea?
+t Vane, urla pure, ma tocca un tasto!
+t Vane, hai cambiato idea già tre volte: tocca!
+t Vane, decidi! Anzi no. Anzi sì!
+t Vane, rispondi col dito, non con la voce!
+t Vane, la prima idea! La prima, non la quinta!
+s Vane, scommetto che la prima idea era quella giusta.
+s Sbagliata! Copritevi le orecchie: adesso Vane commenta.
+s Vane voleva cambiare risposta. Per la sesta volta.
+b Vane! Giusta! Lo sanno già anche i vicini.
+b Vane ci prende, e non ha nemmeno cambiato idea!
+b Brava Vane! Ora esulta piano. Piano, ho detto!
+u Vane sale! Si sente l'urlo fino in piazza.
+g Vane scende. Anzi no. Anzi sì, scende.
+@Soni
+t Soni, non fare il muso proprio adesso! Dai, rispondi!
+t Soni, il broncio dopo: adesso un tasto!
+t Soni, mi basta un puntino. Sul tasto giusto.
+t Soni, basta un tasto: non devi neanche parlare!
+t Soni, capisco il silenzio, ma tocca a te.
+t Soni, un cenno! Anche un sopracciglio.
+s Soni, sbagliata. Niente muso, dai! Troppo tardi.
+s Soni non commenta. Quel silenzio fa rumore.
+s Nessuno parli a Soni per i prossimi dieci minuti.
+b Soni! Giusta! Ho visto un sorriso, giuro.
+b Soni parla poco e azzecca molto.
+b Zitta zitta, Soni la mette in tasca.
+u Soni sale in silenzio. Occhio, che è la più furba.
+g Soni scende. Non chiedetele come sta.
+@Silver
+t Silver, muoviti o ti faccio montare una mensola!
+t Silver, ti tocca il cambio del pannolino, se non rispondi!
+t Silver, c'è un armadio da montare. O rispondi?
+t Silver, è un tasto: non devi montare niente!
+t Silver, una risposta si dà anche senza cacciavite!
+t Silver, su! La poltrona del salone può aspettare.
+s Silver, cadono le mensole e pure le risposte!
+s Mannaggia, Silver! Passami il phon che è meglio.
+s Silver l'ha montata al contrario.
+b Silver! Un taglio netto, risposta perfetta!
+b Silver azzecca. E non è crollato niente!
+b Che piega, Silver! E che risposta!
+u Silver sale. Sulla scala? No, per carità, in classifica!
+g Silver scende. Come la mensola.
+@Salva
+t Salva, conta fino a dieci. Anzi, fino a tre!
+t Salva, prima del BIP, la risposta!
+t Salva, non fissarlo male: toccalo!
+t Salva, calma: il tasto funziona, basta toccarlo!
+t Salva, il telefono non si lancia: si tocca!
+t Salva, le pile ci sono, ho controllato!
+s Salva, respira! Regia, pronto il BIP!
+s BIP! Scusate, era Salva.
+s Allontanate il telecomando da Salva, subito.
+b Salva sorride! Fate una foto, presto!
+b Giusta, Salva! Niente BIP, solo applausi.
+b Salva azzecca e il telecomando è salvo.
+u Salva sale, e la casa resta intera.
+g Salva scende. Mettete al sicuro i soprammobili.
+@Rosy
+t Rosy, chiedi pure in giro, ma poi decidi tu!
+t Rosy, hanno tutti ragione, ma serve un tasto!
+t Rosy, il tè dopo: adesso la risposta!
+t Rosy, stavolta non puoi dire "decidi tu"!
+t Rosy, hai ragione tu! Ma rispondi!
+t Rosy, con calma sì, ma non così tanta!
+s Rosy, avevi ragione lo stesso. A modo tuo.
+s Rosy annuisce anche quando sbaglia. Che signora!
+s Rosy, hai dato ragione alla risposta sbagliata.
+b Rosy ha ragione! Una volta tanto lo dico io a lei.
+b Rosy zitta zitta aveva già deciso tutto.
+b Brava Rosy! La calma dei forti.
+u Rosy sale sorridendo. Tremate.
+g Rosy scende e dice che va benissimo così.
+@Ale
+t Ale, se non rispondi stasera paghi tu!
+t Ale, chi arriva tardi offre da bere a tutti!
+t Ale, tocca a te! Non pensare al bilancio!
+t Ale, rispondere è gratis, giuro!
+t Ale, il tempo è denaro: lo stai spendendo!
+t Ale, trattieni il tuono e tocca un tasto!
+s Ale, sbagliata. E non si accettano rimborsi!
+s Un rumore? È stato il divano o l'errore di Ale?
+s Ale, questa ti è costata cara. Respira!
+b Ale! Punti gratis, i tuoi preferiti!
+b Giusta! Ale incassa e chiude il lucchetto.
+b Brava Ale! Festeggia pure, ma apriamo la finestra.
+u Ale sale con un boato. Letteralmente.
+g Ale scende. Chi tocca il suo portafoglio adesso?
+@Peppe
+t Peppe, se non rispondi ti mando a fare la spesa!
+t Peppe, c'è un pacco da ritirare. O rispondi?
+t Peppe, aggiungi alla lista: rispondere!
+t Peppe, le commissioni dopo: adesso rispondi!
+t Peppe, posa le buste e tocca un tasto!
+t Peppe, sei ancora in fila alla posta?
+s Peppe, questa non era sulla lista.
+s Peppe torna a casa con la risposta sbagliata. E il pane.
+s Peppe, da cambiare! Hai ancora lo scontrino?
+b Peppe, commissione svolta! Risposta consegnata!
+b Peppe la porta a casa, come sempre.
++b Bravo Peppe! Questa vale un limoncello.
+u Peppe sale di corsa, con sei buste in mano.
+g Peppe scende: aveva dimenticato il latte.
+@Go
++t Go, se non ti muovi la birra diventa calda!
++t Go, ti annacquo il boccale! Rispondi!
+t Go, muoviti o ti lascio a bocca asciutta!
++t Go, posa il boccale e tocca un tasto!
+t Ajò, Go, che facciamo notte!
+t Go, un sorso dopo: prima la risposta!
+t Go, tutti hanno risposto e tu sei così rilassato?
+s Go sbaglia e resta fresco come una rosa.
+s Ajò, Go! La prossima è tua.
++s Go, dai la colpa alla schiuma?
+b Ajò! Go la prende al volo!
+b Go azzecca senza posare il bicchiere. Chapeau!
++b Un altro giro per Go! Offre la regia. Forse.
+u Go sale, e il bicchiere è ancora pieno.
+g Go scende, ma non si scompone di un millimetro.
+@Lu
+t Lu, se aspetti ancora i profumi evaporano!
+t Lu, muoviti o ti faccio evaporare i profumi!
+t Lu, regalo un flacone ad Asix se non rispondi!
+t Lu, il profumo lo scegli dopo: rispondi!
+t Lu, una spruzzata e via, tocca un tasto!
+t Lu, le risposte sono quattro, non cinquecentomila!
+s Lu, sbagliata. Però che scia!
+s Lu ha seguito il naso. Stavolta l'ha tradita.
+s Lu si consola: stasera se ne compra un altro.
+b Lu ha fiuto! Giustissima!
+b Lu, questa è un'essenza rara: risposta esatta!
+b Sento profumo di vittoria. O è solo Lu?
+u Lu sale, e la classifica profuma di gelsomino.
+g Lu scende. Asix, tieni d'occhio i suoi flaconi!
+@Nina
+t Nina, se non rispondi mi tolgo le scarpe sul tappeto!
+t Nina, ho visto una briciola! Rispondi, presto!
+t Nina, lascio le impronte sul vetro, eh!
+t Nina, la polvere dopo: adesso la risposta!
+t Nina, lascia il panno e tocca un tasto!
+t Nina, lo schermo è pulito, puoi toccarlo!
+s Nina, sbagliata! Colpa della polvere sul tasto.
+s Un errore! Nina lo lucida e non si vede più.
+s Nina, qui bisogna ripassare. Con lo straccio.
+b Nina! Risposta pulita pulita!
+b Che lucidità, Nina! In tutti i sensi.
+b Neanche un granello di dubbio: brava Nina!
+u Nina sale, e intanto spolvera i gradini.
+g Nina scende. Dice che la classifica è sporca.
+@Vilma
+t Vilma, il tavolo è pronto: manca la tua risposta!
+t Vilma, una A, una B, o una fetta di torta?
+t Vilma, scegli tu, che scegli sempre bene!
+t Vilma, il bis dopo: adesso la risposta!
+t Vilma, ti aspettiamo volentieri. Tocca un tasto!
+t Vilma, quale scegli? Offro io il panettone!
+s Vilma, la tua risposta però era più bella!
+s Vilma ne aveva una migliore. La mettiamo agli atti.
+s Sbagliata? Per me Vilma ha comunque vinto la serata.
+b Vilma! Bis! Bis! Bis!
+b Giusta! Vilma ne sa una più di Gino.
+b Brava Vilma! Aragosta per tutti!
+u Vilma sale! Il pubblico chiede il bis.
+g Vilma scende a prendere un'altra fetta. Torna subito.
+@Lailes
+t Lailes, il pubblico paga il biglietto: rispondi!
+t Lailes, ti rubo la sedia da regista!
+t Lailes, il sopracciglio non vale come risposta!
+t Lailes, anche la regia risponde come tutti gli altri!
+t Lailes, non puoi rifare la scena: tocca!
+t Lailes, quei baffi finti ti rallentano!
+s Lailes, il quiz è tuo e lo sbagli pure?
+s Stop! Lailes chiede di rifarla. Richiesta respinta.
+s Lailes, il sopracciglio era sicuro. La risposta no.
+b Lailes azzecca. Qualcuno controlli che non abbia le risposte!
+b Buona la prima, Lailes! Ma il conduttore resto io.
+b Lailes alza il sopracciglio: tutto previsto, dice.
+u Lailes sale. Verifica in corso della commissione. Cioè io.
+g Lailes scende. Nel copione non c'era.
+@ospite
+t {n}, tocca a te! Il divano aspetta.
+t {n}, un tasto qualsiasi! Meglio se quello giusto.
+t {n}, ti servono i sottotitoli? Rispondi!
+t {n}, la risposta non arriva per posta!
+s {n}, diciamo che era una prova.
+s {n}, la giuria apprezza la fantasia.
+s {n}, ci hai messo il cuore. La prossima volta anche il dito giusto.
+b {n}, ma allora qui si studia!
+b {n} non sbaglia un colpo. Quasi.
+b Complimenti {n}! Qui c'è un talento.
+u {n} in rimonta! Si salvi chi può.
+g {n} scivola. Attenti alla cera.
+`.trim().split(/^@/m).filter(Boolean).map(b => { const [k, ...l] = b.trim().split('\n'); return [k, l]; }));

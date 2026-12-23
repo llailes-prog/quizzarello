@@ -307,3 +307,5 @@ main{padding-top:8px}
 .conto{clip-path:inset(0 0 100% 0);animation:conto 1s 1.5s ease-out both}@keyframes conto{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 /* le parole di Gino si leggono anche da lontano */
 @media(min-width:800px){.tv .fum{font-size:clamp(19px,calc(var(--vh)*3),30px)}}@media(max-width:799px){.studio:not(.tv) .fum{font-size:18px}}
+/* sui telefoni il fumetto ha sempre lo stesso posto: se cambia battuta i tasti non si spostano */
+@media(max-width:799px){.studio[data-f=dom]:not(.tv) .fum{font-size:16px;line-height:1.2;min-height:58px;display:grid;align-content:center;padding:8px 12px}}
