@@ -10,6 +10,7 @@ Gioco a quiz in stile televisivo, da giocare in famiglia. Uno schermo (TV, table
 - `gioco.js`: regole, punti e pagine
 - `rete.js`: collegamento fra i dispositivi, tramite i server MQTT pubblici di EMQX e HiveMQ
 - `manifest.json`, `sw.js`, `icona-*.png`: app installabile (prima la rete, copia locale solo se manca)
+- `battute.js`: le frasi del presentatore
 - `disegni.js` e `stile.css`: personaggi e grafica
 
 I messaggi passano da server pubblici: usare solo nomi o soprannomi.
