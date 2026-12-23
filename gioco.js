@@ -188,6 +188,7 @@ const casa = { pagina: 'casa', codice: '', nome: mem.leggi('nome', ''), av: mem.
 
 /* ---------- chi gioca e squadre ---------- */
 const NOMI_SQ = ['Renne', 'Torroni', 'Pandori', 'Tombole', 'Befane', 'Zampogne'];
+for (const x of casa.rosa) { const i = PROFILI.findIndex(p => p.n === x.n); if (i >= 0) x.av = i + 12; } // chi ha ora il suo disegno lo prende
 const segnaRosa = () => { mem.scrivi('rosa', casa.rosa); mem.scrivi('quanti', casa.quanti); mem.scrivi('sqn', casa.sqn); };
 const nomeSq = i => (casa.nomi[i] || '').trim() || NOMI_SQ[i];
 // chi non ha squadra (o ne aveva una tolta) va in quella con meno persone

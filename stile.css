@@ -112,7 +112,7 @@ summary{cursor:pointer;font-weight:800;padding:8px 0;min-height:44px}
 #avviso:empty{display:none}
 
 /* presentatore */
-.gino .palp{animation:batti 4.3s infinite}.gino .bocca{transform-origin:100px 118px}
+.gino .palp{animation:batti 4.3s infinite}.gino .bocca{transform-origin:102px 134px}
 .gino.parla .bocca{animation:parla .24s infinite alternate}.gino.parla .testone{animation:dondola .7s infinite alternate ease-in-out}
 .gino .testone{transform-origin:100px 160px}.gino .braccio{transform-origin:152px 205px}.gino.parla .braccio{animation:braccio .8s infinite alternate ease-in-out}
 @keyframes batti{0%,94%,100%{opacity:0}96%,98%{opacity:1}}
@@ -163,7 +163,7 @@ main:has(.tv),main:has(.lobby){max-width:none;padding:calc(var(--vh)*1.6) 2vw}
 .com:not(:has(.grande)){position:static;background:none;box-shadow:none;margin:0;padding:0}
 
 /* presentatore: umore e spazio secondo il momento */
-.gino[data-u=giu] .bocca{animation:none;transform:translateY(22px) scaleY(-.55)}
+.gino[data-u=giu] .bocca{animation:none;transform:scaleY(-.6)}
 .gino[data-u=festa]{animation:salta .5s 4 alternate ease-out}
 @keyframes salta{to{transform:translateY(-7%)}}
 .ris .mia.no{opacity:.75}
