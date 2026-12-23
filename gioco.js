@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 31;
+const MAX = 12, VERSIONE = 32;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -316,10 +316,10 @@ function scaletta() {
   const conColpi = passi => {
     if (G.solo || G.p.length < 2) return passi;
     const l = passi.map((x, i) => i).filter(i => i && passi[i].k === 'dom' && !passi[i].ordine && !passi[i].vf && !['io', 'voto', 'scelta'].includes(passi[i].da)), si = mescola(l).slice(0, passi.length > 4 ? 2 : 1);
-    return passi.flatMap((x, i) => { if (!si.includes(i)) return [x]; const ev = colpi[giroC++ % 3]; return [{ k: 'colpo', ev }, { ...x, ev }]; });
+    return passi.flatMap((x, i) => { if (!si.includes(i)) return [x]; const primo = !giroC, ev = colpi[giroC++ % 3]; return [...(primo && casa.scene ? [{ k: 'apertura', n: 'colpo' }] : []), { k: 'colpo', ev }, { ...x, ev }]; });
   };
   const manche = (t, d, passi) => { if (passi.length) a({ k: 'titolo', t, d }, ...conColpi(passi), { k: 'classifica' }); };
-  if (casa.scene && !(G.visti || []).length) a({ k: 'apertura' });
+  if (casa.scene && !(G.visti || []).length) a({ k: 'apertura', n: 'entrata' });
   a(...sfilata());
   if (G.euro) a({ k: 'montepremi' });
   const punta = G.scommessa && G.p.length > 1;
@@ -343,6 +343,7 @@ function scaletta() {
   }
   if (l.length && l[l.length - 1].k === 'classifica') l.pop();
   if (punta) a({ k: 'verdetto', fin: noi ? 1 : 0 });
+  if (casa.scene) a({ k: 'apertura', n: 'trionfo', fin: 1 });
   a({ k: 'trionfo', fin: 1 }); if (G.euro) a({ k: 'divisione', fin: 1 }); a({ k: 'fine', fin: 1 }); if (G.euro) a({ k: 'cassa', fin: 1 }, { k: 'sipario', fin: 1 }); return l;
 }
 
@@ -403,7 +404,7 @@ function entra(p) {
   G.n++; G.ris = {}; G.esiti = null; G.turno = p.turno || ''; G.chi = p.chi || ''; G.pausa = G.riparte = 0; clearTimeout(tRip);
   const chi = G.p.find(x => x.id === p.turno);
   if (p.k === 'titolo') { G.fase = 'titolo'; G.tit = p.t; G.desc = p.d + (G.i ? '' : ' ' + mancanze(G.p.length)); G.dice = G.i ? frase('apre') : frase('inizio'); durata(G.i > 1 ? 4 : 6); }
-  if (p.k === 'apertura') { if (!filmati.entrata) return avanti(); G.fase = 'apertura'; G.dice = 'Buonasera! Sono Lucifero, e questa è la mia voce.'; durata(voceOn && !muto ? 9.2 : 6.6); }
+  if (p.k === 'apertura') { if (!filmati[p.n]) return avanti(); G.fase = 'apertura'; G.film = p.n; G.dice = FILM[p.n][0]; durata(p.n === 'entrata' && voceOn && !muto ? 9.2 : FILM[p.n][1]); }
   if (p.k === 'sfilata') {
     if (!chi) return avanti();
     const k = giroScena++, sc = suaScena(chi.av, chi.n, k); G.fase = 'sfilata'; G.sfila = [chi.av, chi.n, k]; G.dice = sc.entra ? caso(sc.entra).split('{n}').join(chi.n) : frase('entra', chi.n); durata(p.tot > 7 ? 3.6 : p.tot > 4 ? 4.6 : 5.6);
@@ -614,7 +615,7 @@ function vista() {
   const tot = G.passi.filter(p => p.k === 'dom').length, fatte = G.passi.slice(0, G.i + 1).filter(p => p.k === 'dom').length;
   return {
     ruolo: 'regia', re: me?.r ? [...me.r, me.nome] : 0, da: G.da, id: G.id, f: G.fase, n: G.n, cod: G.codice, solo: G.solo ? 1 : 0, dice: G.dice, tit: G.fase === 'titolo' ? [G.tit, G.desc] : 0, av: [fatte, tot], turno: G.turno || '', chi: G.chi || '', cam: G.cambi || 0,
-    lim: G.lim || 0, pz: G.pausa ? [G.riparte ? 2 : 1, G.chiPausa || ''] : 0, rg: G.modo === 'ragazzi' ? 1 : 0, ev: dom || G.fase === 'colpo' ? (G.fase === 'colpo' ? G.colpo : G.ev || '') : '', sf: G.fase === 'sfilata' ? G.sfila : 0, bt: ['esito', 'classifica'].includes(G.fase) && G.bersaglio || '',
+    fl: G.fase === 'apertura' ? G.film : '', lim: G.lim || 0, pz: G.pausa ? [G.riparte ? 2 : 1, G.chiPausa || ''] : 0, rg: G.modo === 'ragazzi' ? 1 : 0, ev: dom || G.fase === 'colpo' ? (G.fase === 'colpo' ? G.colpo : G.ev || '') : '', sf: G.fase === 'sfilata' ? G.sfila : 0, bt: ['esito', 'classifica'].includes(G.fase) && G.bersaglio || '',
     resta: G.pausa ? G.pausa : G.fine ? Math.max(0, G.fine - Date.now()) : 0, pausa: G.pausa ? 1 : 0,
     q: dom ? { c: G.q.c, t: G.q.t, o: G.q.o, via: G.q.via || 0, vf: G.q.vf || 0, fin: G.finale ? 1 : 0, nota: G.fase === 'esito' && G.q.nota || 0, ord: G.q.ord ? (G.fase === 'esito' ? G.q.ord : 1) : 0, anni: G.fase === 'esito' && G.q.anni || 0, mel: G.q.mel || 0, voto: G.q.voto || 0, ids: G.q.ids || 0, voti: G.fase === 'esito' && G.q.voti || 0 } : G.fase === 'segreto' ? { c: 9, t: G.per.t, o: G.per.o } : 0,
     ok: G.fase === 'esito' ? G.q.ok : -1, es: G.fase === 'esito' ? G.esiti : 0,
@@ -888,17 +889,17 @@ function fumata(grande) {
   tFumo = setTimeout(() => { d.remove(); $('.studio')?.classList.remove('altrove'); }, grande ? 3100 : 1000);
 }
 // filmati a tutto schermo: si scaricano in anticipo e, se mancano, il gioco va avanti senza
-const filmati = {};
+const filmati = {}, FILM = { entrata: ['Buonasera! Sono Lucifero, e questa è la mia voce.', 6.6, 'Silenzio in sala: sta arrivando qualcuno.'], colpo: ['Colpo di scena!', 5, 'Che cosa sta combinando Lucifero?'], trionfo: ['Ecco il podio!', 6, 'Il podio aspetta chi ha vinto.'] };
 async function preparaFilm(n) {
   if (n in filmati) return; filmati[n] = '';
   try { const x = await fetch('clip/' + n + '.mp4'); if (!x.ok) throw x.status; filmati[n] = URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: 'video/mp4' })); } catch { delete filmati[n]; }
 }
 function film() {
-  let e = $('#film'); const si = S && S.f === 'apertura' && filmati.entrata;
+  let e = $('#film'); const si = S && S.f === 'apertura' && filmati[S.fl];
   if (!si) { if (e) { const v = e.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load(); e.remove(); } return; }
   if (!e) {
     e = document.createElement('div'); e.id = 'film'; e.innerHTML = `<video playsinline></video>${G ? bott('avanti', 'Salta', 'pic vuoto') : ''}`; document.body.append(e);
-    const v = e.querySelector('video'); v.muted = muto || !G; v.src = filmati.entrata;
+    const v = e.querySelector('video'); v.muted = muto || !G; v.src = filmati[S.fl];
     v.onerror = () => { e.style.display = 'none'; };
   }
   const v = e.querySelector('video'); v.muted = muto || !G;
@@ -908,7 +909,7 @@ const COLPI = { doppia: ['×2', 'Vale doppio!', 'Chi risponde bene prende il dop
 function scena() {
   const io = S.solo ? S.turno : me?.id, p = S.p.find(x => x[0] === io), m = mio.n === S.n ? mio : {}, chi = S.p.find(x => x[0] === S.turno);
   if (S.f === 'titolo') return `<div class="tit"><h1>${E(S.tit[0])}</h1><p>${E(S.tit[1])}</p></div>`;
-  if (S.f === 'apertura') return '<div class="tit"><h1>Quizzarello</h1><p>Silenzio in sala: sta arrivando qualcuno.</p></div>';
+  if (S.f === 'apertura') return `<div class="tit"><h1>Quizzarello</h1><p>${(FILM[S.fl] || FILM.entrata)[2]}</p></div>`;
   if (S.f === 'sfilata') { const [av, n, k] = S.sf, tua = me && S.turno === me.id; return `<div class="sfila"><h1>${E(n)}</h1><div class="vano">${ingresso(av, E(n), suaScena(av, n, k))}</div>${tua ? '<p class="esito">Sei tu! Fatti un applauso.</p>' : ''}</div>`; }
   if (S.f === 'colpo') { const c = COLPI[S.ev] || COLPI.doppia; return `<div class="colpo ${E(S.ev)}"><span>${c[0]}</span><h1>${c[1]}</h1><p>${c[2]}</p></div>`; }
   if (S.f === 'passa') return `<div class="tit"><div style="width:150px;margin:auto">${animale(chi?.[2])}</div><h1>${E(chi?.[1])}</h1><p>Tocca a te. Hai ${num(chi?.[3])} punti.</p></div>`;
@@ -1038,7 +1039,7 @@ ${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button d
     const nuova = !mostrata.startsWith(passo + ','); mostrata = k; const s = $('#scena'); s.innerHTML = scena(); if (S.f === 'sfilata' && s.getAnimations && S.resta < 5300) s.getAnimations({ subtree: true }).forEach(a => a.playbackRate = 5375 / Math.max(2500, S.resta));
     if (nuova && s.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) s.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   }
-  $('#prog').textContent = S.f === 'apertura' ? 'Si comincia' : S.f === 'sfilata' ? 'Ecco i concorrenti' : S.f === 'scommetti' ? 'La scommessa' : S.f === 'colpo' ? 'Colpo di scena' : S.f === 'montepremi' ? `Euro quiz, partita ${num(S.so[3])} di ${TORNEO.partite}` : S.f === 'divisione' ? 'Il montepremi' : S.f === 'trionfo' ? 'Il trionfo' : S.f === 'sipario' ? 'Gran finale del torneo' : S.f === 'cassa' ? 'La cassa' : S.f === 'fine' ? 'Premiazione' : S.f === 'verdetto' ? 'Le scommesse' : S.mt ? `Si vince a ${S.mt}` : S.av[1] ? `Domanda ${Math.max(1, S.av[0])} di ${S.av[1]}` : '';
+  $('#prog').textContent = S.f === 'apertura' ? 'Silenzio in sala' : S.f === 'sfilata' ? 'Ecco i concorrenti' : S.f === 'scommetti' ? 'La scommessa' : S.f === 'colpo' ? 'Colpo di scena' : S.f === 'montepremi' ? `Euro quiz, partita ${num(S.so[3])} di ${TORNEO.partite}` : S.f === 'divisione' ? 'Il montepremi' : S.f === 'trionfo' ? 'Il trionfo' : S.f === 'sipario' ? 'Gran finale del torneo' : S.f === 'cassa' ? 'La cassa' : S.f === 'fine' ? 'Premiazione' : S.f === 'verdetto' ? 'Le scommesse' : S.mt ? `Si vince a ${S.mt}` : S.av[1] ? `Domanda ${Math.max(1, S.av[0])} di ${S.av[1]}` : '';
   ridisegna($('#strip'), striscia());
   const bm = $('#bm'); bm.textContent = muto ? 'Audio: no' : G && audio?.state !== 'running' ? 'Audio: tocca qui' : 'Audio: sì'; if ($('#bv')) $('#bv').textContent = voceOn ? 'Voce: sì' : 'Voce: no';
   const senzaPausa = ['passa', 'fine', 'cassa', 'sipario'].includes(S.f), com = G ? (S.f === 'sipario' ? bott('rivincita', 'Nuovo torneo', 'grande') : S.f === 'cassa' ? (S.to.n >= TORNEO.partite ? bott('avanti', 'Gran finale', 'grande') : bott('rivincita', 'Prossima partita', 'grande')) : S.f === 'fine' ? (S.to ? bott('avanti', 'Vai alla cassa', 'grande') : bott('rivincita', 'Rivincita', 'grande')) : S.f === 'passa' ? bott('avanti', 'Ci sono!', 'grande') : (S.solo && ['scegli', 'punta', 'dom', 'segreto', 'scommetti'].includes(S.f)) ? '' : (S.f === 'dom' || S.f === 'apertura' ? '' : S.f === 'segreto' || S.f === 'scommetti' ? bott('avanti', 'Salta', 'pic vuoto') : bott('avanti', 'Avanti', 'pic grande')) + (S.f === 'sfilata' ? bott('saltasfila', 'Salta tutti', 'pic vuoto') : '')) + (['dom', 'esito'].includes(S.f) && !S.q.mel ? bott('ripeti', 'Ripeti', 'pic vuoto') : '') + (senzaPausa ? '' : bott('pausa', 'Pausa', 'pic fermo')) + bott('menu', 'Menu', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto'); if ($('#bp')) $('#bp').hidden = senzaPausa;
@@ -1192,5 +1193,5 @@ if (!inClaude() && 'serviceWorker' in navigator && location.protocol.startsWith(
 // altezza davvero visibile: con la barra del browser aperta "vh" è più alto dello schermo
 const misura = () => document.documentElement.style.setProperty('--vh', innerHeight / 100 + 'px');
 misura(); addEventListener('resize', misura);
-setTimeout(preparaFilm, 1200, 'entrata');
+setTimeout(async () => { for (const n in FILM) await preparaFilm(n); }, 1200); // uno alla volta: prima quello che serve subito
 mostra();
