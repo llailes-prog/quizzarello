@@ -9,6 +9,7 @@ const ANIMALI = [
 ];
 
 function animale(i, umore) {
+  if (PROFILI[i - 12]) return persona(PROFILI[i - 12], umore);
   const [nome, c, o, m, scuro] = ANIMALI[i] || ANIMALI[0], oc = scuro || c, r = o === 'antenna' ? 14 : 34;
   const orecchie = {
     punte: `<path d="M20 44 22 8 48 26zM80 44 78 8 52 26z" fill="${oc}"/><path d="M27 32 27 18 38 26zM73 32 73 18 62 26z" fill="${m}"/>`,

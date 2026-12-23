@@ -264,6 +264,19 @@ function creaPartita(solo) {
   G = { v: 1, id: nuovoId(), codice: solo ? '' : [...Array(4)].map(() => caso([...'ABCDEFGHLMNPRSTUVZ'])).join(''), da: Date.now(), solo, modo: casa.modo, diff: casa.diff, tipo: casa.tipo, lungo: casa.lungo, manche: { ...casa.manche }, scommessa: casa.scommessa, meta: casa.meta, torneo: casa.torneo, sec: casa.secondi, p: [], passi: [], i: -1, fase: 'lobby', n: 0, dice: '', fine: 0 };
   if (solo) G.p = casa.locali.map(x => giocatore(nuovoId(), x.n, x.av));
 }
+const avatar = v => { v = num(v) | 0; return v >= 0 && v < 12 + PROFILI.length ? v : 0; };
+// nome e personaggio si cambiano solo in attesa, prima che la partita cominci
+function rinomina(p, nome) { let n = nome, k = 2; while (G.p.some(x => x !== p && x.n.toLowerCase() === n.toLowerCase())) n = nome.slice(0, 12) + ' ' + k++; p.n = n; }
+// un personaggio di famiglia è di uno solo: chi arriva secondo riceve un animale libero
+function veste(p, av) {
+  p.dv = av; av = avatar(av); const presi = G.p.filter(x => x !== p).map(x => x.av);
+  p.av = av > 11 && presi.includes(av) ? ANIMALI.map((_, i) => i).find(i => !presi.includes(i)) ?? 0 : av;
+}
+const suggerito = n => !n || PROFILI.some(x => x.n === n.replace(/ \d+$/, ''));
+let tuo = null;
+function pannello() {
+  $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">Nome e personaggio</h3><label class="c">Nome<input type="text" id="tuonome" maxlength="14" autocomplete="off" value="${E(tuo.n)}"></label>${sceltaAv(tuo.av, 'tuoav', S.p.filter(x => x[0] !== tuo.id).map(x => x[2]))}<div class="fondo">${bott('tuosalva', 'Salva')}${bott('tuochiudi', 'Annulla', 'pic vuoto')}</div></div>`;
+}
 const giocatore = (id, n, av) => ({ id, n, av, s: 0, g: 0, x: 0, f: 0, on: true, ok: 0, tot: 0, ms: 0, fila: 0, top: 0, con: 0, rv: 0, rischio: 0, d: 0 });
 
 function comincia() {
@@ -446,12 +459,16 @@ function presenti(l) { // la regia riceve l'elenco dei dispositivi collegati
   for (const d of gioc) {
     const n = String(d.nome || '').trim().slice(0, 14); if (!n) continue;
     vivi.add(d.id);
-    if (G.p.some(p => p.id === d.id)) continue;
-    const vecchio = G.p.find(p => p.n.toLowerCase() === n.toLowerCase() && !gioc.some(z => z.id === p.id) && p.id !== me?.id);
-    if (vecchio) { if (G.scom) for (const b of Object.values(G.scom)) if (b.su === vecchio.id) b.su = d.id; if (G.quote) G.quote = G.quote.map(x => x === vecchio.id ? d.id : x); for (const o of [G.ris, G.bet, G.esiti, G.scom]) if (o && o[vecchio.id] !== undefined) { o[d.id] = o[vecchio.id]; delete o[vecchio.id]; } if (G.turno === vecchio.id) G.turno = d.id; if (G.chi === vecchio.id) G.chi = d.id; if (G.q && G.q.ids) G.q.ids = G.q.ids.map(x => x === vecchio.id ? d.id : x); G.passi.forEach(x => { if (x.turno === vecchio.id) x.turno = d.id; if (x.chi === vecchio.id) x.chi = d.id; }); vecchio.id = d.id; cambia = true; }
+    const suo = G.p.find(p => p.id === d.id);
+    if (suo) {
+      if (G.fase === 'lobby' && suo.nd !== undefined) { if (suo.nd !== n) { suo.nd = n; rinomina(suo, n); cambia = true; } if (suo.dv !== d.av) { veste(suo, d.av); cambia = true; } }
+      continue;
+    }
+    const vecchio = G.p.find(p => (p.n.toLowerCase() === n.toLowerCase() || p.nd === n) && !gioc.some(z => z.id === p.id) && p.id !== me?.id);
+    if (vecchio) { if (G.scom) for (const b of Object.values(G.scom)) if (b.su === vecchio.id) b.su = d.id; if (G.quote) G.quote = G.quote.map(x => x === vecchio.id ? d.id : x); for (const o of [G.ris, G.bet, G.esiti, G.scom]) if (o && o[vecchio.id] !== undefined) { o[d.id] = o[vecchio.id]; delete o[vecchio.id]; } if (G.turno === vecchio.id) G.turno = d.id; if (G.chi === vecchio.id) G.chi = d.id; if (G.q && G.q.ids) G.q.ids = G.q.ids.map(x => x === vecchio.id ? d.id : x); G.passi.forEach(x => { if (x.turno === vecchio.id) x.turno = d.id; if (x.chi === vecchio.id) x.chi = d.id; }); vecchio.id = d.id; vecchio.nd = n; vecchio.dv = d.av; cambia = true; }
     else if (G.p.length < MAX && !['fine', 'cassa'].includes(G.fase)) {
       let nome = n, k = 2; while (G.p.some(p => p.n.toLowerCase() === nome.toLowerCase())) nome = n.slice(0, 12) + ' ' + k++;
-      G.p.push(giocatore(d.id, nome, Math.min(11, Math.max(0, num(d.av) | 0)))); cambia = true; SUONI.via();
+      const p = giocatore(d.id, nome, 0); veste(p, d.av); p.nd = n; G.p.push(p); cambia = true; SUONI.via();
     }
   }
   for (const p of G.p) if (p.on !== vivi.has(p.id)) { p.on = vivi.has(p.id); cambia = true; }
@@ -541,7 +558,8 @@ function stato() {
 /* ---------- disegno delle pagine ---------- */
 const bott = (a, t, c = '', x = '') => `<button class="b ${c}" data-a="${a}" ${x}>${t}</button>`;
 const seg = (k, opz) => `<div class="seg">${opz.map(([v, t]) => `<button data-a="opz" data-k="${k}" data-v="${v}" aria-pressed="${String(casa[k]) === String(v)}">${t}</button>`).join('')}</div>`;
-const sceltaAv = (sel, k = 'av') => `<div class="avs">${ANIMALI.map((a, i) => `<button data-a="${k}" data-v="${i}" aria-pressed="${i === sel}" aria-label="${a[0]}">${animale(i)}</button>`).join('')}</div>`;
+const famiglia = (k, sel, presi = []) => PROFILI.length ? `<div class="avs fam">${PROFILI.map((p, i) => `<button data-a="${k}" data-v="${i + 12}" aria-pressed="${i + 12 === sel}" ${presi.includes(i + 12) ? 'disabled' : ''}>${animale(i + 12)}${E(p.n)}${presi.includes(i + 12) ? '<small>preso</small>' : ''}</button>`).join('')}</div>` : '';
+const sceltaAv = (sel, k = 'av', presi) => `${famiglia(k, sel, presi)}<div class="avs">${ANIMALI.map((a, i) => `<button data-a="${k}" data-v="${i}" aria-pressed="${i === sel}" aria-label="${a[0]}">${animale(i)}</button>`).join('')}</div>`;
 const MODI = { ragazzi: 'Domande più semplici, adatte anche ai più giovani.', normale: 'Domande per tutta la famiglia.', adulti: 'Domande per tutti, più una manche maliziosa, mai esplicita. Solo se non ci sono minori.' };
 
 const MANCHE = { cultura: 'Cultura generale', conosci: 'Quanto mi conosci?', voi: 'Chi tra voi...', pop: 'Pop e pettegolezzi', tempo: 'Viaggio nel tempo', motivi: 'Motivetti', vf: 'Vero o falso', natale: 'Natale' };
@@ -586,7 +604,7 @@ ${casa.gioco ? `<label class="c">Il tuo nome<input type="text" id="nome" maxleng
   if (p === 'solo') return `<div class="casa" style="max-width:640px"><div class="riga">${indietro}<h2 style="font-size:32px">Un telefono solo</h2></div>
 <div class="pan col"><p>Vi passate il telefono: a ogni turno uno sceglie la categoria e risponde.</p>
 <div class="gente">${casa.locali.map((g, i) => `<div>${animale(g.av)}${E(g.n)}<br>${bott('toglig', 'Togli', 'pic vuoto', `data-v="${i}"`)}</div>`).join('')}</div>
-${casa.locali.length < MAX ? `<label class="c">Aggiungi giocatore<input type="text" id="nuovo" maxlength="14" autocomplete="off"></label>${bott('aggiungig', 'Aggiungi', 'due')}` : ''}</div>
+${PROFILI.length && casa.locali.length < MAX ? '<b>Tocca chi gioca</b>' + famiglia('famiglia', -1, casa.locali.map(g => g.av)) : ''}${casa.locali.length < MAX ? `<label class="c">Aggiungi giocatore<input type="text" id="nuovo" maxlength="14" autocomplete="off"></label>${bott('aggiungig', 'Aggiungi', 'due')}` : ''}</div>
 <div class="pan col">${opzioni(true)}</div><div class="fondo">${bott('viasolo', 'Si comincia', '', casa.locali.length ? '' : 'disabled')}</div></div>`;
   const s = mem.leggi('partita', null), rip = s && s.G && !['fine', 'cassa'].includes(s.G.fase) && s.G.i >= 0 && Date.now() - s.quando < 6e6, albo = mem.leggi('albo', []);
   return `<div class="casa"><div class="palco">${palco()}</div><h1 style="position:absolute;clip-path:inset(50%)">Casa Quiz</h1>
@@ -599,12 +617,13 @@ ${albo.length ? `<div class="pan"><h3 style="font-size:24px">Albo d'oro</h3>${al
 
 const indirizzo = () => location.href.split('#')[0] + '#' + S.cod;
 function lobby() {
+  const mioP = me && pp(me.id);
   let qr = '';
   if (!inClaude() && location.protocol.startsWith('http')) { const q = qrcode(0, 'M'); q.addData(indirizzo()); q.make(); qr = `<div class="qr">${q.createSvgTag({ scalable: true, margin: 1 })}</div>`; }
-  return `<div class="lobby"><div class="largo pres">${gino()}<div class="fum">${G ? 'Benvenuti! Prendete posto: ' + (qr ? 'inquadrate il codice o scrivete le quattro lettere.' : 'aprite Casa Quiz sul telefono e scrivete le quattro lettere.') : 'Sei in studio! Aspettiamo gli altri, poi si parte.'}</div></div>
+  return `<div class="lobby"><div class="largo pres">${gino()}<div class="fum">${G ? 'Benvenuti! Prendete posto: ' + (qr ? 'inquadrate il codice o scrivete le quattro lettere.' : 'aprite Casa Quiz sul telefono e scrivete le quattro lettere.') : mioP && mioP[2] !== me.av && PROFILI[me.av - 12] ? E(PROFILI[me.av - 12].n) + ' è già preso: scegli un altro personaggio!' : 'Sei in studio! Aspettiamo gli altri, poi si parte.'}</div></div>
 <div class="pan col"><p style="text-align:center;font-weight:800">Codice della partita</p><div class="cod">${E(S.cod)}</div>${qr}</div>
 <div class="pan col" style="align-content:start"><h3 style="font-size:26px">In studio: ${S.p.length}</h3>${S.to ? tabellone(S.to) : `<div class="gente">${S.p.map(p => `<div>${animale(p[2])}${E(p[1])}</div>`).join('')}</div>`}</div>
-<div class="largo com">${G ? bott('via', 'Si comincia!', '', S.p.length ? '' : 'disabled') : ''}${G ? bott('voce', voceOn ? 'Voce: sì' : 'Voce: no', 'pic vuoto') : ''}${bott('esci', 'Esci', 'pic vuoto')}</div><p id="linea" class="largo nota"></p></div>`;
+<div class="largo com">${G ? bott('via', 'Si comincia!', '', S.p.length ? '' : 'disabled') : ''}${mioP ? bott('tu', 'Cambia personaggio', G ? 'pic vuoto' : 'pic') : ''}${G ? bott('voce', voceOn ? 'Voce: sì' : 'Voce: no', 'pic vuoto') : ''}${bott('esci', 'Esci', 'pic vuoto')}</div><p id="linea" class="largo nota"></p></div>`;
 }
 
 const gemme = g => `<div class="gem" role="img" aria-label="${[0, 1, 2, 3, 4, 5].filter(i => g >> i & 1).length} gemme su 6">${[0, 1, 2, 3, 4, 5].map(i => `<i ${g >> i & 1 ? `style="background:${COLORI[i]};outline:2px solid #fff"` : ''}></i>`).join('')}</div>`;
@@ -691,7 +710,7 @@ let mostrata = '';
 function mostra() {
   const metti = (k, html) => { if (k !== chiave) { chiave = k; app.innerHTML = html(); } };
   if (!S) return metti('casa' + JSON.stringify([casa.pagina, casa.modo, casa.diff, casa.lungo, casa.secondi, casa.manche, casa.scommessa, casa.meta, casa.torneo, casa.sicuro, casa.tipo, casa.gioco, casa.av, casa.locali, casa.giro]), pagina);
-  if (S.f === 'lobby') { metti('lobby' + S.p.map(p => p[0] + p[1]) + voceOn + JSON.stringify(S.to), lobby); mostrata = ''; stato(); return; }
+  if (S.f === 'lobby') { metti('lobby' + S.p.map(p => p[0] + p[1] + '.' + p[2]) + voceOn + me?.av + JSON.stringify(S.to), lobby); mostrata = ''; stato(); return; }
   if (!$('.studio') || chiave !== 'studio' + S.id) {
     chiave = 'studio' + S.id; mostrata = '';
     app.innerHTML = `<div class="studio ${me ? '' : 'tv'}"><div class="testa"><h2 id="prog"></h2><div class="riga">${G ? bott('voce', '', 'pic vuoto', 'id="bv"') : ''}${bott('muto', '', 'pic vuoto', 'id="bm"')}</div></div>
@@ -729,7 +748,9 @@ let sicuro = 0;
 const AZIONI = {
   casa: () => { esci(); casa.pagina = 'casa'; }, crea: () => { casa.pagina = 'crea'; riprendiTorneo(); }, vaientra: () => casa.pagina = 'entra', vaisolo: () => { casa.pagina = 'solo'; riprendiTorneo(); },
   opz(v, b) { const k = b.dataset.k; casa[k] = v === 'true' ? true : v === 'false' ? false : k === 'secondi' || k === 'meta' ? +v : v; if (k === 'torneo' && casa.torneo) casa.lungo = 'lampo'; },
-  av: v => casa.av = +v, entra: entraPartita,
+  av(v) { casa.av = +v; const p = PROFILI[v - 12], n = casa.nome.trim(); if (p && suggerito(n)) casa.nome = p.n; },
+  famiglia(v) { const p = PROFILI[v - 12]; if (casa.locali.length >= MAX) return; if (casa.locali.some(g => g.n.toLowerCase() === p.n.toLowerCase())) return avviso('Il nome ' + p.n + ' c\'è già.'); casa.locali.push({ n: p.n, av: +v }); },
+  tu() { const p = S && S.f === 'lobby' && pp(me?.id); if (!p) return; tuo = { id: p[0], n: p[1], av: p[2] }; pannello(); $('#tu').showModal(); }, entra: entraPartita,
   apri() {
     if (casa.gioco && !casa.nome.trim()) return avviso('Scrivi il tuo nome.');
     creaPartita(false);
@@ -752,6 +773,15 @@ const AZIONI = {
   esci() { if (S && S.f !== 'fine' && S.f !== 'lobby' && Date.now() - sicuro > 4000) { sicuro = Date.now(); return avviso('Tocca di nuovo Esci per lasciare la partita.'); } esci(); },
   rivincita() { G.id = nuovoId(); G.i = -1; if (G.solo) return comincia(); G.passi = []; G.fase = 'lobby'; G.n++; G.p = G.p.filter(vivo); mio = {}; aggiorna(); },
   risp: v => { if (mio.n !== S.n || mio.i === undefined) { SUONI.tocco(); gioca({ i: +v, ms: Date.now() - aperta }); } },
+  tuoav(v) { tuo.n = $('#tuonome').value; const p = PROFILI[v - 12], n = tuo.n.trim(); tuo.av = +v; if (p && suggerito(n)) tuo.n = p.n; pannello(); },
+  tuochiudi: () => $('#tu').close(),
+  tuosalva() {
+    const n = $('#tuonome').value.trim(); if (!n) return $('#tuonome').focus();
+    $('#tu').close(); if (!S || S.f !== 'lobby') return avviso('La partita è già cominciata.');
+    casa.nome = n; casa.av = tuo.av; mem.scrivi('nome', n); mem.scrivi('av', tuo.av); me.nome = n; me.av = tuo.av;
+    if (G) { const p = G.p.find(x => x.id === tuo.id); if (p) { rinomina(p, n); veste(p, tuo.av); aggiorna(); salva(); } }
+    else { const v = mem.leggi('ingresso', null); if (v) mem.scrivi('ingresso', { ...v, nome: n }); spedisci(); }
+  },
   ricomincia() { if (casa.sicuro) { mem.scrivi('torneo', torneoVuoto()); casa.sicuro = 0; } else casa.sicuro = 1; },
   su: v => casa.su = v,
   metti(v) { const o = mio.n === S.n && mio.o || []; if (o.length > 3 || o.includes(+v)) return; const x = [...o, +v]; if (x.length === 3) x.push([0, 1, 2, 3].find(i => !x.includes(i))); SUONI.tocco(); if (x.length === 4) gioca({ o: x, ms: Date.now() - aperta }); else { mio = { n: S.n, o: x }; mostra(); } },

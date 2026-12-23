@@ -4,6 +4,7 @@ Gioco a quiz in stile televisivo, da giocare in famiglia. Uno schermo (TV, table
 
 - `domande.js`, `domande2.js`, `domande3.js`: tutte le domande
 - `personali.js`, `personali2.js`: domande su di voi e votazioni
+- `profili.js`: personaggi disegnati della famiglia (solo soprannomi, mai foto)
 - `date.js`: fatti con le date; `melodie.js`: melodie di pubblico dominio
 - `gioco.js`: regole, punti e pagine
 - `rete.js`: collegamento fra i dispositivi, tramite i server MQTT pubblici di EMQX e HiveMQ

@@ -228,3 +228,10 @@ main{padding-top:8px}
 @media(max-width:480px){.lobby .cassa{font-size:15px}.lobby .cassa td,.lobby .cassa th{padding:4px 6px}.lobby .cassa td:first-child{max-width:38vw}}
 @media(min-width:800px) and (orientation:landscape){.tv .cassa.tanti{font-size:clamp(12px,2.1vh,24px);border-spacing:0 .3vh}.tv .cassa.tanti td{padding:.1vh 14px}.tv .cassa.tanti .av{width:2.9vh}.tv #scena:has(.cassa.tanti) .dq{padding:.8vh}.lobby .cassa.tanti{font-size:clamp(11px,1.75vh,20px);border-spacing:0 .2vh}.lobby .cassa.tanti td{padding:0 12px}.lobby .cassa.tanti .av{width:2.4vh}}
 @media(min-width:800px){.lobby .com{position:static;background:none}}
+
+.fam button{font-weight:800;font-size:14px;line-height:1.15;overflow-wrap:anywhere}.fam button:disabled{opacity:.6}.fam small{display:block;font-size:12px}
+.avs.fam{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+#tu{width:min(560px,100vw - 20px);max-height:92dvh;overflow:auto;border:0;border-radius:20px;background:var(--scuro);color:var(--carta);padding:18px}#tu::backdrop{background:#000a}#tu .fondo{display:flex;gap:8px;align-items:center}#tu:not([open]){display:none}
+@media(max-width:480px){.lobby .com{flex-wrap:wrap}}
+.lobby .com:not(:has([data-a=via])){position:static;background:none}
+#tu{padding-bottom:0}#tu .fondo{margin:0 -18px;bottom:0}
