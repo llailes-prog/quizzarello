@@ -536,6 +536,13 @@ b Che piega, Silver! E che risposta!
 u Silver sale. Sulla scala? No, per carità, in classifica!
 g Silver scende. Come la mensola.
 @Salva
+t Salva, muoviti che i funghi se ne vanno!
+t Salva, i porcini non ti aspettano: rispondi!
+t Salva, metti in moto e tocca un tasto!
+s Salva ha preso la curva larga.
+s Salva, questo fungo non era buono.
+b Salva! Porcino da un chilo, risposta perfetta!
+b Salva taglia il traguardo in moto!
 t Salva, conta fino a dieci. Anzi, fino a tre!
 t Salva, prima del BIP, la risposta!
 t Salva, non fissarlo male: toccalo!

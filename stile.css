@@ -309,3 +309,5 @@ main{padding-top:8px}
 @media(min-width:800px){.tv .fum{font-size:clamp(19px,calc(var(--vh)*3),30px)}}@media(max-width:799px){.studio:not(.tv) .fum{font-size:18px}}
 /* sui telefoni il fumetto ha sempre lo stesso posto: se cambia battuta i tasti non si spostano */
 @media(max-width:799px){.studio[data-f=dom]:not(.tv) .fum{font-size:16px;line-height:1.2;min-height:58px;display:grid;align-content:center;padding:8px 12px}}
+
+.ruota{transform-box:fill-box;transform-origin:center;animation:ruota .5s 3 linear}@keyframes ruota{to{transform:rotate(360deg)}}.sgas{animation:lampo .3s infinite alternate}
