@@ -126,11 +126,11 @@ const SCENE = {
     { o: 'mestolo', m: 'danza', u: '', poi: 'festa', fx: 'faro', dice: ['L\'aragosta?', 'Magari!', 'Io porto il limone!'], entra: ['{n}, serve una risposta! ... Aragosta per tutti, offre {n}.', 'Avevo detto risposta, {n}. Ma adesso ho fame.'] },
   ],
   Lailes: [
-    { o: 'microfono', m: 'giravolta', u: '', fx: 'faro', sopra: 'colletto', giacca: '#171b2c', dice: ['Buonasera!', 'Sono Lucifero.', 'Quello vero.'], entra: ['Un momento. Quello sguardo è mio!', 'Fermi tutti: qui c\'è un\'imitazione. E quella giacca dona pure!'], verde: ['{n} ha impegnato anche i lo sguardo perfido.', '{n} è al verde. E io mi riprendo la giacca!'], piange: 'Era tutto calcolato.' },
+    { o: 'microfono', m: 'giravolta', u: '', fx: 'faro', sopra: 'colletto', giacca: '#171b2c', dice: ['Buonasera!', 'Sono Lucifero.', 'Quello vero.'], entra: ['Un momento. Quello sguardo è mio!', 'Fermi tutti: qui c\'è un\'imitazione. E quella giacca dona pure!'], verde: ['{n} ha impegnato anche lo sguardo perfido.', '{n} è al verde. E io mi riprendo la giacca!'], piange: 'Era tutto calcolato.' },
     { o: 'ciak', m: 'calma', sopra: '', giacca: '', u: '', fx: 'faro', dice: ['Fermi tutti.', 'Buona la prima!', 'Anzi, rifacciamola.'], entra: ['Oh no, la regia in persona. Mi raccomando, applausi.', 'Quel sopracciglio alzato mi mette in soggezione.'] }],
 };
 let giroScena = 0;
-const suaScena = (i, n, k = 0) => { const p = PROFILI[i - 12], c = p ? p.n : n, v = Object.hasOwn(SCENE, c) && SCENE[c].filter(x => G && G.modo === 'ragazzi' ? !x.grandi : !x.piccoli), s = v ? { ...v[0], ...v[k % v.length] } : {}, l = Object.keys(OGGETTI).slice(0, 10); return { ...s, sua: !!v, o: OGGETTI[s.o] ? s.o : l[(i * 3) % l.length], m: s.m || MOSSE[(i * 5 + (i / 6 | 0)) % MOSSE.length] }; };
+const suaScena = (i, n, k = 0) => { const p = PROFILI[i - 12], c = p ? p.n : n, v = Object.hasOwn(SCENE, c) && SCENE[c].filter(x => (G ? G.modo === 'ragazzi' : S && S.rg) ? !x.grandi : !x.piccoli), s = v ? { ...v[0], ...v[k % v.length] } : {}, l = Object.keys(OGGETTI).slice(0, 10); return { ...s, sua: !!v, o: OGGETTI[s.o] ? s.o : l[(i * 3) % l.length], m: s.m || MOSSE[(i * 5 + (i / 6 | 0)) % MOSSE.length] }; };
 const fumetto = (x, y, t, c, st = '') => { const w = t.length * 11 + 28; return `<g class="${c}" ${st}><rect x="${x - w / 2}" y="${y}" width="${w}" height="32" rx="16" fill="#fff6f0"/><path d="M${x - 8} ${y + 30}h16l-8 12z" fill="#fff6f0"/><text x="${x}" y="${y + 22}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="19" fill="#2a0410">${t}</text></g>`; };
 
 function ingresso(i, nome, sc) {

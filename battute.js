@@ -1,5 +1,20 @@
 // Le battute di Lucifero. {n} diventa il nome del giocatore: niente maschili o femminili riferiti a {n}.
 const FRASI = Object.fromEntries(`
+@colpo_doppia
+Questa vale doppio! Adesso si suda.
+Punti doppi! Vi voglio avidi.
+Il doppio dei punti, il doppio dei guai.
+Raddoppio io. Tanto pagate voi.
+@colpo_furto
+Mani in tasca! Qualcuno sta per essere derubato.
+Il furto! Finalmente un gioco educativo.
+Chi è in testa tenga stretto il portafoglio.
+Rubare è peccato. Per questo mi piace.
+@colpo_trappola
+Chi sbaglia paga! Le mie quattro parole preferite. Anzi, tre.
+Domanda con trappola. L'ho messa io, con affetto.
+Attenti: qui l'errore costa caro.
+Chi sbaglia finanzia chi indovina. Si chiama famiglia.
 @inizio
 Buonasera, anime mie! Io sono Lucifero, e stasera si scherza col fuoco.
 Benvenuti! Fa caldo qui, o sono arrivato io?
@@ -465,6 +480,10 @@ Alla cassa, senza spingere!
 // Con + davanti: mai in modalità Ragazzi. "ospite" vale per chi non ha le sue.
 const FRECCE = Object.fromEntries(`
 @Mirko
+t Mirko, accendi la lampadina!
+t Mirko, dai corrente a quel dito!
+s Corto circuito, Mirko! Riattacca il contatore.
+b Mirko fa scintille! Lampadina accesa!
 t Mirko, ancora un livello e poi rispondi? No, adesso!
 t Mirko, stacco il wifi in tre, due, uno...
 t Mirko, muoviti a rispondere o ti vendo la PlayStation!
@@ -513,6 +532,10 @@ b Bravo Frax, e senza rompere niente!
 u Frax sale zitto zitto. Primo della classe!
 g Frax scende. Dice che non è stato lui.
 @Asix
+t Asix, hai stile da vendere: ora una risposta!
+t Asix, la risposta va di moda: toccala!
+s Asix, brava in tutto, e poi a farti penare è proprio la moda!
+b Asix! Risposta su misura, cucita perfetta!
 t Asix, i piatti ti aspettano. Meglio rispondere!
 t Asix, metti un cuore a una risposta, dai!
 t Asix, molla i social e tocca un tasto!
@@ -528,6 +551,13 @@ b Asix azzecca senza staccare gli occhi dal telefono. Talento!
 u Asix sale: sono i vantaggi di non apparecchiare.
 g Asix scende. Qualcuno ha aperto l'aceto?
 @Vane
+t Vane, non sparisce niente! Cerca bene la risposta!
+s Vane non trova più la risposta giusta. Chi l'ha spostata?
+t Vane, rispondi, che il locale dei gemelli non scappa!
+t Vane, aspetti che ti rispondano le amiche?
+t Vane, l'unghia può aspettare: rispondi!
+s Vane, cambia amiche: ti hanno consigliato male!
+b Vane! Le amiche avevano ragione!
 t Vane, silenzio sospetto! Stai cambiando idea?
 t Vane, urla pure, ma tocca un tasto!
 t Vane, hai cambiato idea già tre volte: tocca!
@@ -595,6 +625,8 @@ b Salva azzecca e il telecomando è salvo.
 u Salva sale, e la casa resta intera.
 g Salva scende. Mettete al sicuro i soprammobili.
 @Rosy
+t Rosy, le chiavi? Dove le hai lasciate tu! Rispondi!
+s Rosy, la risposta giusta? Sarà finita nel solito cassetto.
 t Rosy, chiedi pure in giro, ma poi decidi tu!
 t Rosy, hanno tutti ragione, ma serve un tasto!
 t Rosy, il tè dopo: adesso la risposta!
@@ -610,6 +642,14 @@ b Brava Rosy! La calma dei forti.
 u Rosy sale sorridendo. Tremate.
 g Rosy scende e dice che va benissimo così.
 @Ale
+t Ale, il telecomando è sotto il cuscino. Rispondi!
+s Ale, in quella casa non si trova mai niente. Nemmeno la risposta!
+t Ale, muoviti, che presto si gioca in due!
+t Ale, il consulto a due è ammesso, ma in fretta!
+b Ale! Qui c'è già un piccolo tifoso che applaude!
+t Ale, limati la risposta, ma in fretta!
+t Ale, lo smalto è asciutto: tocca un tasto!
+b Ale, risposta laccata e lucidissima!
 t Ale, se non rispondi stasera paghi tu!
 t Ale, chi arriva tardi offre da bere a tutti!
 t Ale, tocca a te! Non pensare al bilancio!
@@ -671,6 +711,8 @@ b Sento profumo di vittoria. O è solo Lu?
 u Lu sale, e la classifica profuma di gelsomino.
 g Lu scende. Asix, tieni d'occhio i suoi flaconi!
 @Nina
+t Nina, la polvere può attendere!
+s Nina cercava la risposta. Era dove l'aveva messa lei!
 t Nina, se non rispondi mi tolgo le scarpe sul tappeto!
 t Nina, ho visto una briciola! Rispondi, presto!
 t Nina, lascio le impronte sul vetro, eh!
@@ -701,6 +743,9 @@ b Brava Vilma! Aragosta per tutti!
 u Vilma sale! Il pubblico chiede il bis.
 g Vilma scende a prendere un'altra fetta. Torna subito.
 @Lailes
+t Lailes, rispondi, o Vane ti porta al locale dei gemelli!
+t Lailes, guarda lo schermo, non chi fa ridere Vane!
+s Lailes, sbagliata! Vane rideva a una battuta mia, vero?
 t Lailes, il pubblico paga il biglietto: rispondi!
 t Lailes, ti rubo la sedia da regista!
 t Lailes, il sopracciglio non vale come risposta!

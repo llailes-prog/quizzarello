@@ -316,3 +316,21 @@ main{padding-top:8px}
 
 .gino .brace{animation:brace 2.2s infinite alternate}@keyframes brace{from{opacity:.8}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.gino .brace{animation:none}}
+
+/* presentazioni, colpi di scena, battute personali */
+.sfila{display:flex;flex-direction:column;align-items:center;gap:6px;background:radial-gradient(circle at 50% 40%,#e0244a,#6d0a20);border:4px solid var(--giallo);border-radius:24px;padding:12px;min-height:0;height:min(calc(var(--vh)*62),640px)}.sfila h1{font-size:clamp(36px,calc(var(--vh)*8),84px);line-height:1;color:var(--giallo)}.sfila .vano{flex:1;min-height:0;width:100%}.sfila .scenetta{height:100%;width:100%;max-height:none;overflow:visible}
+@media(max-width:799px){.sfila{height:calc(var(--vh)*48)}}
+.colpo{text-align:center;border-radius:28px;padding:calc(var(--vh)*4) 16px;color:#fff;background:#d1006c;border:6px solid var(--giallo);animation:botto .7s cubic-bezier(.2,1.6,.4,1) both}.colpo.furto{background:#3b2a7a}.colpo.trappola{background:#a32100}.colpo span{display:block;font:400 clamp(64px,calc(var(--vh)*16),150px)/1 var(--t);color:var(--giallo);animation:ciao .28s infinite alternate ease-in-out}.colpo h1{font-size:clamp(38px,calc(var(--vh)*10),104px);line-height:1.05}.colpo p{font-weight:800;font-size:clamp(17px,calc(var(--vh)*3.4),30px);margin-top:8px}
+@keyframes botto{from{transform:scale(.2) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+.dq .ev{display:inline-block;background:#d1006c;color:#fff;border-radius:99px;padding:2px 14px;margin-right:6px}
+.esito.rullo{animation:ciao .12s infinite alternate}
+.botta{display:flex;align-items:center;justify-content:center;gap:14px;animation:botto .6s .5s cubic-bezier(.2,1.6,.4,1) both}.botta .av{width:clamp(80px,calc(var(--vh)*17),190px);animation:ciao .4s 6 alternate ease-in-out 1s}.botta b{font:400 clamp(28px,calc(var(--vh)*6),60px)/1 var(--t);color:var(--giallo)}
+.g span i{font-style:normal;font-size:.8em;margin-left:6px}.g span i.su{color:#b6ffd9}.g span i.giu{color:#ffb3b3}.g.giusto span i.su{color:#fff}
+/* pausa */
+#pausa{position:fixed;inset:0;z-index:30;background:#2a0410;color:var(--carta);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}#pausa[hidden]{display:none}#pausa h1{font-size:clamp(56px,calc(var(--vh)*13),130px);color:var(--giallo);line-height:1}#pausa p{font-weight:800;font-size:clamp(18px,calc(var(--vh)*3.2),28px);max-width:30ch}#pausa .cuscino{width:min(34vw,calc(var(--vh)*24))}
+.conto3{display:grid;place-items:center}.conto3 b{grid-area:1/1;font:400 clamp(120px,calc(var(--vh)*34),320px)/1 var(--t);opacity:0;animation:conto3 1s both}.conto3 b:nth-child(2){animation-delay:1s}.conto3 b:nth-child(3){animation-delay:2s}@keyframes conto3{from{transform:scale(1.7);opacity:0}25%,80%{opacity:1}to{transform:scale(.7);opacity:0}}
+.b.fermo{background:#1763c6;color:#fff}
+@media(min-width:800px) and (orientation:landscape){.studio.tv[data-f=sfilata] #scena,.studio.tv[data-f=colpo] #scena{align-self:center}}
+.b.fermo{box-shadow:0 5px 0 #0d3f80}.b[hidden]{display:none}
+@media(max-width:799px){.colpo{padding:14px 12px;border-width:4px}.colpo span{font-size:64px}.colpo h1{font-size:38px}.colpo p{font-size:17px}.sfila h1{font-size:36px}}
+.studio{overflow-x:clip}
