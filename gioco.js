@@ -556,7 +556,7 @@ function prossimo() {
   el.innerHTML = `<b class="chi">${E(p.n)}</b><div class="vano">${ingresso(p.av, E(p.n), sc)}</div><p>${E(t)}</p><div class="riga">${bott('saltain', 'Salta', 'pic vuoto')}${n ? bott('saltatutti', 'Salta tutti', 'pic vuoto') : ''}</div>`;
   el.hidden = false;
   if (el.getAnimations && sc.sua) el.getAnimations({ subtree: true }).forEach(a => { a.playbackRate = 5375 / d; }); // con la coda la scenetta va più veloce, ma si vede tutta
-  if (sc.scossa && !matchMedia('(prefers-reduced-motion:reduce)').matches) for (const x of [el, $('.lobby')]) x && x.animate && x.animate([{ transform: 'none' }, { transform: 'translate(-7px,3px)' }, { transform: 'translate(6px,-4px)' }, { transform: 'none' }], { duration: 110, iterations: 9, delay: 700 });
+  if (sc.scossa && !matchMedia('(prefers-reduced-motion:reduce)').matches) for (const x of [el, $('.lobby')]) x && x.animate && x.animate([{ transform: 'none' }, { transform: 'translate(-7px,3px)' }, { transform: 'translate(6px,-4px)' }, { transform: 'none' }], { duration: 110, iterations: 9, delay: sc.scossa * d / 5375 });
   tIn = setTimeout(prossimo, d); if (n < 2) dici(t, true);
 }
 function chiudiIngressi() { codaIn = []; prossimo(); }
