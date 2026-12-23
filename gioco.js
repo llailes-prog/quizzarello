@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 30;
+const MAX = 12, VERSIONE = 31;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -151,6 +151,7 @@ const SUONI = {
   },
   rullo(d = 3) { for (let t = 0; t < d; t += .055) fruscio(t, .05, 260, .12 + .3 * t / d); [0, .02].forEach(x => { fruscio(d + x, .7, 5200, .22); }); nota(98, d, .5, 'sine', .3); },
   batteria() { nota(150, 0, .1, 'sine', .35); fruscio(0, .06, 700, .2); nota(120, .16, .1, 'sine', .35); fruscio(.16, .06, 600, .2); fruscio(.36, .5, 6500, .16); }, // ba-dum, tss
+  fumo(forte) { fruscio(0, forte ? .8 : .4, 700, forte ? .22 : .09); if (forte) [147, 110, 82].forEach((f, i) => nota(f, .1 + i * .13, .3, 'sawtooth', .07)); },
   colpo() { [110, 104, 98, 92].forEach((f, i) => nota(f, i * .1, .16, 'sawtooth', .1)); [392, 523, 659, 988].forEach((f, i) => nota(f, .48 + i * .05, .5, 'triangle', .13)); fruscio(.48, .6, 4200, .18); },
   pausa: () => [523, 392].forEach((f, i) => nota(f, i * .14, .22)),
   suspense: () => [0, 1, 2, 3, 4, 5].forEach(i => nota(110 + i * 8, i * .22, .2, 'sine', .25))
@@ -318,6 +319,7 @@ function scaletta() {
     return passi.flatMap((x, i) => { if (!si.includes(i)) return [x]; const ev = colpi[giroC++ % 3]; return [{ k: 'colpo', ev }, { ...x, ev }]; });
   };
   const manche = (t, d, passi) => { if (passi.length) a({ k: 'titolo', t, d }, ...conColpi(passi), { k: 'classifica' }); };
+  if (casa.scene && !(G.visti || []).length) a({ k: 'apertura' });
   a(...sfilata());
   if (G.euro) a({ k: 'montepremi' });
   const punta = G.scommessa && G.p.length > 1;
@@ -401,6 +403,7 @@ function entra(p) {
   G.n++; G.ris = {}; G.esiti = null; G.turno = p.turno || ''; G.chi = p.chi || ''; G.pausa = G.riparte = 0; clearTimeout(tRip);
   const chi = G.p.find(x => x.id === p.turno);
   if (p.k === 'titolo') { G.fase = 'titolo'; G.tit = p.t; G.desc = p.d + (G.i ? '' : ' ' + mancanze(G.p.length)); G.dice = G.i ? frase('apre') : frase('inizio'); durata(G.i > 1 ? 4 : 6); }
+  if (p.k === 'apertura') { if (!filmati.entrata) return avanti(); G.fase = 'apertura'; G.dice = 'Buonasera! Sono Lucifero, e questa è la mia voce.'; durata(voceOn && !muto ? 9.2 : 6.6); }
   if (p.k === 'sfilata') {
     if (!chi) return avanti();
     const k = giroScena++, sc = suaScena(chi.av, chi.n, k); G.fase = 'sfilata'; G.sfila = [chi.av, chi.n, k]; G.dice = sc.entra ? caso(sc.entra).split('{n}').join(chi.n) : frase('entra', chi.n); durata(p.tot > 7 ? 3.6 : p.tot > 4 ? 4.6 : 5.6);
@@ -755,7 +758,7 @@ async function apri(riprendi) {
   casa.pagina = 'attesa'; ruolo = 'regia'; if (!riprendi) mostra();
   try { rete = await apriRete(G.codice, 'regia' + G.id, presenti, linea); aggiorna(); salva(); if (!riprendi) { entrati = new Set(); G.p.forEach(accogli); } } catch { G = null; erroreRete(); }
 }
-function esci() { codaIn = []; clearTimeout(tIn); tIn = 0; $('#entrata').hidden = true; clearTimeout(attesa); rete?.chiudi(); rete = null; G = S = me = null; mio = {}; perso = 0; ruolo = ''; chiave = ''; casa.pagina = 'casa'; inLinea = true; avviso(''); clearTimeout(tRip); velo(); zitto(); }
+function esci() { codaIn = []; clearTimeout(tIn); tIn = 0; $('#entrata').hidden = true; clearTimeout(attesa); rete?.chiudi(); rete = null; G = S = me = null; mio = {}; perso = 0; ruolo = ''; chiave = ''; casa.pagina = 'casa'; inLinea = true; avviso(''); clearTimeout(tRip); velo(); film(); zitto(); }
 
 let tAvviso;
 function avviso(t) { clearTimeout(tAvviso); $('#avviso').textContent = t; if (t) tAvviso = setTimeout(() => $('#avviso').textContent = '', 6000); }
@@ -871,10 +874,41 @@ function lobby() {
 const gemme = g => `<div class="gem" role="img" aria-label="${[0, 1, 2, 3, 4, 5].filter(i => g >> i & 1).length} gemme su 6">${[0, 1, 2, 3, 4, 5].map(i => `<i ${g >> i & 1 ? `style="background:${COLORI[i]};outline:2px solid #fff"` : ''}></i>`).join('')}</div>`;
 const classifica = io => { const l = [...S.p].sort((a, b) => b[3] - a[3]); return `<div class="cls">${l.map(p => `<div class="p ${p[0] === io ? 'io' : ''}"><span class="n">${1 + l.filter(z => z[3] > p[3]).length}</span>${animale(p[2], l.length < 2 || l[0][3] === l[l.length - 1][3] ? '' : p[3] === l[0][3] ? 'festa' : p[3] === l[l.length - 1][3] ? 'giu' : '')}<div>${E(p[1])}${membri(p[1])}${gemme(p[4])}</div><span class="s">${num(p[3])}</span></div>`).join('')}</div>`; };
 
+// Lucifero sbuca da una nuvola di fumo: solo un velo sopra la pagina, non tocca il gioco
+let tFumo = 0;
+function fumata(grande) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  $('#fumo')?.remove(); clearTimeout(tFumo);
+  const r = (a, b) => (a + Math.random() * (b - a)).toFixed(1), n = grande ? 14 : 11, d = document.createElement('div');
+  d.id = 'fumo'; d.className = grande ? 'grande' : 'sbuffo'; d.setAttribute('aria-hidden', 'true');
+  const nube = fine => Array.from({ length: n }, (_, i) => { const g = i / n * 6.283; return `<i style="left:${(20 + Math.cos(g) * r(0, 24)).toFixed(1)}%;top:${(26 + Math.sin(g) * r(4, 32)).toFixed(1)}%;--x:${(Math.cos(g) * r(20, 60)).toFixed(1)}%;--y:${(Math.sin(g) * r(20, 50) - 25).toFixed(1)}%;--s:${r(1, 1.7)};--r:${r(-90, 90)}deg;animation-delay:${(fine + i * .018).toFixed(2)}s"></i>`; }).join('');
+  d.innerHTML = `<div class="palla">${grande ? `<div class="diavolo">${gino(true)}</div>` : ''}<div class="nube">${nube(0)}${grande ? nube(2.15) : ''}</div><div class="scint">${Array.from({ length: grande ? 16 : 6 }, () => { const g = Math.random() * 6.283, l = grande ? r(90, 230) : r(30, 70); return `<b style="--x:${(Math.cos(g) * l).toFixed(0)}px;--y:${(Math.sin(g) * l - 40).toFixed(0)}px;animation-delay:${r(.05, .3)}s"></b>`; }).join('')}</div></div>`;
+  if (!grande) { const g = $('.pres .gino')?.getBoundingClientRect(); if (!g || !g.width) return; const l = Math.max(g.width, g.height) * 1.15; Object.assign(d.firstChild.style, { left: g.left + g.width / 2 - l / 2 + 'px', top: g.top + g.height / 2 - l / 2 + 'px', width: l + 'px', height: l + 'px' }); }
+  document.body.append(d); SUONI.fumo(grande); const st = $('.studio'); if (grande) { st?.classList.add('altrove'); setTimeout(() => SUONI.fumo(), 2150); }
+  tFumo = setTimeout(() => { d.remove(); $('.studio')?.classList.remove('altrove'); }, grande ? 3100 : 1000);
+}
+// filmati a tutto schermo: si scaricano in anticipo e, se mancano, il gioco va avanti senza
+const filmati = {};
+async function preparaFilm(n) {
+  if (n in filmati) return; filmati[n] = '';
+  try { const x = await fetch('clip/' + n + '.mp4'); if (!x.ok) throw x.status; filmati[n] = URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: 'video/mp4' })); } catch { delete filmati[n]; }
+}
+function film() {
+  let e = $('#film'); const si = S && S.f === 'apertura' && filmati.entrata;
+  if (!si) { if (e) { const v = e.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load(); e.remove(); } return; }
+  if (!e) {
+    e = document.createElement('div'); e.id = 'film'; e.innerHTML = `<video playsinline></video>${G ? bott('avanti', 'Salta', 'pic vuoto') : ''}`; document.body.append(e);
+    const v = e.querySelector('video'); v.muted = muto || !G; v.src = filmati.entrata;
+    v.onerror = () => { e.style.display = 'none'; };
+  }
+  const v = e.querySelector('video'); v.muted = muto || !G;
+  if (S.pausa) v.pause(); else if (v.paused && !v.ended) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+}
 const COLPI = { doppia: ['×2', 'Vale doppio!', 'Chi risponde bene prende il doppio dei punti.'], furto: ['🦹', 'Al ladro!', 'Il più veloce a rispondere bene ruba 100 punti a chi è in testa.'], trappola: ['💣', 'Chi sbaglia paga!', 'Chi sbaglia perde fino a 100 punti, che vanno a chi indovina.'] };
 function scena() {
   const io = S.solo ? S.turno : me?.id, p = S.p.find(x => x[0] === io), m = mio.n === S.n ? mio : {}, chi = S.p.find(x => x[0] === S.turno);
   if (S.f === 'titolo') return `<div class="tit"><h1>${E(S.tit[0])}</h1><p>${E(S.tit[1])}</p></div>`;
+  if (S.f === 'apertura') return '<div class="tit"><h1>Quizzarello</h1><p>Silenzio in sala: sta arrivando qualcuno.</p></div>';
   if (S.f === 'sfilata') { const [av, n, k] = S.sf, tua = me && S.turno === me.id; return `<div class="sfila"><h1>${E(n)}</h1><div class="vano">${ingresso(av, E(n), suaScena(av, n, k))}</div>${tua ? '<p class="esito">Sei tu! Fatti un applauso.</p>' : ''}</div>`; }
   if (S.f === 'colpo') { const c = COLPI[S.ev] || COLPI.doppia; return `<div class="colpo ${E(S.ev)}"><span>${c[0]}</span><h1>${c[1]}</h1><p>${c[2]}</p></div>`; }
   if (S.f === 'passa') return `<div class="tit"><div style="width:150px;margin:auto">${animale(chi?.[2])}</div><h1>${E(chi?.[1])}</h1><p>Tocca a te. Hai ${num(chi?.[3])} punti.</p></div>`;
@@ -957,7 +991,7 @@ function voto(q, es, p, m) {
 const umore = (e, p) => giusto(e) ? 'festa' : e[1] < 0 || p[8] > 1 && !S.q.voto ? 'rabbia' : S.q.voto ? (e[1] ? '' : 'oh') : e[0] === -1 || S.q.ord && !e[3] ? 'oh' : 'giu';
 // sul grande schermo il personaggio preso di mira salta fuori con la sua faccia
 const botta = () => { const p = S.bt && pp(S.bt), e = p && S.es && S.es[S.bt]; return p ? `<div class="botta">${animale(p[2], e ? umore(e, p) : 'festa')}<b>${E(p[1])}</b></div>` : ''; };
-const striscia = () => ['sfilata', 'colpo', 'classifica', 'montepremi', 'divisione', 'trionfo', 'fine', 'cassa', 'sipario', 'passa', 'verdetto'].includes(S.f) ? [] : S.p.map(p => { const e = S.es && S.es[p[0]], primo = p[3] > 0 && S.p.every(z => z[3] <= p[3]); return `<div class="g ${S.fatto.includes(p[0]) ? 'fatto' : ''} ${p[7] ? '' : 'via'} ${e && giusto(e) ? 'giusto' : ''}">${animale(p[2], e && umore(e, p))}${primo ? '👑 ' : ''}${E(p[1])}<span>${num(p[3])}${e && num(e[1]) ? `<i class="${e[1] > 0 ? 'su' : 'giu'}">${e[1] > 0 ? '+' : ''}${num(e[1])}</i>` : p[9] > 1 ? `<i class="fila">🔥${num(p[9])}</i>` : ''}</span></div>`; });
+const striscia = () => ['apertura', 'sfilata', 'colpo', 'classifica', 'montepremi', 'divisione', 'trionfo', 'fine', 'cassa', 'sipario', 'passa', 'verdetto'].includes(S.f) ? [] : S.p.map(p => { const e = S.es && S.es[p[0]], primo = p[3] > 0 && S.p.every(z => z[3] <= p[3]); return `<div class="g ${S.fatto.includes(p[0]) ? 'fatto' : ''} ${p[7] ? '' : 'via'} ${e && giusto(e) ? 'giusto' : ''}">${animale(p[2], e && umore(e, p))}${primo ? '👑 ' : ''}${E(p[1])}<span>${num(p[3])}${e && num(e[1]) ? `<i class="${e[1] > 0 ? 'su' : 'giu'}">${e[1] > 0 ? '+' : ''}${num(e[1])}</i>` : p[9] > 1 ? `<i class="fila">🔥${num(p[9])}</i>` : ''}</span></div>`; });
 
 // si rifà solo la casella che cambia, non tutti i disegni a ogni risposta
 function ridisegna(el, l) {
@@ -985,7 +1019,7 @@ ${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button d
   if (!mostrata.startsWith(passo + ',')) {
     scade = Date.now() + num(S.resta); aperta = Date.now(); ultimoTic = 0;
     $('#fum').textContent = S.dice; if (S.q && S.q.mel && G) { zitto(); if (S.f === 'dom') setTimeout(() => S && S.f === 'dom' && suona(S.q.mel, true), 700); else suonando.forEach(o => { try { o.stop(); } catch {} }); }
-    dici(S.f === 'dom' ? S.q.t : S.dice, !!G && !(S.q && S.q.mel && S.f === 'dom'), !muto && (S.f === 'dom' || S.f === 'titolo') ? 800 : 160); // prima il ta-daa, poi la voce
+    dici(S.f === 'dom' && voceTipo === 'tablet' ? S.q.t : S.dice, !!G && !(S.q && S.q.mel && S.f === 'dom'), !muto && (S.f === 'dom' || S.f === 'titolo') ? 800 : S.f === 'apertura' ? 5500 : 160); // prima il ta-daa, poi la voce
     if (S.f !== 'scommetti' || !S.solo || S.turno !== casa.suDi) { casa.su = ''; casa.suDi = S.turno; }
     if (S.f === 'dom' && G && !S.q.mel) SUONI.tadaa(); if (S.f === 'titolo' && G && S.n > 1) SUONI.sigla();
     if (S.f === 'esito') { const e = S.es[S.solo ? S.turno : me?.id]; e ? (giusto(e) ? SUONI.giusto() : SUONI.sbagliato()) : SUONI.rivela(); if (e && e[2]) coriandoli(40); try { if (e && !S.solo) navigator.vibrate?.(giusto(e) ? [60, 40, 60] : 200); } catch {} }
@@ -993,20 +1027,21 @@ ${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button d
     if (S.f === 'sfilata') { if (G) { SUONI.via(); setTimeout(() => S && S.f === 'sfilata' && SUONI.applauso(.8), 900); } }
     if (G && S.f === 'esito') { if (buoni) setTimeout(() => SUONI.applauso(buoni > 1 ? .9 : .5), 350); if (S.bt) setTimeout(() => S && S.f === 'esito' && SUONI.batteria(), 1500); }
     if (S.f === 'trionfo' || S.f === 'sipario') { SUONI.trionfo(); if (G) { SUONI.applauso(1.6); setTimeout(() => SUONI.applauso(1.4), 1700); } coriandoli(130); }
+    if (G && !S.pausa) { if (S.f === 'titolo' || S.f === 'colpo') fumata(true); else if (S.f === 'dom') fumata(false); }
     if (S.f !== 'dom') scrollTo(0, 0);
   } else {
     if (S.f === 'dom' && $('#fum').textContent !== S.dice) { $('#fum').textContent = S.dice; if (G) dici(S.dice, true); }
     if (S.pausa !== eraPausa) scade = Date.now() + num(S.resta);
   }
-  eraPausa = S.pausa; velo();
+  eraPausa = S.pausa; velo(); film();
   if (k !== mostrata) {
     const nuova = !mostrata.startsWith(passo + ','); mostrata = k; const s = $('#scena'); s.innerHTML = scena(); if (S.f === 'sfilata' && s.getAnimations && S.resta < 5300) s.getAnimations({ subtree: true }).forEach(a => a.playbackRate = 5375 / Math.max(2500, S.resta));
     if (nuova && s.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) s.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   }
-  $('#prog').textContent = S.f === 'sfilata' ? 'Ecco i concorrenti' : S.f === 'scommetti' ? 'La scommessa' : S.f === 'colpo' ? 'Colpo di scena' : S.f === 'montepremi' ? `Euro quiz, partita ${num(S.so[3])} di ${TORNEO.partite}` : S.f === 'divisione' ? 'Il montepremi' : S.f === 'trionfo' ? 'Il trionfo' : S.f === 'sipario' ? 'Gran finale del torneo' : S.f === 'cassa' ? 'La cassa' : S.f === 'fine' ? 'Premiazione' : S.f === 'verdetto' ? 'Le scommesse' : S.mt ? `Si vince a ${S.mt}` : S.av[1] ? `Domanda ${Math.max(1, S.av[0])} di ${S.av[1]}` : '';
+  $('#prog').textContent = S.f === 'apertura' ? 'Si comincia' : S.f === 'sfilata' ? 'Ecco i concorrenti' : S.f === 'scommetti' ? 'La scommessa' : S.f === 'colpo' ? 'Colpo di scena' : S.f === 'montepremi' ? `Euro quiz, partita ${num(S.so[3])} di ${TORNEO.partite}` : S.f === 'divisione' ? 'Il montepremi' : S.f === 'trionfo' ? 'Il trionfo' : S.f === 'sipario' ? 'Gran finale del torneo' : S.f === 'cassa' ? 'La cassa' : S.f === 'fine' ? 'Premiazione' : S.f === 'verdetto' ? 'Le scommesse' : S.mt ? `Si vince a ${S.mt}` : S.av[1] ? `Domanda ${Math.max(1, S.av[0])} di ${S.av[1]}` : '';
   ridisegna($('#strip'), striscia());
   const bm = $('#bm'); bm.textContent = muto ? 'Audio: no' : G && audio?.state !== 'running' ? 'Audio: tocca qui' : 'Audio: sì'; if ($('#bv')) $('#bv').textContent = voceOn ? 'Voce: sì' : 'Voce: no';
-  const senzaPausa = ['passa', 'fine', 'cassa', 'sipario'].includes(S.f), com = G ? (S.f === 'sipario' ? bott('rivincita', 'Nuovo torneo', 'grande') : S.f === 'cassa' ? (S.to.n >= TORNEO.partite ? bott('avanti', 'Gran finale', 'grande') : bott('rivincita', 'Prossima partita', 'grande')) : S.f === 'fine' ? (S.to ? bott('avanti', 'Vai alla cassa', 'grande') : bott('rivincita', 'Rivincita', 'grande')) : S.f === 'passa' ? bott('avanti', 'Ci sono!', 'grande') : (S.solo && ['scegli', 'punta', 'dom', 'segreto', 'scommetti'].includes(S.f)) ? '' : (S.f === 'dom' ? '' : S.f === 'segreto' || S.f === 'scommetti' ? bott('avanti', 'Salta', 'pic vuoto') : bott('avanti', 'Avanti', 'pic grande')) + (S.f === 'sfilata' ? bott('saltasfila', 'Salta tutti', 'pic vuoto') : '')) + (['dom', 'esito'].includes(S.f) && !S.q.mel ? bott('ripeti', 'Ripeti', 'pic vuoto') : '') + (senzaPausa ? '' : bott('pausa', 'Pausa', 'pic fermo')) + bott('menu', 'Menu', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto'); if ($('#bp')) $('#bp').hidden = senzaPausa;
+  const senzaPausa = ['passa', 'fine', 'cassa', 'sipario'].includes(S.f), com = G ? (S.f === 'sipario' ? bott('rivincita', 'Nuovo torneo', 'grande') : S.f === 'cassa' ? (S.to.n >= TORNEO.partite ? bott('avanti', 'Gran finale', 'grande') : bott('rivincita', 'Prossima partita', 'grande')) : S.f === 'fine' ? (S.to ? bott('avanti', 'Vai alla cassa', 'grande') : bott('rivincita', 'Rivincita', 'grande')) : S.f === 'passa' ? bott('avanti', 'Ci sono!', 'grande') : (S.solo && ['scegli', 'punta', 'dom', 'segreto', 'scommetti'].includes(S.f)) ? '' : (S.f === 'dom' || S.f === 'apertura' ? '' : S.f === 'segreto' || S.f === 'scommetti' ? bott('avanti', 'Salta', 'pic vuoto') : bott('avanti', 'Avanti', 'pic grande')) + (S.f === 'sfilata' ? bott('saltasfila', 'Salta tutti', 'pic vuoto') : '')) + (['dom', 'esito'].includes(S.f) && !S.q.mel ? bott('ripeti', 'Ripeti', 'pic vuoto') : '') + (senzaPausa ? '' : bott('pausa', 'Pausa', 'pic fermo')) + bott('menu', 'Menu', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto'); if ($('#bp')) $('#bp').hidden = senzaPausa;
   if (com !== $('#com').dataset.h) { $('#com').dataset.h = com; $('#com').innerHTML = com; }
   stato(); tempo();
 }
@@ -1157,4 +1192,5 @@ if (!inClaude() && 'serviceWorker' in navigator && location.protocol.startsWith(
 // altezza davvero visibile: con la barra del browser aperta "vh" è più alto dello schermo
 const misura = () => document.documentElement.style.setProperty('--vh', innerHeight / 100 + 'px');
 misura(); addEventListener('resize', misura);
+setTimeout(preparaFilm, 1200, 'entrata');
 mostra();

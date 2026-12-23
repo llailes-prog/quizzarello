@@ -414,7 +414,7 @@ Tutti astenuti. Che prudenza.
 @scommetti
 Una scommessa col diavolo? Che cosa può andare storto?
 Prima di cominciare: chi vincerà stasera? Scommettete!
-Fuori i pronostici! Vietato puntare su di sé.
+Fuori i pronostici! Vietato sbirciare.
 Chi ha la faccia da vittoria? Puntate!
 Annusate l'aria: su chi puntate?
 Scommessa segreta! Acqua in bocca fino alla fine.
