@@ -1,4 +1,4 @@
-# Casa Quiz
+# Quizzarello
 
 Gioco a quiz in stile televisivo, da giocare in famiglia. Uno schermo (TV, tablet o telefono) mostra le domande, i telefoni rispondono.
 

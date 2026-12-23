@@ -54,10 +54,10 @@ function palco() {
   const lamp = [...Array(18)].map((_, i) => `<circle class="lampada" cx="${227 + i * 32.1}" cy="42" r="7"/><circle class="lampada" cx="${243 + i * 32.1 - 16}" cy="168" r="7"/>`).join('');
   const tenda = [0, 1, 2, 3].map(i => `<path d="M${i * 44} 0h44q6 210-${10 + i * 12} 420H${i * 30 - 20}q${20 - i * 2}-210 ${20 + i * 14}-420z" fill="${i % 2 ? '#d61f3a' : '#a80f26'}"/>`).join('');
   const podio = (x, i, c) => `<g transform="translate(${x} 262)"><svg x="0" y="-12" width="96" height="96" viewBox="0 0 100 100">${animale(i)}</svg><path d="M-6 78h108l-8 90H2z" fill="${c}"/><path d="M70 78h32l-8 90H72z" fill="#0002"/><rect x="18" y="94" width="60" height="26" rx="6" fill="#2a0410"/><circle cx="48" cy="77" r="11" fill="#ffe14a"/></g>`;
-  return `<svg viewBox="0 0 1000 430" role="img" aria-label="Lo studio di Casa Quiz con il presentatore e i concorrenti"><defs><linearGradient id="fondo" y2="1" x2="0"><stop stop-color="#5c0820"/><stop offset="1" stop-color="#93122f"/></linearGradient></defs>
+  return `<svg viewBox="0 0 1000 430" role="img" aria-label="Lo studio di Quizzarello con il presentatore e i concorrenti"><defs><linearGradient id="fondo" y2="1" x2="0"><stop stop-color="#5c0820"/><stop offset="1" stop-color="#93122f"/></linearGradient></defs>
 <rect width="1000" height="430" fill="url(#fondo)"/><path d="M330 0 120 430h360zM670 0 520 430h360z" fill="#ffe14a14"/><ellipse cx="500" cy="424" rx="480" ry="52" fill="#4d0514"/>
 <g fill="#ffd21f"><rect x="205" y="22" width="590" height="166" rx="34"/></g><rect x="222" y="58" width="556" height="96" rx="18" fill="#2a0410"/><g fill="#c98e00">${lamp}</g>
-<text x="500" y="133" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,Impact,sans-serif" font-size="84" fill="#ffe14a" textLength="470" lengthAdjust="spacingAndGlyphs">CASA QUIZ</text>
+<text x="500" y="133" text-anchor="middle" font-family="Lilita One,Arial Rounded MT Bold,Impact,sans-serif" font-size="82" fill="#ffe14a" textLength="510" lengthAdjust="spacingAndGlyphs">QUIZZARELLO</text>
 <svg x="418" y="180" width="164" height="250" viewBox="26 8 152 254" class="gino">${GINO_DENTRO}</svg>
 ${podio(200, 0, '#1763c6')}${podio(312, 5, '#7b2fb0')}${podio(598, 3, '#b34700')}${podio(710, 8, '#0b7369')}
 ${tenda}<g transform="matrix(-1 0 0 1 1000 0)">${tenda}</g></svg>`;

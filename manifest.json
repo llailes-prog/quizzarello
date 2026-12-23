@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Casa Quiz",
-  "short_name": "Casa Quiz",
-  "description": "Il quiz della famiglia in stile televisivo.",
+  "name": "Quizzarello",
+  "short_name": "Quizzarello",
+  "description": "Il quiz simpatico come un tarzanello.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

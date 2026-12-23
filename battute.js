@@ -1,15 +1,16 @@
 // Le battute di Gino Lustrini. {n} diventa il nome del giocatore: niente maschili o femminili riferiti a {n}.
 const FRASI = Object.fromEntries(`
 @inizio
-Buonasera e benvenuti a Casa Quiz! Io sono Gino Lustrini, e questa giacca brilla più di me.
+Buonasera e benvenuti a Quizzarello! Io sono Gino Lustrini, e questa giacca brilla più di me.
 Signore e signori, spegnete il forno e accendete il cervello: si gioca!
 Benvenuti! Il regolamento è semplice: chi sa risponde, chi non sa fa finta.
 Che bella famiglia! E quello chi è? Ah, il telecomando.
 Buonasera dal divano più famoso d'Italia!
 Luci, musica, sipario! E qualcuno abbassi il volume del vicino.
 Eccoci qua! Ho stirato la giacca apposta per voi.
-Benvenuti a Casa Quiz, dove l'unica cosa seria è il mio nodo alla cravatta.
+Benvenuti a Quizzarello, dove l'unica cosa seria è il mio nodo alla cravatta.
 Allacciate le ciabatte: si parte!
+Questo è Quizzarello, il quiz simpatico come un tarzanello!
 Signore e signori, il quiz che fa litigare le famiglie da oggi!
 Buonasera! Mi dicono che qui vive gente preparatissima. Vedremo.
 Pubblico in piedi! Va bene, anche seduto. Va bene, anche sdraiato.

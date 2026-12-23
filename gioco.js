@@ -106,7 +106,10 @@ function segna(q) { usate.add(q); poi('usate', () => [...usate]); }
 
 /* ---------- suoni e voce ---------- */
 let audio, muto = mem.leggi('muto', false), voceOn = mem.leggi('voce', true);
+let sbloccata = false;
 function sveglia() {
+  // su iPhone e iPad la voce parte solo se la prima volta viene chiamata proprio durante un tocco
+  if (APPLE && !sbloccata) try { sbloccata = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {}
   try { if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.onstatechange = () => { if (audio.state !== 'running' && !document.hidden) audio.resume().catch(() => {}); if (S) mostra(); }; } audio.resume().catch(() => {}); } catch {}
   try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {}
 }
@@ -729,7 +732,8 @@ function nostre() {
 ${bott('aggiungi', 'Aggiungi domanda', 'pic')}${l.map((x, i) => `<div class="dom"><span>${E(x[0])}</span>${bott('togli', 'Togli', 'pic vuoto', `data-v="${i}"`)}</div>`).join('')}</div></details>`;
 }
 
-const installa = () => invito ? `<div class="pan riga"><span style="flex:1 1 200px">Vuoi Casa Quiz fra le tue app?</span>${bott('installa', 'Installa', 'pic')}</div>` : '';
+const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const installa = () => APPLE && !navigator.standalone && !inClaude() ? '<p class="small">Per averlo fra le tue app: tocca Condividi e poi "Aggiungi alla schermata Home".</p>' : invito ? `<div class="pan riga"><span style="flex:1 1 200px">Vuoi Quizzarello fra le tue app?</span>${bott('installa', 'Installa', 'pic')}</div>` : '';
 function pagina() {
   const p = casa.pagina, indietro = bott('casa', 'Indietro', 'pic vuoto');
   if (p === 'attesa') return `<div class="tit" style="margin:auto"><div style="width:150px;margin:auto">${gino(true)}</div><h1>Un attimo...</h1><p>Accendo le luci dello studio.</p>${bott('casa', 'Annulla', 'pic vuoto')}</div>`;
@@ -745,7 +749,7 @@ ${comeSiGioca()}${casa.gioco && !casa.squadre ? `<label class="c">Il tuo nome<in
 ${PROFILI.length && casa.locali.length < MAX ? '<b>Tocca chi gioca</b>' + famiglia('famiglia', -1, casa.locali.map(g => g.av)) : ''}${casa.locali.length < MAX ? `<label class="c">Aggiungi giocatore<input type="text" id="nuovo" maxlength="14" autocomplete="off"></label>${bott('aggiungig', 'Aggiungi', 'due')}` : ''}`}</div>
 <div class="pan col">${opzioni(true)}</div><div class="fondo">${bott('viasolo', 'Si comincia', '', casa.squadre || casa.locali.length ? '' : 'disabled')}</div></div>`;
   const s = (scarica(), mem.leggi('partita', null)), rip = s && s.G && !['fine', 'cassa', 'sipario'].includes(s.G.fase) && s.G.i >= 0 && Date.now() - s.quando < 6e6, albo = mem.leggi('albo', []), tn = leggiTorneo().n;
-  return `<div class="casa"><div class="palco">${palco()}</div><h1 style="position:absolute;clip-path:inset(50%)">Casa Quiz</h1>
+  return `<div class="casa"><div class="palco">${palco()}</div><h1 style="position:absolute;clip-path:inset(50%)">Quizzarello</h1><p class="motto">Il quiz simpatico come un tarzanello</p>
 ${rip ? `<div class="pan riga"><span style="flex:1 1 200px">C'è una partita rimasta a metà.</span>${bott('riprendi', 'Riprendi', 'pic')}</div>` : ''}
 ${tn > 0 ? `<div class="pan riga"><span style="flex:1 1 200px">${tn < TORNEO.partite ? `Torneo euro quiz: ${tn} ${tn === 1 ? 'partita giocata' : 'partite giocate'} su ${TORNEO.partite}. Continua con la prossima, oppure ricomincia da capo.` : 'Il torneo euro quiz è finito. La prossima partita ne apre uno nuovo.'}</span>${tn < TORNEO.partite ? bott('azzeratutto', 'Azzera tutto', 'pic due') : ''}</div>` : ''}
 <div class="scelte"><button class="scelta" data-a="crea"><b>Crea una partita</b>Su TV, tablet o sul tuo telefono. Riceverai un codice per gli altri.</button>
@@ -773,7 +777,7 @@ function lobby() {
   const mioP = me && pp(me.id);
   let qr = '';
   if (!inClaude() && location.protocol.startsWith('http')) { const q = qrcode(0, 'M'); q.addData(indirizzo()); q.make(); qr = `<div class="qr">${q.createSvgTag({ scalable: true, margin: 1 })}</div>`; }
-  return `<div class="lobby"><div class="largo pres">${gino()}<div class="fum">${G && tutti ? 'Ci siamo tutti! Quando volete, si comincia.' : G ? `${S.sq ? 'Benvenuti!' : S.p.length ? `Siete ${S.p.length} su ${num(S.att[0])}.` : `Vi aspetto in ${num(S.att[0])}!`} Prendete posto: ` + (qr ? 'inquadrate il codice o scrivete le quattro lettere.' : 'aprite Casa Quiz sul telefono e scrivete le quattro lettere.') : sq ? 'Sei il capitano della squadra ' + E(sq[0]) + '. Decidete insieme e rispondi tu!' : !S.sq && mioP && mioP[2] !== me.av && PROFILI[me.av - 12] ? E(PROFILI[me.av - 12].n) + ' è già preso: scegli un altro personaggio!' : 'Sei in studio! Aspettiamo gli altri, poi si parte.'}</div></div>
+  return `<div class="lobby"><div class="largo pres">${gino()}<div class="fum">${G && tutti ? 'Ci siamo tutti! Quando volete, si comincia.' : G ? `${S.sq ? 'Benvenuti!' : S.p.length ? `Siete ${S.p.length} su ${num(S.att[0])}.` : `Vi aspetto in ${num(S.att[0])}!`} Prendete posto: ` + (qr ? 'inquadrate il codice o scrivete le quattro lettere.' : 'aprite Quizzarello sul telefono e scrivete le quattro lettere.') : sq ? 'Sei il capitano della squadra ' + E(sq[0]) + '. Decidete insieme e rispondi tu!' : !S.sq && mioP && mioP[2] !== me.av && PROFILI[me.av - 12] ? E(PROFILI[me.av - 12].n) + ' è già preso: scegli un altro personaggio!' : 'Sei in studio! Aspettiamo gli altri, poi si parte.'}</div></div>
 <div class="pan col"><p style="text-align:center;font-weight:800">Codice della partita</p><div class="cod">${E(S.cod)}</div>${qr}</div>
 <div class="pan col" id="studio" style="align-content:start">${presenze()}</div>
 <div class="largo com">${G ? bott('via', tutti ? 'Si comincia!' : 'Comincia lo stesso', tutti ? '' : 'due', S.p.length ? '' : 'disabled') : ''}${S.sq && me ? bott('sq', sq ? 'Cambia squadra' : 'Scegli la squadra', 'pic vuoto', 'data-v=""') : ''}${mioP && !S.sq ? bott('tu', 'Cambia personaggio', G ? 'pic vuoto' : 'pic') : ''}${G ? bott('voce', voceOn ? 'Voce: sì' : 'Voce: no', 'pic vuoto') : ''}${G ? bott('menu', 'Menu', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto')}</div><p id="linea" class="largo nota"></p></div>`;

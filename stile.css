@@ -311,3 +311,5 @@ main{padding-top:8px}
 @media(max-width:799px){.studio[data-f=dom]:not(.tv) .fum{font-size:16px;line-height:1.2;min-height:58px;display:grid;align-content:center;padding:8px 12px}}
 
 .ruota{transform-box:fill-box;transform-origin:center;animation:ruota .5s 3 linear}@keyframes ruota{to{transform:rotate(360deg)}}.sgas{animation:lampo .3s infinite alternate}
+
+.motto{text-align:center;font:400 clamp(19px,3vw,30px)/1.15 var(--t);color:var(--giallo)}
