@@ -1,1 +1,12 @@
-# casa-quiz
+# Casa Quiz
+
+Gioco a quiz in stile televisivo, da giocare in famiglia. Uno schermo (TV, tablet o telefono) mostra le domande, i telefoni rispondono.
+
+- `domande.js`: tutte le domande
+- `gioco.js`: regole, punti e pagine
+- `rete.js`: collegamento fra i dispositivi, tramite i server MQTT pubblici di EMQX e HiveMQ
+- `disegni.js` e `stile.css`: personaggi e grafica
+
+I messaggi passano da server pubblici: usare solo nomi o soprannomi.
+
+Librerie incluse: [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.10.1 e [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, entrambe con licenza MIT.
