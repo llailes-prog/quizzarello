@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 41;
+const MAX = 12, VERSIONE = 42;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -574,7 +574,7 @@ function chiudiDomanda() {
   if (G.finale && !G.solo && G.fase === 'dom') { G.fase = 'rullo'; G.dice = 'E la risposta giusta è...'; durata(3.6); aggiorna(); salva(); return; }
   const giusti = [], gioc = inGioco(); G.esiti = {}; G.bersaglio = '';
   for (const p of gioc) {
-    const r = G.ris[p.id], ok = !!r && r.i === G.q.ok; let d = 0, gemma = 0;
+    const r = G.ris[p.id], ok = !!r && r.i === G.q.ok; let d = 0, gemma = 0, conto = 0;
     if (G.chi) { if (ok) { giusti.push(p); p.con++; d = 150; } p.s += d; p.d = d; G.esiti[p.id] = [r ? r.i : -1, d, 0]; continue; }
     p.tot++;
     if (G.finale) {
@@ -582,18 +582,18 @@ function chiudiDomanda() {
       d = ok ? v + 100 : -Math.min(v, p.s); p.rischio = Math.max(p.rischio, b);
     } else if (G.q.ord) { // tutto giusto 150 più velocità, altrimenti 30 per ogni posto indovinato
       const al = r ? r.o.filter((x, i) => x === G.q.ord[i]).length : 0;
-      d = al === 4 ? 150 + Math.round(50 * (1 - r.ms / (G.lim * 1000))) : al * 30;
+      const v = al === 4 ? Math.round(50 * (1 - r.ms / (G.lim * 1000))) : 0; d = al === 4 ? 150 + v : al * 30;
       if (al === 4) { p.ok++; p.ms += r.ms; p.fila++; p.top = Math.max(p.top, p.fila); giusti.push(p); } else p.fila = 0;
-      p.s += d; p.d = d; G.esiti[p.id] = [al, d, 0, r ? r.o : 0]; continue;
+      p.s += d; p.d = d; G.esiti[p.id] = [al, d, 0, r ? r.o : 0, -1, al === 4 ? [150, v, 0, 1] : 0]; continue;
     } else if (ok) {
       const base = G.q.vf ? 50 : 100; p.fila++; p.top = Math.max(p.top, p.fila);
-      d = base + Math.round(base * (1 - r.ms / (G.lim * 1000))) + Math.min(100, 20 * (p.fila - 1));
-      if (r.x) d *= 2; if (G.ev === 'doppia') d *= 2;
+      conto = [base, Math.round(base * (1 - r.ms / (G.lim * 1000))), Math.min(100, 20 * (p.fila - 1)), (r.x ? 2 : 1) * (G.ev === 'doppia' ? 2 : 1)];
+      d = (conto[0] + conto[1] + conto[2]) * conto[3];
       if (G.q.c >= 0 && G.q.c < 6 && !(p.g >> G.q.c & 1)) { p.g |= 1 << G.q.c; gemma = 1; d += 50; if (p.g === 63) { gemma = 2; d += 500; } }
     } else p.fila = 0;
     if (ok) { p.ok++; p.ms += r.ms; giusti.push(p); }
     if (r?.x) p.rischio += 10;
-    p.s += d; p.d = d; G.esiti[p.id] = [r ? r.i : -1, d, gemma, 0, G.finale ? G.bet[p.id] || 0 : -1];
+    p.s += d; p.d = d; G.esiti[p.id] = [r ? r.i : -1, d, gemma, 0, G.finale ? G.bet[p.id] || 0 : -1, conto];
   }
   let furto = '';
   if (G.ev === 'furto' && giusti.length) { // chi risponde bene per primo ruba a chi è in testa (o al secondo, se in testa c'è già)
@@ -890,7 +890,7 @@ ${tn > 0 || albo.length ? `<div class="pan riga"><span style="flex:1 1 200px">${
 <div class="scelte"><button class="scelta" data-a="crea"><b>Crea una partita</b>Su TV, tablet o sul tuo telefono. Riceverai un codice per gli altri.</button>
 <button class="scelta" data-a="vaientra"><b>Entra con il codice</b>Il telefono diventa la tua pulsantiera.</button>
 <button class="scelta" data-a="vaisolo"><b>Un telefono solo</b>Ve lo passate a turno. Funziona anche con poca rete.</button></div>
-${installa()}${albo.length ? `<div class="pan"><h3 style="font-size:24px">Albo d'oro</h3>${albo.slice(0, 5).map(a => `<div class="dom"><span>${E(a[0])}</span><span>${E(a[1])} punti, ${E(a[2])}</span></div>`).join('')}</div>` : ''}<p class="small" style="text-align:center">Versione ${VERSIONE}</p></div>`;
+${installa()}${albo.length ? `<div class="pan"><h3 style="font-size:24px">Albo d'oro</h3>${albo.slice(0, 5).map(a => `<div class="dom"><span>${E(a[0])}</span><span>${E(a[1])} punti, ${E(a[2])}</span></div>`).join('')}</div>` : ''}<div style="text-align:center">${bott('regole', 'Regole dei punti', 'pic vuoto')}</div><p class="small" style="text-align:center">Versione ${VERSIONE}</p></div>`;
 }
 
 const indirizzo = () => location.href.split('#')[0] + '#' + S.cod;
@@ -918,7 +918,7 @@ function lobby() {
   return `<div class="lobby"><div class="largo pres">${gino()}<div class="fum">${G && tutti ? 'Ci siamo tutti! Quando volete, si comincia.' : G ? `${S.sq ? 'Benvenuti!' : S.p.length ? `Siete ${S.p.length} su ${num(S.att[0])}.` : `Vi aspetto in ${num(S.att[0])}!`} Prendete posto: ` + (qr ? 'inquadrate il codice o scrivete le quattro lettere.' : 'aprite Quizzarello sul telefono e scrivete le quattro lettere.') : sq ? 'Sei il capitano della squadra ' + E(sq[0]) + '. Decidete insieme e rispondi tu!' : !S.sq && mioP && mioP[2] !== me.av && PROFILI[me.av - 12] ? E(PROFILI[me.av - 12].n) + ' è già preso: scegli un altro personaggio!' : 'Sei in studio! Aspettiamo gli altri, poi si parte.'}</div></div>
 <div class="pan col"><p style="text-align:center;font-weight:800">Codice della partita</p><div class="cod">${E(S.cod)}</div>${qr}</div>
 <div class="pan col" id="studio" style="align-content:start">${presenze()}</div>
-<div class="largo com">${G ? bott('via', tutti ? 'Si comincia!' : 'Comincia lo stesso', tutti ? '' : 'due', S.p.length ? '' : 'disabled') : ''}${S.sq && me ? bott('sq', sq ? 'Cambia squadra' : 'Scegli la squadra', 'pic vuoto', 'data-v=""') : ''}${mioP && !S.sq ? bott('tu', 'Cambia personaggio', G ? 'pic vuoto' : 'pic') : ''}${G ? bott('voce', voceOn ? 'Voce: sì' : 'Voce: no', 'pic vuoto') : ''}${G ? (innerWidth > 699 ? tastoIntero() : '') + bott('menu', 'Menu', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto')}</div><p id="linea" class="largo nota"></p></div>`;
+<div class="largo com">${G ? bott('via', tutti ? 'Si comincia!' : 'Comincia lo stesso', tutti ? '' : 'due', S.p.length ? '' : 'disabled') : ''}${S.sq && me ? bott('sq', sq ? 'Cambia squadra' : 'Scegli la squadra', 'pic vuoto', 'data-v=""') : ''}${mioP && !S.sq ? bott('tu', 'Cambia personaggio', G ? 'pic vuoto' : 'pic') : ''}${G ? bott('voce', voceOn ? 'Voce: sì' : 'Voce: no', 'pic vuoto') : ''}${!G || innerWidth > 699 ? bott('regole', 'Regole', 'pic vuoto') : ''}${G ? (innerWidth > 699 ? tastoIntero() : '') + bott('menu', 'Menu', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto')}</div><p id="linea" class="largo nota"></p></div>`;
 }
 
 const gemme = g => `<div class="gem" role="img" aria-label="${[0, 1, 2, 3, 4, 5].filter(i => g >> i & 1).length} gemme su 6">${[0, 1, 2, 3, 4, 5].map(i => `<i ${g >> i & 1 ? `style="background:${COLORI[i]};outline:2px solid #fff"` : ''}></i>`).join('')}</div>`;
@@ -1027,7 +1027,7 @@ function scena() {
     let sotto = '';
     if (rullo) sotto = '<p class="esito rullo">E la risposta giusta è...</p>';
     else if (prot) sotto = es ? `<p class="esito">${num(S.es[io]?.[1]) ? '+' + num(S.es[io][1]) + ' punti: ti conoscono!' : 'Sei un mistero per tutti!'}</p>` : '<p class="nota">Stanno indovinando la tua risposta. Faccia da poker!</p>';
-    else if (es && p) { const [, d, g] = S.es[io] || [-1, 0, 0]; sotto = `<p class="esito faccia">${S.es[io] ? animale(p[2], umore(S.es[io], p)) : ''}${d > 0 ? '+' + num(d) + ' punti!' : S.es[io]?.[0] === S.ok ? 'Esatto!' : d < 0 ? num(d) + ' punti' : 'Niente punti'}</p>${g ? `<p class="nota">${g === 2 ? 'Tutte e sei le gemme: 500 punti in più!' : 'Hai vinto la gemma ' + CATEGORIE[q.c] + '.'}</p>` : ''}`; }
+    else if (es && p) { const [, d, g] = S.es[io] || [-1, 0, 0]; sotto = `<p class="esito faccia">${S.es[io] ? animale(p[2], umore(S.es[io], p)) : ''}<span>${d > 0 ? '+' + num(d) + ' punti!' : S.es[io]?.[0] === S.ok ? 'Esatto!' : d < 0 ? num(d) + ' punti' : 'Niente punti'}${dettaglio(S.es[io])}</span></p>${g ? `<p class="nota">${g === 2 ? 'Tutte e sei le gemme: 500 punti in più!' : 'Hai vinto la gemma ' + CATEGORIE[q.c] + '.'}</p>` : ''}`; }
     else if (p && libero && !q.vf && !q.fin && !S.chi) sotto = `<div class="aiuti">${bott('doppio', m.x ? 'Raddoppio attivo' : 'Raddoppia', 'pic due ' + (m.x ? 'on' : ''), p[5] || m.x ? 'disabled' : '')}${bott('mezzi', '50 e 50', 'pic due', p[6] || m.f ? 'disabled' : '')}</div>`;
     else if (p && !es && m.i !== undefined && !S.solo) sotto = '<p class="esito">Risposta inviata!</p>';
     return `<div class="dq" style="--cat:${COLORI[q.c] || '#ffe14a'}"><p>${S.ev && COLPI[S.ev] ? `<b class="ev">${COLPI[S.ev][0]} ${COLPI[S.ev][1]}</b> ` : ''}${q.fin ? 'Finale, ' : ''}${q.vf ? 'Vero o falso?' : CATEGORIE[q.c]}</p><h3>${E(q.t)}</h3>${q.lg ? vistaLogo(q, es) : q.dis ? foglioSvg(q.dis) : ''}</div>${es || rullo ? '' : '<div class="tempo"><i></i></div>'}<div class="ris">${risp}</div>${q.nota ? `<p class="nota">${E(q.nota)}</p>` : ''}${sotto}${es && !p && !prot ? botta() : ''}${q.mel && (G || S.solo) ? `<div class="aiuti">${bott('riascolta', 'Riascolta', 'pic due')}</div>` : ''}`;
@@ -1050,12 +1050,19 @@ function tabellone(t, fine) {
 <table class="cassa${tanti}"><tr><th>Giocatore</th><th>Capitale</th><th>Salvadanaio</th></tr>${t.l.map(x => `<tr><td>${animale(x[1], x[4] ? 'festa' : '')}<span>${E(x[0])}${x[4] ? `<small>+${euro(x[4])}</small>` : ''}</span></td><td>${euro(x[2])}</td><td><b>${euro(x[3])}</b></td></tr>`).join('')}</table>`;
 }
 const pp = id => S.p.find(x => x[0] === id);
+// da dove arrivano i punti, voce per voce: la somma torna sempre con il totale
+function dettaglio(e) {
+  const c = e && e[5]; if (!Array.isArray(c)) return '';
+  const [b, v, f, x] = c.map(y => num(y)), g = [0, 50, 550][num(e[2])] || 0, resto = num(e[1]) - (b + v + f) * x - g;
+  const l = [`${b} risposta`, v && `${v} velocità`, f && `${f} serie`].filter(Boolean).join(' + ');
+  return `<small class="conto">${x > 1 ? `${l.includes('+') ? `(${l})` : l} × ${x}` : l}${g ? ` + ${g} ${g > 50 ? 'gemme' : 'gemma'}` : ''}${resto > 0 ? ` + ${resto} bottino` : resto < 0 ? ` − ${-resto} rubati` : ''}</small>`;
+}
 const giusto = e => S.q && S.q.voto ? e[1] === 150 : S.q && S.q.ord ? e[0] === 4 : e[0] === S.ok;
 function ordina(q, es, p, m) {
   const testa = `<div class="dq" style="--cat:${COLORI[12]}"><p>${CATEGORIE[12]}</p><h3>${E(q.t)}</h3></div>`;
   if (es) {
     const e = p && S.es[p[0]], suo = e && e[3];
-    return `${testa}<div class="ris fila">${q.ord.map((x, i) => `<div class="r ${suo && suo[i] === x ? 'si' : 'r' + i}"><b>${i + 1}</b><span>${E(q.o[x])}</span><em>${E(q.anni[x])}</em></div>`).join('')}</div>${quantiPosti()}${e ? `<p class="esito faccia">${animale(p[2], umore(e, p))}${e[1] ? '+' + num(e[1]) + ' punti!' : 'Niente punti'}</p><p class="nota">${suo ? num(e[0]) + ' su 4 al posto giusto' : 'Tempo scaduto'}</p>` : ''}`;
+    return `${testa}<div class="ris fila">${q.ord.map((x, i) => `<div class="r ${suo && suo[i] === x ? 'si' : 'r' + i}"><b>${i + 1}</b><span>${E(q.o[x])}</span><em>${E(q.anni[x])}</em></div>`).join('')}</div>${quantiPosti()}${e ? `<p class="esito faccia">${animale(p[2], umore(e, p))}<span>${e[1] ? '+' + num(e[1]) + ' punti!' : 'Niente punti'}${dettaglio(e)}</span></p><p class="nota">${suo ? num(e[0]) + ' su 4 al posto giusto' : 'Tempo scaduto'}</p>` : ''}`;
   }
   const o = m.o || [], fatto = o.length === 4;
   return `${testa}<div class="tempo"><i></i></div><div class="ris ${p ? 'fila' : ''}">${q.o.map((t, i) => { const n = o.indexOf(i); return p ? `<button class="r${i} ${n >= 0 ? 'mia' : ''}" data-a="metti" data-v="${i}" ${n >= 0 || fatto ? 'disabled' : ''}><b>${n >= 0 ? n + 1 : ''}</b><span>${E(t)}</span></button>` : `<div class="r r${i}"><b>?</b><span>${E(t)}</span></div>`; }).join('')}</div>${!p ? '' : fatto ? '<p class="esito">Ordine inviato!</p>' : `<div class="aiuti">${bott('azzera', o.length ? 'Ricomincia' : 'Toccali in ordine', 'pic due', o.length ? '' : 'disabled')}</div>`}`;
@@ -1199,6 +1206,18 @@ const AZIONI = {
   risp: v => { if (mio.n !== S.n || mio.i === undefined) { SUONI.tocco(); gioca({ i: +v, ms: passati() }); } },
   tuoav(v) { tuo.n = $('#tuonome').value; const p = PROFILI[v - 12], n = tuo.n.trim(); tuo.av = +v; if (p && suggerito(n)) tuo.n = p.n; pannello(); },
   tuochiudi: () => $('#tu').close(),
+  regole() {
+    const v = (t, l) => `<h4>${t}</h4><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
+    $('#tu').dataset.p = 'regole';
+    $('#tu').innerHTML = `<div class="col regole"><h3 style="font-size:26px">Come si fanno i punti</h3>
+${v('Risposta giusta', ['<b>100 punti</b> (50 nel vero o falso).', '<b>Velocità:</b> fino ad altri 100 (50 nel vero o falso). Subito valgono quasi tutti, a metà tempo la metà, alla fine zero.', '<b>Serie:</b> +20 alla seconda giusta di fila, +40 alla terza, fino a +100. Chi sbaglia riparte da zero.', '<b>Gemma:</b> +50 la prima volta che indovini una categoria. Con tutte e sei, altri 500.', 'Se sbagli, di solito non perdi niente.'])}
+${v('Aiuti, una volta a partita', ['<b>Raddoppia:</b> se indovini, risposta, velocità e serie valgono doppio.', '<b>50 e 50:</b> toglie due risposte sbagliate.'])}
+${v('Colpi di scena', Object.values(COLPI).map(c => `<b>${c[1]}</b> ${c[2]}`))}
+${v('Altre manche', ['<b>In ordine e coppie:</b> tutto giusto 150, più fino a 50 di velocità. Altrimenti 30 per ogni posto o coppia giusta.', '<b>Votazioni:</b> 150 a chi vota come la maggioranza, poi 100, 50 e 20.', '<b>Quanto mi conosci, disegni e finali:</b> 150 a chi indovina, 50 al protagonista per ognuno che ci riesce.'])}
+${v('Scommesse', ['<b>All\'inizio:</b> se il tuo favorito è in testa alla fine vinci i punti puntati, altrimenti li perdi.', '<b>Domanda finale:</b> vinci o perdi quello che rischi. Se indovini, 100 in più.', 'Sotto zero non si va mai.'])}
+<div class="fondo">${bott('tuochiudi', 'Ho capito')}</div></div>`;
+    if (!$('#tu').open) $('#tu').showModal(); $('#tu').scrollTop = 0;
+  },
   tuosalva() {
     const n = $('#tuonome').value.trim(); if (!n) return $('#tuonome').focus();
     $('#tu').close(); if (!S || S.f !== 'lobby') return avviso('La partita è già cominciata.');
@@ -1210,7 +1229,7 @@ const AZIONI = {
     const b = (a, t, d, c = 'due') => `<div class="col voce">${bott(a, t, c)}<p class="small">${d}</p></div>`, t = leggiTorneo().n;
     $('#tu').dataset.p = 'menu';
     $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">Menu</h3>${S.f === 'lobby' ? '' : b('nuovapartita', 'Nuova partita', (G.solo ? 'Ricomincia subito con gli stessi giocatori.' : 'Si torna alla sala d\'attesa: i telefoni restano collegati.') + (G.euro && !G.pagato ? ' Questa partita non conta e nessuno paga la quota.' : ''))}
-${b('azzeratutto', 'Azzera euro quiz', t ? 'Euro quiz e salvadanai da capo per tutti.' : 'Il torneo degli euro quiz è già all\'inizio.')}${b('escidavvero', 'Esci', 'Chiude lo studio e scollega i telefoni. Gli euro quiz restano salvati.', 'vuoto')}${tastoIntero()}${bott('tic', ticOn ? 'Tic-tac: sì' : 'Tic-tac: no', 'pic vuoto')}${G.sq ? '' : bott('frecce', G.frecce ? 'Frecciatine: sì' : 'Frecciatine: no', 'pic vuoto')}<div class="fondo">${bott('tuochiudi', 'Continua')}</div></div>`;
+${b('azzeratutto', 'Azzera euro quiz', t ? 'Euro quiz e salvadanai da capo per tutti.' : 'Il torneo degli euro quiz è già all\'inizio.')}${b('escidavvero', 'Esci', 'Chiude lo studio e scollega i telefoni. Gli euro quiz restano salvati.', 'vuoto')}${tastoIntero()}${bott('regole', 'Regole dei punti', 'pic vuoto')}${bott('tic', ticOn ? 'Tic-tac: sì' : 'Tic-tac: no', 'pic vuoto')}${G.sq ? '' : bott('frecce', G.frecce ? 'Frecciatine: sì' : 'Frecciatine: no', 'pic vuoto')}<div class="fondo">${bott('tuochiudi', 'Continua')}</div></div>`;
     if (!$('#tu').open) $('#tu').showModal();
     if (G.fine && !G.pausa) { pausa('Menu'); fermoIo = 1; } // col menu aperto il tempo si ferma
   },
