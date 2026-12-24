@@ -5,7 +5,7 @@ const nuovi = (l, chiave) => { let n = l.filter(x => !usate.has(chiave(x))); if 
 function pescaLogo(modo, diff) {
   const facile = modo === 'ragazzi' || diff === 'leggera', liv = facile ? 1 : caso(diff === 'tosta' ? [2, 2, 3] : [1, 1, 2, 2, 3]);
   const x = nuovi(LOGHI.filter(l => l[2] === liv), l => 'l:' + l[0]), [, t, altri] = GRUPPI_LOGHI[x[1]];
-  const o = mescola([x[0], ...mescola([...LOGHI.filter(l => l[1] === x[1] && l !== x).map(l => l[0]), ...altri]).slice(0, 3)]), ok = o.indexOf(x[0]);
+  const o = mescola([x[0], ...mescola([...LOGHI.filter(l => l[1] === x[1] && l !== x && !PARENTI.some(c => c.includes(l[0]) && c.includes(x[0]))).map(l => l[0]), ...altri]).slice(0, 3)]), ok = o.indexOf(x[0]);
   return { c: 19, t, o, ok, lg: LOGHI.indexOf(x) + 1, vela: facile ? 0 : diff === 'tosta' ? 2 : 1, via: mescola([0, 1, 2, 3].filter(i => i !== ok)).slice(0, 2) };
 }
 function pescaCoppie(modo, diff) {
@@ -22,6 +22,8 @@ function pescaDisegno() { // un disegno (o un finale scritto) non ancora mostrat
 }
 
 /* ---------- loghi ---------- */
+// marchi della stessa casa: mai insieme fra le risposte, se no sembrano giusti tutti e due
+const PARENTI = [['Apple', 'Safari', 'Beats'], ['Google', 'Google Chrome', 'Android'], ['Windows', 'Internet Explorer'], ['Nike', 'Air Jordan']];
 function vistaLogo(q, es) {
   const l = LOGHI[q.lg - 1]; if (!l) return '';
   const passato = S.lim ? Math.max(0, S.lim * 1000 - num(S.resta)) : 0;
