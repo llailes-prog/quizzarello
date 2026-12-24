@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 42;
+const MAX = 12, VERSIONE = 43;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -405,9 +405,10 @@ function comincia() {
   if (G.tipo === 'noi' && G.p.filter(vivo).length < 2) return avviso('Per le domande su di voi servono almeno due giocatori.');
   if (G.tipo !== 'noi' && !Object.values(G.manche).some(Boolean)) return avviso('Scegli almeno una manche.');
   if (G.sq && G.p.filter(vivo).length < 2) return avviso('Servono almeno due squadre collegate.');
-  chiudiIngressi(); G.p.forEach(p => { delete p.po; }); G.scom = {}; G.arrivo = 0; G.pagato = 0; G.vinti = 0; G.hostPrima = num(G.host); G.host = haLei && casa.presenta !== 'lui' && (casa.presenta === 'lei' || G.visto && Math.random() < .5) ? 1 : 0; G.visto = 1; G.giro = (num(mem.leggi('giro', 2)) + 1) % 3; mem.scrivi('giro', G.giro);
+  chiudiIngressi(); G.p.forEach(p => { delete p.po; }); G.scom = {}; G.arrivo = 0; G.pagato = 0; G.vinti = 0; G.hostPrima = num(G.host); G.host = haLei && casa.presenta !== 'lui' && (casa.presenta === 'lei' || G.visto && Math.random() < .5) ? 1 : 0; G.visto = 1; 
   G.p = G.p.filter(vivo);
   G.p.forEach(p => Object.assign(p, giocatore(p.id, p.n, p.av)));
+  G.giro = Object.fromEntries(G.p.filter(p => p.av >= 12).map(p => [p.av, [prossimaScena('t', p.av), prossimaScena('s', p.av)]]));
   G.euro = !!G.torneo && G.p.length > 1; G.soldi = 0; // da soli non c'è montepremi
   if (G.euro) {
     if (leggiTorneo().n >= TORNEO.partite) mem.scrivi('torneo', torneoVuoto());
@@ -438,7 +439,9 @@ function entra(p) {
   if (p.k === 'titolo') { G.fase = 'titolo'; G.tit = p.t; G.desc = p.d + (G.i ? '' : ' ' + mancanze(G.p.length)); G.dice = G.i ? frase('apre') : frase('inizio'); durata(G.i > 1 ? 4 : 6); }
   if (p.k === 'apertura') {
     const [vince, perde] = estremi(), chi = p.n === 'vince' ? vince : ['perde', 'sconfitta', 'spiega'].includes(p.n) ? perde : null, n = p.n === 'cambio' ? (G.host = G.host ? 0 : 1, G.host ? 'lei' : 'lui') : G.host && FILM['lei-' + p.n] ? 'lei-' + p.n : p.n === 'vince' ? scenaDi('t', chi?.av, G.giro) : p.n === 'perde' ? scenaDi('s', chi?.av, G.giro) : p.n;
-    if (!filmati[n] || ['vince', 'perde', 'sconfitta', 'spiega'].includes(p.n) && !chi || p.n === 'spiega' && G.spiegata || G.host && ['colpo', 'nessuno', 'sconfitta', 'spiega', 'trionfo'].includes(n) || ['sconfitta', 'spiega'].includes(p.n) && inTorta(chi.av)) return avanti(); // niente botte ai ragazzi: torta in faccia
+    if (!filmati[n] || ['vince', 'perde', 'sconfitta', 'spiega'].includes(p.n) && !chi || p.n === 'spiega' && G.spiegata || G.host && ['colpo', 'nessuno', 'sconfitta', 'spiega', 'trionfo'].includes(n) || ['sconfitta', 'spiega'].includes(p.n) && inTorta(chi.av)
+      || ['colpo', 'nessuno', 'sconfitta', 'trionfo'].includes(p.n) && G.generali?.[n] && !(p.n === 'trionfo' && !vince)) return avanti(); // niente botte ai ragazzi: torta in faccia
+    (G.generali ??= {})[n] = 1; segnaScena(n); // i video uguali per tutti si vedono una volta a serata, poi restano quelli personali
     if (n === 'spiega') G.spiegata = 1; // la botte si spiega una volta a serata
     G.fase = 'apertura'; G.film = n; G.filmChi = p.n === 'vince' || p.n === 'perde' ? chi.n : ''; G.dice = (FILM[n] || FILM[p.n])[0]; durata(p.n === 'entrata' && voceOn && !muto ? 9.2 : n === 't-18' ? 8.9 : (FILM[n] || FILM[p.n])[1]);
   }
@@ -940,15 +943,18 @@ function fumata(grande) {
 // filmati a tutto schermo: si scaricano in anticipo e, se mancano, il gioco va avanti senza
 const filmati = {}, FILM = { entrata: ['Buonasera! Sono Lucifero, e questa è la mia voce.', 6.6, 'Silenzio in sala: sta arrivando qualcuno.'], colpo: ['Colpo di scena!', 5, 'Che cosa sta combinando Lucifero?'], trionfo: ['Ecco il podio!', 6, 'Il podio aspetta chi ha vinto.'],
   nessuno: ['Nessuno!', 5.2, 'Lucifero sta ridendo di voi.'], sconfitta: ['E in fondo alla classifica...', 6.4, 'Chi finirà nel barile?'], spiega: ['Chi perde tutto resta in botte!', 7.2, 'Lucifero spiega la botte.'], perde: ['Coraggio!', 5.2, 'Nel barile!'], vince: ['Che trionfo!', 5.2, 'Sul podio!'] };
-if (haLei) Object.assign(FILM, { lei: ['Largo, tesori! Adesso comando io.', 6.4, 'Odore di rose bruciate...'], lui: ['Eccomi di nuovo! Vi ero mancato?', 6.4, 'Odore di zolfo...'],
+if (haLei) Object.assign(FILM, { lei: ['Largo, tesori! Adesso comando io.', 8.2, 'Odore di rose bruciate...'], lui: ['Eccomi di nuovo! Vi ero mancato?', 7.8, 'Odore di zolfo...'],
   'lei-nessuno': ['Nessuno!', 5.2, 'Luciferina sta ridendo di voi.'], 'lei-colpo': ['Colpo di scena!', 5.2, 'Che cosa sta combinando Luciferina?'], 'lei-trionfo': ['Ecco il podio!', 5.2, 'Il podio aspetta.'], 'lei-sconfitta': ['E in fondo alla classifica...', 5.2, 'Chi finirà nel barile?'] });
-// ognuno ha tre scene per vincere e tre per perdere: a ogni partita si passa alla successiva
-const scenaDi = (tipo, av, giro) => { const k = (num(giro) + num(av)) % 3; return `${tipo}-${av}${k ? '-' + (k + 1) : ''}`; };
+// ognuno ha tre scene per vincere e tre per perdere: il dispositivo ricorda l'ultima vista e passa alla successiva, partendo dalle più nuove
+const nomeScena = (tipo, av, k) => `${tipo}-${av}${k ? '-' + (k + 1) : ''}`, SCENA_DA = 24; // Mirko parte dalla sua, le altre dalla seconda
+const prossimaScena = (tipo, av) => { const u = (mem.leggi('scene3', null) || {})[tipo + av]; return Number.isInteger(u) ? (u + 1) % 3 : av === SCENA_DA ? 0 : 1; };
+const scenaDi = (tipo, av, gi) => nomeScena(tipo, av, num(gi && gi[av] && gi[av][tipo === 't' ? 0 : 1]));
+function segnaScena(n) { const x = /^([ts])-(\d+)(?:-(\d))?$/.exec(n); if (x) mem.scrivi('scene3', { ...mem.leggi('scene3', {}), [x[1] + x[2]]: x[3] ? x[3] - 1 : 0 }); }
 // i filmati personali pesano: si scaricano solo quelli di chi è vicino alla cima o al fondo
 function preparaFinale() {
   if (!S || S.sq || !casa.scene || !(S.av[1] && S.av[0] >= S.av[1] * .5 || ['verdetto', 'apertura'].includes(S.f) && S.av[0])) return;
   const l = [...S.p].sort((a, b) => b[3] - a[3]), d = x => x && x[2] >= 12;
-  for (const x of l.slice(0, 2)) if (d(x)) preparaFilm(scenaDi('t', x[2], S.gi)); if (l.length > 1) for (const x of l.slice(-2)) if (d(x)) preparaFilm(scenaDi('s', x[2], S.gi));
+  for (const x of l.slice(0, 3)) if (d(x)) preparaFilm(scenaDi('t', x[2], S.gi)); if (l.length > 1) for (const x of l.slice(-3)) if (d(x)) preparaFilm(scenaDi('s', x[2], S.gi));
 }
 async function preparaFilm(n) {
   if (n in filmati) return; filmati[n] = '';
@@ -971,6 +977,8 @@ function incastra() {
   const troppo = () => { const [su, giu] = lati(), sotto = [...document.querySelectorAll('#strip .g, .com button')].map(e => e.getBoundingClientRect()).filter(r => r.height).reduce((m, r) => Math.min(m, r.top), innerHeight); return document.documentElement.scrollHeight > innerHeight + 4 || giu > sotto + 1 || su < -1; };
   for (let k = .95; k > .55 && troppo(); k -= .05) s.style.zoom = k;
 }
+// nei video d'entrata chi arriva parla solo quando si vede in faccia, e il video abbassa il volume per lasciargli la parola
+const PARLA = { lei: 5200, lui: 5100 }; let appenaEntrato = false;
 function film() {
   let e = $('#film'); const si = S && S.f === 'apertura' && filmati[S.fl];
   if (e && (!si || e.dataset.n !== S.n + S.fl)) { const v = e.querySelector('video'); v.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); e.remove(); e = null; } // due filmati di fila: si riparte da capo
@@ -978,6 +986,7 @@ function film() {
   if (!e) {
     e = document.createElement('div'); e.id = 'film'; e.dataset.n = S.n + S.fl; e.innerHTML = `<video playsinline></video>${S.fn ? `<b>${E(S.fn)}</b>` : ''}${G ? bott('avanti', 'Salta', 'pic vuoto') : ''}`; document.body.append(e);
     const v = e.querySelector('video'); v.muted = muto || !G; v.src = filmati[S.fl];
+    if (PARLA[S.fl]) { const t = PARLA[S.fl] / 1000 - .1; v.ontimeupdate = () => { v.volume = voceOn && v.currentTime > t ? .25 : 1; }; }
     v.onerror = () => { e.style.display = 'none'; };
   }
   const v = e.querySelector('video'); v.muted = muto || !G;
@@ -1111,7 +1120,7 @@ ${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button d
   if (!mostrata.startsWith(passo + ',')) {
     scade = Date.now() + num(S.resta); aperta = Date.now(); ultimoTic = 0;
     $('#fum').textContent = S.dice; if (S.q && S.q.mel && G) { zitto(); if (S.f === 'dom') setTimeout(() => S && S.f === 'dom' && suona(S.q.mel, true), 700); else suonando.forEach(o => { try { o.stop(); } catch {} }); }
-    dici(S.f === 'dom' && voceTipo === 'tablet' ? S.q.t : S.dice, !!G && !(S.q && S.q.mel && S.f === 'dom'), !muto && (S.f === 'dom' || S.f === 'titolo') ? 800 : S.f === 'apertura' ? (S.fl === 'entrata' ? 5500 : 500) : 160); // prima il ta-daa, poi la voce
+    dici(S.f === 'dom' && voceTipo === 'tablet' ? S.q.t : S.dice, !!G && !(S.q && S.q.mel && S.f === 'dom'), !muto && (S.f === 'dom' || S.f === 'titolo') ? 800 : S.f === 'apertura' ? (S.fl === 'entrata' ? 5500 : PARLA[S.fl] || 500) : 160); // prima il ta-daa, poi la voce
     if (S.f !== 'scommetti' || !S.solo || S.turno !== casa.suDi) { casa.su = ''; casa.suDi = S.turno; }
     if (S.f === 'dom' && G && !S.q.mel) SUONI.tadaa(); if (S.f === 'titolo' && G && S.n > 1) SUONI.sigla();
     if (S.f === 'esito') { const e = S.es[S.solo ? S.turno : me?.id]; e ? (giusto(e) ? SUONI.giusto() : SUONI.sbagliato()) : SUONI.rivela(); if (e && e[2]) coriandoli(40); try { if (e && !S.solo) navigator.vibrate?.(giusto(e) ? [60, 40, 60] : 200); } catch {} }
@@ -1119,7 +1128,8 @@ ${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button d
     if (S.f === 'sfilata') { if (G) { SUONI.via(); setTimeout(() => S && S.f === 'sfilata' && SUONI.applauso(.8), 900); } }
     if (G && S.f === 'esito') { if (buoni) setTimeout(() => SUONI.applauso(buoni > 1 ? .9 : .5), 350); if (S.bt) setTimeout(() => S && S.f === 'esito' && SUONI.batteria(), 1500); }
     if (S.f === 'trionfo' || S.f === 'sipario') { SUONI.trionfo(); if (G) { SUONI.applauso(1.6); setTimeout(() => SUONI.applauso(1.4), 1700); } coriandoli(130); }
-    if (G && !S.pausa) { if (S.f === 'titolo' || S.f === 'colpo') fumata(true); else if (S.f === 'dom') fumata(false); }
+    if (G && !S.pausa) { if (S.f === 'titolo' && appenaEntrato) ; else if (S.f === 'titolo' || S.f === 'colpo') fumata(true); else if (S.f === 'dom') fumata(false); }
+    appenaEntrato = S.f === 'apertura' && !!PARLA[S.fl]; // chi è appena arrivato col video non rientra subito dal fumo
     if (S.f !== 'dom') scrollTo(0, 0);
   } else {
     if (S.f === 'dom' && $('#fum').textContent !== S.dice) { $('#fum').textContent = S.dice; if (G) dici(S.dice, true); }
