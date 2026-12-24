@@ -414,3 +414,4 @@ main{padding-top:8px}
 .studio:not(.tv)[data-f=esito] .esito.faccia .av{width:62px}
 .studio:not(.tv) .coppie{gap:clamp(30px,9vw,60px)}.studio:not(.tv) .coppie>div{gap:8px}.studio:not(.tv) .coppie :is(button,.r){min-height:52px}
 }
+.zitto{display:grid;justify-items:center;gap:6px}.zitto .av{width:110px}

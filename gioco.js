@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 44;
+const MAX = 12, VERSIONE = 45;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -1029,6 +1029,10 @@ function scena() {
   if (S.f === 'scrivi') return vistaScrivi(p, m);
   if (S.f === 'dom' || S.f === 'esito' || S.f === 'rullo') {
     const prot = S.chi && S.chi === io, p = prot ? null : S.p.find(x => x[0] === io), q = S.q, es = S.f === 'esito', scelta = es ? S.es[io]?.[0] : m.i, tolte = p && q.via && (m.f || p[6] === S.n) ? q.via : [], rullo = S.f === 'rullo', libero = p && !es && !rullo && m.i === undefined;
+    if (prot && !es && me && !S.solo) { // il protagonista non vede le risposte: sembrerebbe una domanda per lui
+      const c = COLORI[q.c] || '#ffe14a';
+      return `<div class="dq zitto" style="--cat:${c}">${animale(pp(io)?.[2], 'oh')}<h3>${rullo ? 'E la risposta è...' : 'Ora tocca agli altri!'}</h3><p>${q.c === 9 ? 'Stanno indovinando la tua risposta.' : 'Stanno indovinando l\'autore. Shhh, sei tu!'}</p>${q.c === 9 && segretoMio ? `<p>Hai detto: <b>${E(segretoMio)}</b></p>` : ''}</div>${rullo ? '' : '<div class="tempo"><i></i></div>'}<p class="esito">Non rispondere e non dire niente!</p><p class="nota">Prendi 50 punti per ognuno che indovina.</p>`;
+    }
     if (q.dx) return vistaCoppie(q, es, pp(io), m);
     if (q.ord) return ordina(q, es, pp(io), m);
     if (q.voto) return voto(q, es, pp(io), m, scelta);
@@ -1148,7 +1152,7 @@ function mostra() {
   if (com !== $('#com').dataset.h) { $('#com').dataset.h = com; $('#com').innerHTML = com; }
   stato(); tempo();
 }
-let eraPausa = 0;
+let eraPausa = 0, segretoMio = '';
 function velo() { // la pausa copre tutto: niente vantaggi per chi intanto pensa
   const e = $('#pausa'), z = S && S.pz, m = $('#tu').open && $('#tu').dataset.p === 'menu', sceglie = S && S.sq && me && me.sq == null && !me.guarda, h = z && !m && !sceglie ? z.join() : ''; if (e.dataset.h === h) return; e.dataset.h = h; e.hidden = !h; if (!h) { e.innerHTML = ''; return; }
   e.innerHTML = z[0] === 2 ? '<h1>Si riparte!</h1><div class="conto3"><b>3</b><b>2</b><b>1</b></div>' : `<div class="cuscino">${gino(false, num(S.ho))}</div><h1>Pausa</h1><p>${z[1] ? (z[1] === 'Menu' ? 'Un attimo solo' : 'La chiede ' + E(z[1])) + '.' : ''} Bevete, mangiate, tornate: il tempo è fermo.</p>${bott('pausa', 'Riprendi', 'grande')}`;
@@ -1213,7 +1217,7 @@ const AZIONI = {
   ripeti() { dici(S.f === 'dom' || S.f === 'rullo' ? S.q.t : S.dice, true, 60, true); }, saltasfila() { while (G.passi[G.i + 1]?.k === 'sfilata') G.i++; avanti(); },
   esci() { if (S && S.f !== 'fine' && S.f !== 'lobby' && Date.now() - sicuro > 4000) { sicuro = Date.now(); return avviso('Tocca di nuovo Esci per lasciare la partita.'); } esci(); },
   rivincita() { G.id = nuovoId(); G.i = -1; G.pausa = G.riparte = G.fine = 0; zitto(); suonando.forEach(o => { try { o.stop(); } catch {} }); if (G.solo) return comincia(); G.passi = []; G.fase = 'lobby'; G.n++; G.p = G.p.filter(vivo); mio = {}; aggiorna(); salva(); },
-  risp: v => { if (mio.n !== S.n || mio.i === undefined) { SUONI.tocco(); gioca({ i: +v, ms: passati() }); } },
+  risp: v => { if (mio.n !== S.n || mio.i === undefined) { if (S.f === 'segreto') segretoMio = S.q.o[v]; SUONI.tocco(); gioca({ i: +v, ms: passati() }); } },
   tuoav(v) { tuo.n = $('#tuonome').value; const p = PROFILI[v - 12], n = tuo.n.trim(); tuo.av = +v; if (p && suggerito(n)) tuo.n = p.n; pannello(); },
   tuochiudi: () => $('#tu').close(),
   regole() {
