@@ -24,10 +24,12 @@ function pescaDisegno() { // un disegno (o un finale scritto) non ancora mostrat
 /* ---------- loghi ---------- */
 // marchi della stessa casa: mai insieme fra le risposte, se no sembrano giusti tutti e due
 const PARENTI = [['Apple', 'Safari', 'Beats'], ['Google', 'Google Chrome', 'Android'], ['Windows', 'Internet Explorer'], ['Nike', 'Air Jordan']];
+let svelato = { k: '', da: 0 };
 function vistaLogo(q, es) {
   const l = LOGHI[q.lg - 1]; if (!l) return '';
-  const passato = S.lim ? Math.max(0, S.lim * 1000 - num(S.resta)) : 0;
-  return `<div class="logo ${es ? '' : 'v' + num(q.vela)}" style="--gia:-${passato}ms"><svg viewBox="${l[4]}" aria-label="Simbolo da indovinare"><path fill="#${l[3]}" d="${l[5]}"/></svg></div>`;
+  // un orologio solo per domanda: se la scena si ridisegna (risposta data, pausa) la sfocatura non torna indietro
+  const k = S.id + '.' + S.n; if (svelato.k !== k) svelato = { k, da: Date.now() - (S.f === 'dom' && S.lim ? Math.max(0, S.lim * 1000 - num(S.resta)) : 0) };
+  return `<div class="logo ${es ? '' : 'v' + num(q.vela)}" style="--gia:-${Date.now() - svelato.da}ms"><svg viewBox="${l[4]}" aria-label="Simbolo da indovinare"><path fill="#${l[3]}" d="${l[5]}"/></svg></div>`;
 }
 
 /* ---------- coppie ---------- */

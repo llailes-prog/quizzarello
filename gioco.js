@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 40;
+const MAX = 12, VERSIONE = 41;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -845,7 +845,7 @@ function minuti(solo) { // stima con sei giocatori
 function opzioni(solo) {
   const quiz = casa.squadre || casa.tipo !== 'noi', t = minuti(solo);
   const tt = leggiTorneo(), corso = tt.n > 0 && tt.n < TORNEO.partite;
-  return `${casa.squadre ? '' : `<div class="op"><b>Euro quiz (soldi finti)</b>${seg('torneo', [[true, 'Con montepremi'], [false, 'Senza']])}${casa.torneo ? `<p class="small">Ognuno parte con 10 e ne mette 2 a partita. A fine partita il montepremi si divide fra i primi. Dopo 5 partite vince il salvadanaio più ricco.${corso ? ` In corso: tocca alla partita ${tt.n + 1} di ${TORNEO.partite}.` : ''}</p>${corso ? bott('azzeratutto', 'Azzera tutto', 'pic due') : ''}` : ''}</div>
+  return `${casa.squadre ? '' : `<div class="op"><b>Euro quiz (soldi finti)</b>${seg('torneo', [[true, 'Con montepremi'], [false, 'Senza']])}${casa.torneo ? `<p class="small">Ognuno parte con 10 e ne mette 2 a partita. A fine partita il montepremi si divide fra i primi. Dopo 5 partite vince il salvadanaio più ricco.${corso ? ` In corso: tocca alla partita ${tt.n + 1} di ${TORNEO.partite}.` : ''}</p>${corso ? bott('azzeratutto', 'Azzera euro quiz', 'pic due') : ''}` : ''}</div>
 <div class="op"><b>Partita</b>${seg('tipo', [['quiz', 'Quiz completo'], ['noi', 'Solo domande su di noi']])}</div>`}
 <div class="op"><b>Domande</b>${seg('modo', [['ragazzi', 'Ragazzi'], ['normale', 'Normale'], ['adulti', 'Solo adulti']])}<p class="small">${MODI[casa.modo]}</p></div>
 ${quiz ? `<div class="op"><b>Difficoltà</b>${seg('diff', [['leggera', 'Leggera'], ['giusta', 'Media'], ['tosta', 'Tosta']])}</div>
@@ -886,7 +886,7 @@ ${PROFILI.length && casa.locali.length < MAX ? '<b>Tocca chi gioca</b>' + famigl
   const s = (scarica(), mem.leggi('partita', null)), rip = s && s.G && !['fine', 'cassa', 'sipario'].includes(s.G.fase) && s.G.i >= 0 && Date.now() - s.quando < 6e6, albo = mem.leggi('albo', []), tn = leggiTorneo().n;
   return `<div class="casa"><div class="palco">${palco()}</div><h1 style="position:absolute;clip-path:inset(50%)">Quizzarello</h1><p class="motto">Il quiz simpatico come un tarzanello</p>
 ${rip ? `<div class="pan riga"><span style="flex:1 1 200px">C'è una partita rimasta a metà.</span>${bott('riprendi', 'Riprendi', 'pic')}</div>` : ''}
-${tn > 0 || albo.length ? `<div class="pan riga"><span style="flex:1 1 200px">${!tn ? 'Volete ripartire da zero? Si svuotano classifiche e albo d\'oro.' : tn < TORNEO.partite ? `Torneo euro quiz: ${tn} ${tn === 1 ? 'partita giocata' : 'partite giocate'} su ${TORNEO.partite}. Continua con la prossima, oppure ricomincia da capo.` : 'Il torneo euro quiz è finito. La prossima partita ne apre uno nuovo.'}</span>${tn < TORNEO.partite ? bott('azzeratutto', 'Azzera tutto', 'pic due') : ''}</div>` : ''}
+${tn > 0 || albo.length ? `<div class="pan riga"><span style="flex:1 1 200px">${!tn ? 'Volete ripartire da zero? Si svuotano classifiche e albo d\'oro.' : tn < TORNEO.partite ? `Torneo euro quiz: ${tn} ${tn === 1 ? 'partita giocata' : 'partite giocate'} su ${TORNEO.partite}. Continua con la prossima, oppure ricomincia da capo.` : 'Il torneo euro quiz è finito. La prossima partita ne apre uno nuovo.'}</span>${tn < TORNEO.partite ? bott('azzeratutto', 'Azzera euro quiz', 'pic due') : ''}</div>` : ''}
 <div class="scelte"><button class="scelta" data-a="crea"><b>Crea una partita</b>Su TV, tablet o sul tuo telefono. Riceverai un codice per gli altri.</button>
 <button class="scelta" data-a="vaientra"><b>Entra con il codice</b>Il telefono diventa la tua pulsantiera.</button>
 <button class="scelta" data-a="vaisolo"><b>Un telefono solo</b>Ve lo passate a turno. Funziona anche con poca rete.</button></div>
@@ -907,6 +907,9 @@ function presenze() {
   const nota = S.nt ? `<p class="small">${E(S.nt)}</p>` : '';
   return `<div class="riga"><h3 style="font-size:26px;flex:1">In studio: ${S.p.length} di ${num(tot)}</h3>${G ? contatore('quanti', tot, Math.max(1, S.p.length), MAX) : ''}</div>${m > 0 ? `<p class="manca">${m === 1 ? 'Ne manca uno' : 'Ne mancano ' + num(m)}${chi.length ? ': ' + chi.map(x => E(x[0])).join(', ') : ''}</p>` : '<p class="manca ok">Ci siete tutti!</p>'}${nota}${S.to ? tabellone(S.to) : `<div class="gente">${S.p.map(p => `<div>${animale(p[2])}${E(p[1])}</div>`).join('')}${chi.map(x => `<div class="via">${animale(x[1])}${E(x[0])}</div>`).join('')}</div>`}`;
 }
+// tablet collegato alla TV: via barra del browser e barre di sistema, che rimpiccioliscono l'immagine
+const intero = () => document.fullscreenElement || document.webkitFullscreenElement;
+const tastoIntero = () => document.fullscreenEnabled || document.webkitFullscreenEnabled ? bott('intero', intero() ? 'Esci da schermo intero' : 'Schermo intero', 'pic vuoto') : '';
 function lobby() {
   const tutti = S.sq ? S.sq.every(delSq) : S.p.length >= S.att[0], sq = S.sq && me ? S.sq[me.sq] : 0;
   const mioP = me && pp(me.id);
@@ -915,7 +918,7 @@ function lobby() {
   return `<div class="lobby"><div class="largo pres">${gino()}<div class="fum">${G && tutti ? 'Ci siamo tutti! Quando volete, si comincia.' : G ? `${S.sq ? 'Benvenuti!' : S.p.length ? `Siete ${S.p.length} su ${num(S.att[0])}.` : `Vi aspetto in ${num(S.att[0])}!`} Prendete posto: ` + (qr ? 'inquadrate il codice o scrivete le quattro lettere.' : 'aprite Quizzarello sul telefono e scrivete le quattro lettere.') : sq ? 'Sei il capitano della squadra ' + E(sq[0]) + '. Decidete insieme e rispondi tu!' : !S.sq && mioP && mioP[2] !== me.av && PROFILI[me.av - 12] ? E(PROFILI[me.av - 12].n) + ' è già preso: scegli un altro personaggio!' : 'Sei in studio! Aspettiamo gli altri, poi si parte.'}</div></div>
 <div class="pan col"><p style="text-align:center;font-weight:800">Codice della partita</p><div class="cod">${E(S.cod)}</div>${qr}</div>
 <div class="pan col" id="studio" style="align-content:start">${presenze()}</div>
-<div class="largo com">${G ? bott('via', tutti ? 'Si comincia!' : 'Comincia lo stesso', tutti ? '' : 'due', S.p.length ? '' : 'disabled') : ''}${S.sq && me ? bott('sq', sq ? 'Cambia squadra' : 'Scegli la squadra', 'pic vuoto', 'data-v=""') : ''}${mioP && !S.sq ? bott('tu', 'Cambia personaggio', G ? 'pic vuoto' : 'pic') : ''}${G ? bott('voce', voceOn ? 'Voce: sì' : 'Voce: no', 'pic vuoto') : ''}${G ? bott('menu', 'Menu', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto')}</div><p id="linea" class="largo nota"></p></div>`;
+<div class="largo com">${G ? bott('via', tutti ? 'Si comincia!' : 'Comincia lo stesso', tutti ? '' : 'due', S.p.length ? '' : 'disabled') : ''}${S.sq && me ? bott('sq', sq ? 'Cambia squadra' : 'Scegli la squadra', 'pic vuoto', 'data-v=""') : ''}${mioP && !S.sq ? bott('tu', 'Cambia personaggio', G ? 'pic vuoto' : 'pic') : ''}${G ? bott('voce', voceOn ? 'Voce: sì' : 'Voce: no', 'pic vuoto') : ''}${G ? (innerWidth > 699 ? tastoIntero() : '') + bott('menu', 'Menu', 'pic vuoto') : bott('esci', 'Esci', 'pic vuoto')}</div><p id="linea" class="largo nota"></p></div>`;
 }
 
 const gemme = g => `<div class="gem" role="img" aria-label="${[0, 1, 2, 3, 4, 5].filter(i => g >> i & 1).length} gemme su 6">${[0, 1, 2, 3, 4, 5].map(i => `<i ${g >> i & 1 ? `style="background:${COLORI[i]};outline:2px solid #fff"` : ''}></i>`).join('')}</div>`;
@@ -1087,7 +1090,7 @@ function mostra() {
   if (!S) return metti('casa' + JSON.stringify([casa.pagina, casa.modo, casa.diff, casa.lungo, casa.secondi, casa.manche, casa.scommessa, casa.meta, casa.scene, casa.presenta, casa.frecce, casa.torneo, casa.sicuro, casa.giro, !S && leggiTorneo().n, casa.tipo, casa.gioco, casa.av, casa.locali, casa.giro, casa.pagina === 'casa' && !!invito, casa.quanti, casa.squadre, casa.sqn, casa.rosa]), pagina);
   if (S.sq && me && !G && me.sq != null) { const p = delSq(S.sq[me.sq] || ['']); if (!S.sq[me.sq] || p && p[7] && p[0] !== me.id) { me.sq = null; avviso('Quella squadra ha già il suo telefono.'); } }
   if (S.sq && me && me.sq == null && !me.guarda) { mostrata = ''; velo(); return metti('sq' + JSON.stringify([S.sq, S.p.map(p => [p[0], p[7]])]), scegliSq); }
-  if (S.f === 'lobby') { metti('lobby' + S.p.map(p => p[0] + p[1] + '.' + p[2]) + voceOn + me?.av + me?.sq + JSON.stringify([S.to, S.att, S.sq, S.nt]), lobby); mostrata = ''; stato(); return; }
+  if (S.f === 'lobby') { metti('lobby' + !!intero() + S.p.map(p => p[0] + p[1] + '.' + p[2]) + voceOn + me?.av + me?.sq + JSON.stringify([S.to, S.att, S.sq, S.nt]), lobby); mostrata = ''; stato(); return; }
   if (!$('.studio') || chiave !== 'studio' + S.id) {
     chiave = 'studio' + S.id; mostrata = '';
     app.innerHTML = `<div class="studio ${me ? '' : 'tv'}"><div class="testa"><h2 id="prog"></h2><div class="riga">${G ? bott('voce', '', 'pic vuoto', 'id="bv"') : ''}${G ? '' : bott('pausa', 'Pausa', 'pic fermo', 'id="bp"')}${bott('muto', '', 'pic vuoto', 'id="bm"')}</div></div>
@@ -1207,15 +1210,16 @@ const AZIONI = {
     const b = (a, t, d, c = 'due') => `<div class="col voce">${bott(a, t, c)}<p class="small">${d}</p></div>`, t = leggiTorneo().n;
     $('#tu').dataset.p = 'menu';
     $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">Menu</h3>${S.f === 'lobby' ? '' : b('nuovapartita', 'Nuova partita', (G.solo ? 'Ricomincia subito con gli stessi giocatori.' : 'Si torna alla sala d\'attesa: i telefoni restano collegati.') + (G.euro && !G.pagato ? ' Questa partita non conta e nessuno paga la quota.' : ''))}
-${b('azzeratutto', 'Azzera tutto', t ? 'Euro quiz e salvadanai da capo per tutti.' : 'Il torneo degli euro quiz è già all\'inizio.')}${b('escidavvero', 'Esci', 'Chiude lo studio e scollega i telefoni. Gli euro quiz restano salvati.', 'vuoto')}${bott('tic', ticOn ? 'Tic-tac: sì' : 'Tic-tac: no', 'pic vuoto')}${G.sq ? '' : bott('frecce', G.frecce ? 'Frecciatine: sì' : 'Frecciatine: no', 'pic vuoto')}<div class="fondo">${bott('tuochiudi', 'Continua')}</div></div>`;
+${b('azzeratutto', 'Azzera euro quiz', t ? 'Euro quiz e salvadanai da capo per tutti.' : 'Il torneo degli euro quiz è già all\'inizio.')}${b('escidavvero', 'Esci', 'Chiude lo studio e scollega i telefoni. Gli euro quiz restano salvati.', 'vuoto')}${tastoIntero()}${bott('tic', ticOn ? 'Tic-tac: sì' : 'Tic-tac: no', 'pic vuoto')}${G.sq ? '' : bott('frecce', G.frecce ? 'Frecciatine: sì' : 'Frecciatine: no', 'pic vuoto')}<div class="fondo">${bott('tuochiudi', 'Continua')}</div></div>`;
     if (!$('#tu').open) $('#tu').showModal();
     if (G.fine && !G.pausa) { pausa('Menu'); fermoIo = 1; } // col menu aperto il tempo si ferma
   },
+  async intero() { const d = document, e = d.documentElement; try { await (intero() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen).call(e, { navigationUI: 'hide' })); } catch { avviso('Questo dispositivo non lo permette.'); } if ($('#tu').open && $('#tu').dataset.p === 'menu') AZIONI.menu(); },
   tic() { ticOn = !ticOn; mem.scrivi('tic', ticOn); AZIONI.menu(); },
   frecce() { G.frecce = casa.frecce = !G.frecce; mem.scrivi('frecce', G.frecce); salva(); AZIONI.menu(); },
   azzeratutto() {
     $('#tu').dataset.p = 'azzera';
-    $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">Azzerare tutto?</h3><p>Tutti tornano a 10 euro quiz e i salvadanai e l'albo d'oro si svuotano.${G && S.f !== 'lobby' ? ' La partita in corso si chiude.' : ''} Non si può annullare.</p><p class="small">Le domande già uscite restano ricordate, così non si ripetono.</p><div class="fondo">${bott('azzeraok', 'Sì, azzera')}${bott('tuochiudi', 'Annulla', 'pic vuoto')}</div></div>`;
+    $('#tu').innerHTML = `<div class="col"><h3 style="font-size:26px">Azzerare gli euro quiz?</h3><p>Tutti tornano a 10 euro quiz e i salvadanai e l'albo d'oro si svuotano.${G && S.f !== 'lobby' ? ' La partita in corso si chiude.' : ''} Non si può annullare.</p><p class="small">Le domande già uscite restano ricordate, così non si ripetono.</p><div class="fondo">${bott('azzeraok', 'Sì, azzera')}${bott('tuochiudi', 'Annulla', 'pic vuoto')}</div></div>`;
     if (!$('#tu').open) $('#tu').showModal();
   },
   azzeraok() {
@@ -1276,6 +1280,7 @@ addEventListener('appinstalled', () => { invito = null; mostra(); });
 if (!inClaude() && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 // altezza davvero visibile: con la barra del browser aperta "vh" è più alto dello schermo
 const misura = () => document.documentElement.style.setProperty('--vh', innerHeight / 100 + 'px');
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) addEventListener(e, () => { if (S && S.f === 'lobby') mostra(); });
 misura(); addEventListener('resize', () => { misura(); if (S) incastra(); });
 document.fonts?.ready.then(() => S && incastra());
 setTimeout(async () => { for (const n in FILM) if (n !== 'vince' && n !== 'perde') await preparaFilm(n); }, 1200); // uno alla volta: prima quello che serve subito
