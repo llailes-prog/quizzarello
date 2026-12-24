@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 43;
+const MAX = 12, VERSIONE = 44;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -1111,7 +1111,7 @@ function mostra() {
     chiave = 'studio' + S.id; mostrata = '';
     app.innerHTML = `<div class="studio ${me ? '' : 'tv'}"><div class="testa"><h2 id="prog"></h2><div class="riga">${G ? bott('voce', '', 'pic vuoto', 'id="bv"') : ''}${G ? '' : bott('pausa', 'Pausa', 'pic fermo', 'id="bp"')}${bott('muto', '', 'pic vuoto', 'id="bm"')}</div></div>
 <div class="pres">${gino(false, S.ho)}<div class="fum" id="fum"></div></div><div id="scena"></div><p id="linea" class="nota"></p><div class="strip" id="strip"></div>
-${me && !G || me && !S.solo ? `<div class="rea">${FACCE.map((f, i) => `<button data-a="faccia" data-v="${i}" aria-label="Reazione ${i + 1}">${f}</button>`).join('')}</div>` : ''}<div class="com" id="com"></div></div>`;
+<div class="com" id="com"></div></div>`;
   }
   $('.studio').dataset.f = S.f; if ($('.pres').dataset.ho !== String(num(S.ho))) { $('.pres').dataset.ho = num(S.ho); $('.pres .gino').outerHTML = gino(false, num(S.ho)); }
   const buoni = S.es ? Object.entries(S.es).filter(([id, e]) => id !== S.chi && giusto(e)).length : 0;

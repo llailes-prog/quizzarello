@@ -399,3 +399,18 @@ main{padding-top:8px}
 .tv .ris .chi{bottom:-3px}
 .regole{gap:8px}.regole h4{margin:6px 0 0;font:400 20px/1.1 var(--t);color:var(--giallo)}.regole ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:16px;line-height:1.35}.regole .fondo{position:sticky;bottom:0;padding:10px 18px;background:var(--scuro)}
 .conto{display:block;font:800 14px/1.25 Nunito,sans-serif;color:var(--carta);text-align:left;margin-top:3px}
+/* telefono di chi gioca: domanda e risposte in una schermata sola */
+@media(max-width:699px){
+.studio:not(.tv):is([data-f=dom],[data-f=rullo],[data-f=esito]){gap:8px}
+.studio:not(.tv):is([data-f=dom],[data-f=rullo],[data-f=esito]) .pres{grid-template-columns:46px minmax(0,1fr);gap:12px}
+.studio:not(.tv):is([data-f=dom],[data-f=rullo],[data-f=esito]) .fum{font-size:14.5px;line-height:1.2;min-height:46px;padding:6px 12px;display:grid;align-content:center}
+.studio:not(.tv):is([data-f=dom],[data-f=rullo],[data-f=esito]) .dq{padding:8px 12px 10px}
+.studio:not(.tv):is([data-f=dom],[data-f=rullo],[data-f=esito]) .ris{gap:7px}
+.studio:not(.tv):is([data-f=dom],[data-f=rullo],[data-f=esito]) .ris :is(button,div.r){min-height:48px;padding-block:5px}
+.studio:not(.tv) .logo{margin-top:6px}.studio:not(.tv) .logo svg{height:calc(var(--vh)*15)}
+.studio:not(.tv) .dq .foglio{width:calc(var(--vh)*20);margin-top:6px}
+.studio:not(.tv)[data-f=esito] .logo svg{height:calc(var(--vh)*9)}
+.studio:not(.tv)[data-f=esito] .dq .foglio{width:calc(var(--vh)*11)}
+.studio:not(.tv)[data-f=esito] .esito.faccia .av{width:62px}
+.studio:not(.tv) .coppie{gap:clamp(30px,9vw,60px)}.studio:not(.tv) .coppie>div{gap:8px}.studio:not(.tv) .coppie :is(button,.r){min-height:52px}
+}
