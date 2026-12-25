@@ -312,15 +312,11 @@ Sceglie {n}. Gli altri incrocino le dita.
 La parola a {n}. Categoria?
 {n}, è il momento della rimonta: scegli bene.
 Decide {n}. Vietato corrompere.
-@punta
-Quanto puntate? L'avidità è il mio peccato preferito.
-È la finale! Quanto rischiate? Chi non risica non rosica.
-Ultima domanda. Puntate, ma non la casa.
-Si decide tutto adesso. Coraggio o prudenza?
+@finale
 Gran finale! Le dita tremano, lo vedo.
-Una domanda, una puntata, zero scuse.
-Chi è indietro osi, chi è avanti sudi.
 Fuori i punti! È l'ultima occasione.
+Attenzione, qui si guadagnano punti pesanti.
+Adesso si fa sul serio. Più o meno.
 @fine
 Vince {n}! Per festeggiare, stasera niente fiamme.
 Vince {n}! Musica, luci, coriandoli!

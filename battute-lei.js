@@ -80,9 +80,9 @@ In testa {n}. Per ora, tesori, per ora.
 @scelta
 Scegli tu, tesoro. Poi però non cambiare idea come me.
 A te la scelta. Io avrei già cambiato sei volte.
-@punta
-Quanto rischiate? Il coraggio si misura adesso.
-Puntate, tesori! I punti non si mettono in banca.
+@finale
+Asciugatevi le mani: adesso si suda davvero.
+Comodi, comodi. Tanto adesso vi faccio alzare la pressione.
 @fine
 Vince {n}! Rose, applausi e un pizzico di invidia.
 {n} vince! Tenetemi il microfono che piango.
