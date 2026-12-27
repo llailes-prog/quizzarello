@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 51;
+const MAX = 12, VERSIONE = 52;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -49,13 +49,15 @@ function pescaVF() {
   const x = caso(l); segna(x[0]);
   return { c: -1, t: x[0], o: ['Vero', 'Falso'], ok: x[1] ? 0 : 1, nota: x[2], vf: 1 };
 }
-DOMANDE[22] = DETTI; CATEGORIE[9] = 'Quanto mi conosci?'; COLORI[9] = '#4b3fb5'; CATEGORIE[10] = 'Chi tra voi...'; COLORI[10] = '#d1006c';
+DOMANDE[22] = DETTI; DOMANDE[24] = EMOJI; CATEGORIE[9] = 'Quanto mi conosci?'; COLORI[9] = '#4b3fb5'; CATEGORIE[10] = 'Chi tra voi...'; COLORI[10] = '#d1006c';
 Object.assign(CATEGORIE, { 11: 'Indovina il motivetto', 12: 'Viaggio nel tempo', 13: 'Videogiochi', 14: 'Canzoni', 15: 'Attori e attrici', 16: 'Gossip', 17: 'Il titolo esatto', 18: 'Figli di...' });
 Object.assign(COLORI, { 11: '#0b7369', 12: '#8a5a00', 13: '#1763c6', 14: '#7b2fb0', 15: '#b34700', 16: '#d1006c', 17: '#7b2fb0', 18: '#0b7a4b' });
 function pescaMotivo() {
   let l = MELODIE.filter(m => !usate.has('m:' + m.t));
-  if (!l.length) { MELODIE.forEach(m => usate.delete('m:' + m.t)); l = MELODIE; }
-  const x = caso(l); segna('m:' + x.t);
+  if (!l.length) { // finiti tutti: tornano solo quelli usciti da più tempo, mai gli ultimi 30
+    const v = [...usate].filter(x => x.startsWith('m:')), via = new Set(v.slice(0, -30)); via.forEach(x => usate.delete(x)); l = MELODIE.filter(m => via.has('m:' + m.t)); if (!l.length) l = MELODIE;
+  }
+  const x = caso(l); usate.delete('m:' + x.t); segna('m:' + x.t);
   const o = mescola([x.t, ...mescola(MELODIE.filter(m => m !== x).map(m => m.t)).slice(0, 3)]);
   return { c: 11, t: 'Che motivetto è?', o, ok: o.indexOf(x.t), via: mescola([0, 1, 2, 3].filter(i => o[i] !== x.t)).slice(0, 2), mel: MELODIE.indexOf(x) + 1 };
 }
@@ -241,7 +243,7 @@ const PREMI = {
 
 /* ---------- regia: vive sul dispositivo che crea la partita ---------- */
 let G = null, me = null, rete = null, S = null, inLinea = true, ruolo = '';
-const casa = { pagina: 'casa', presenta: mem.leggi('presenta', 'turno'), codice: '', nome: mem.leggi('nome', ''), av: mem.leggi('av', Math.random() * 12 | 0), modo: 'normale', diff: 'giusta', lungo: mem.leggi('usaTorneo', true) ? 'lampo' : 'completa', secondi: 20, manche: { cultura: true, conosci: true, voi: true, pop: true, tempo: true, motivi: true, loghi: true, coppie: true, disegni: true, sfide: true, detti: true, finali: true, vf: true, natale: true }, scommessa: true, meta: 0, scene: mem.leggi('scene', true), frecce: mem.leggi('frecce', true), torneo: mem.leggi('usaTorneo', true), tipo: 'quiz', gioco: false, locali: [], quanti: mem.leggi('quanti', 6), squadre: false, sqn: mem.leggi('sqn', 2), rosa: mem.leggi('rosa', []), nomi: mem.leggi('nomi', []) };
+const casa = { pagina: 'casa', presenta: mem.leggi('presenta', 'turno'), codice: '', nome: mem.leggi('nome', ''), av: mem.leggi('av', Math.random() * 12 | 0), modo: 'normale', diff: 'giusta', lungo: mem.leggi('usaTorneo', true) ? 'lampo' : 'completa', secondi: 20, manche: { cultura: true, conosci: true, voi: true, pop: true, tempo: true, motivi: true, emoji: true, loghi: true, coppie: true, disegni: true, sfide: true, detti: true, finali: true, vf: true, natale: true }, scommessa: true, meta: 0, scene: mem.leggi('scene', true), frecce: mem.leggi('frecce', true), torneo: mem.leggi('usaTorneo', true), tipo: 'quiz', gioco: false, locali: [], quanti: mem.leggi('quanti', 6), squadre: false, sqn: mem.leggi('sqn', 2), rosa: mem.leggi('rosa', []), nomi: mem.leggi('nomi', []) };
 { const m = new Date(); casa.manche.natale = m.getMonth() === 11 || (m.getMonth() === 0 && m.getDate() < 7); }
 
 /* ---------- chi gioca e squadre ---------- */
@@ -335,7 +337,7 @@ function scaletta() {
   const molti = G.p.length > 2, noi = G.tipo === 'noi', gruppo = !G.solo && molti, ogni = k => G.p.flatMap(p => [{ k: 'passa', turno: p.id }, { k, turno: p.id }]);
   const tot = QUANTE[G.lungo] || 50, premi = (PREMI_FINALE[G.lungo] || PREMI_FINALE.completa).slice(G.solo && molti && G.p.length > 3 ? -1 : 0);
   const nostre = mem.leggi('nostre', []).length, adulti = G.modo === 'adulti';
-  const ci = { cultura: M.cultura, conosci: M.conosci && G.p.length > 1, pop: M.pop, tempo: M.tempo, voi: M.voi && gruppo, motivi: M.motivi, loghi: M.loghi, coppie: M.coppie && !G.solo, disegni: M.disegni && gruppo, sfide: M.sfide && gruppo, detti: M.detti, finali: M.finali && gruppo, natale: M.natale, nostre, adulti, scegli: M.cultura && !corta, vf: M.vf };
+  const ci = { cultura: M.cultura, conosci: M.conosci && G.p.length > 1, pop: M.pop, tempo: M.tempo, voi: M.voi && gruppo, motivi: M.motivi, emoji: M.emoji, loghi: M.loghi, coppie: M.coppie && !G.solo, disegni: M.disegni && gruppo, sfide: M.sfide && gruppo, detti: M.detti, finali: M.finali && gruppo, natale: M.natale, nostre, adulti, scegli: M.cultura && !corta, vf: M.vf };
   const chiavi = Object.keys(ci).filter(k => ci[k]), Q = noi || !chiavi.length ? {} : G.solo ? quote(chiavi, Math.max(1, Math.round(tot / G.p.length) - premi.length), 1, adulti && 'adulti') : quote(chiavi, tot - premi.length, lampo ? 3 : 2, adulti && 'adulti');
   const dom = (q, f) => Array(q).fill().map((_, i) => ({ k: 'dom', ...f(i) }));
   // in "un telefono solo" ogni domanda va al giocatore di turno
@@ -371,6 +373,7 @@ function scaletta() {
     if (Q.tempo) manche('Viaggio nel tempo', 'Chi viene prima? E poi tutto da mettere in ordine.', giro(Q.tempo, i => ({ da: 'tempo', ordine: i % 2 })));
     if (Q.voi) voi(Q.voi);
     if (Q.motivi) manche('Indovina il motivetto', 'Alzate il volume: parte la musica!', giro(Q.motivi, () => ({ da: 'motivo' })));
+    if (Q.emoji) manche('La canzone in emoji', 'Niente musica: il titolo è nascosto nelle faccine.', giro(Q.emoji, () => ({ c: 24 })));
     if (Q.loghi) manche('Indovina il marchio', 'Niente scritte: solo il simbolo. Chi lo riconosce per primo?', giro(Q.loghi, () => ({ da: 'logo' })));
     if (Q.coppie) manche('Collega le coppie', 'Sul telefono, unite col dito le caselle che vanno insieme.', dom(Q.coppie, () => ({ da: 'coppie', ordine: 1 })));
     if (Q.disegni) manche('Chi l\'ha disegnato?', 'Prima disegnate tutti la stessa cosa. Poi si indovina l\'artista, che deve stare zitto.', autori('disegna', Q.disegni));
@@ -861,7 +864,7 @@ ${sq ? `<div class="op"><b>Chi gioca? ${casa.rosa.length ? 'Siete in ' + casa.ro
 }
 const MODI = { ragazzi: 'Domande più semplici, adatte anche ai più giovani.', normale: 'Domande per tutta la famiglia.', adulti: 'Domande per tutti, più una manche maliziosa, mai esplicita. Solo se non ci sono minori.' };
 
-const MANCHE = { cultura: 'Cultura generale', conosci: 'Quanto mi conosci?', voi: 'Chi tra voi...', pop: 'Pop e pettegolezzi', tempo: 'Viaggio nel tempo', motivi: 'Motivetti', loghi: 'Indovina il marchio', coppie: 'Collega le coppie', disegni: 'Chi l\'ha disegnato?', sfide: 'Ti sfido!', finali: 'Continua tu', detti: 'Chi l\'ha detto?', vf: 'Vero o falso', natale: 'Natale' };
+const MANCHE = { cultura: 'Cultura generale', conosci: 'Quanto mi conosci?', voi: 'Chi tra voi...', pop: 'Pop e pettegolezzi', tempo: 'Viaggio nel tempo', motivi: 'Motivetti', emoji: 'Canzoni in emoji', loghi: 'Indovina il marchio', coppie: 'Collega le coppie', disegni: 'Chi l\'ha disegnato?', sfide: 'Ti sfido!', finali: 'Continua tu', detti: 'Chi l\'ha detto?', vf: 'Vero o falso', natale: 'Natale' };
 function opzioni(solo) {
   const quiz = casa.squadre || casa.tipo !== 'noi', t = QUANTE[casa.lungo] || 50;
   const tt = leggiTorneo(), corso = tt.n > 0 && tt.n < TORNEO.partite;
@@ -1059,7 +1062,7 @@ function scena() {
     else if (es && p) { const [, d, g] = S.es[io] || [-1, 0, 0]; sotto = `<p class="esito faccia">${S.es[io] ? animale(p[2], umore(S.es[io], p)) : ''}<span>${d > 0 ? '+' + num(d) + ' punti!' : S.es[io]?.[0] === S.ok ? 'Esatto!' : d < 0 ? num(d) + ' punti' : 'Niente punti'}${dettaglio(S.es[io])}</span></p>${g ? `<p class="nota">${g === 2 ? 'Tutte e sei le gemme: 500 punti in più!' : 'Hai vinto la gemma ' + CATEGORIE[q.c] + '.'}</p>` : ''}`; }
     else if (p && libero && !q.vf && !q.fin && !S.chi) sotto = `<div class="aiuti">${bott('doppio', m.x ? 'Raddoppio attivo' : 'Raddoppia', 'pic due ' + (m.x ? 'on' : ''), p[5] || m.x ? 'disabled' : '')}${bott('mezzi', '50 e 50', 'pic due', p[6] || m.f ? 'disabled' : '')}</div>`;
     else if (p && !es && m.i !== undefined && !S.solo) sotto = '<p class="esito">Risposta inviata!</p>';
-    return `<div class="dq" style="--cat:${COLORI[q.c] || '#ffe14a'}"><p>${S.ev && COLPI[S.ev] ? `<b class="ev">${COLPI[S.ev][0]} ${COLPI[S.ev][1]}</b> ` : ''}${q.fin ? `Vale ${num(q.fin)} punti. ` : ''}${q.vf ? 'Vero o falso?' : CATEGORIE[q.c]}</p><h3>${es && q.lg ? 'È ' + E(q.o[S.ok]) + '!' : E(q.t)}</h3>${q.lg ? vistaLogo(q, es) : q.dis ? foglioSvg(q.dis) : ''}</div>${es || rullo ? '' : '<div class="tempo"><i></i></div>'}<div class="ris${gente ? ' gente' + (q.o.length > 4 ? ' tanta' : '') : ''}">${risp}</div>${q.nota ? `<p class="nota">${E(q.nota)}</p>` : ''}${sotto}${es && !p && !prot && !S.du ? botta() : ''}${q.mel && (G || S.solo) ? `<div class="aiuti">${bott('riascolta', 'Riascolta', 'pic due')}</div>` : ''}`;
+    return `<div class="dq${q.c === 24 ? ' faccine' : ''}" style="--cat:${COLORI[q.c] || '#ffe14a'}"><p>${S.ev && COLPI[S.ev] ? `<b class="ev">${COLPI[S.ev][0]} ${COLPI[S.ev][1]}</b> ` : ''}${q.fin ? `Vale ${num(q.fin)} punti. ` : ''}${q.vf ? 'Vero o falso?' : CATEGORIE[q.c]}</p><h3>${es && q.lg ? 'È ' + E(q.o[S.ok]) + '!' : E(q.t)}</h3>${q.lg ? vistaLogo(q, es) : q.dis ? foglioSvg(q.dis) : ''}</div>${es || rullo ? '' : '<div class="tempo"><i></i></div>'}<div class="ris${gente ? ' gente' + (q.o.length > 4 ? ' tanta' : '') : ''}">${risp}</div>${q.nota ? `<p class="nota">${E(q.nota)}</p>` : ''}${sotto}${es && !p && !prot && !S.du ? botta() : ''}${q.mel && (G || S.solo) ? `<div class="aiuti">${bott('riascolta', 'Riascolta', 'pic due')}</div>` : ''}`;
   }
   if (S.f === 'classifica') return `<div class="tit" style="padding:0"><h2 style="font-size:clamp(30px,5vw,56px)">Classifica</h2></div>${classifica(io)}`;
   if (S.f === 'cassa') return tabellone(S.to, true);
@@ -1140,7 +1143,7 @@ function mostra() {
   if (!mostrata.startsWith(passo + ',')) {
     scade = Date.now() + num(S.resta); aperta = Date.now(); ultimoTic = 0;
     $('#fum').textContent = S.dice; if (S.q && S.q.mel && G) { zitto(); if (S.f === 'dom') setTimeout(() => S && S.f === 'dom' && suona(S.q.mel, true), 700); else suonando.forEach(o => { try { o.stop(); } catch {} }); }
-    dici(S.f === 'dom' && voceTipo === 'tablet' ? S.q.t : S.dice, !!G && !(S.q && S.q.mel && S.f === 'dom'), !muto && (S.f === 'dom' || S.f === 'titolo') ? 800 : S.f === 'apertura' ? (S.fl === 'entrata' ? 5500 : PARLA[S.fl] || 500) : 160); // prima il ta-daa, poi la voce
+    dici(S.f === 'dom' && voceTipo === 'tablet' && S.q.c !== 24 ? S.q.t : S.dice, !!G && !(S.q && S.q.mel && S.f === 'dom'), !muto && (S.f === 'dom' || S.f === 'titolo') ? 800 : S.f === 'apertura' ? (S.fl === 'entrata' ? 5500 : PARLA[S.fl] || 500) : 160); // prima il ta-daa, poi la voce
     if (S.f !== 'scommetti' || !S.solo || S.turno !== casa.suDi) { casa.su = ''; casa.suDi = S.turno; }
     if (S.f === 'dom' && G && !S.q.mel) SUONI.tadaa(); if (S.f === 'titolo' && G && S.n > 1) SUONI.sigla();
     if (S.f === 'esito') { const e = S.es[S.solo ? S.turno : me?.id]; e ? (giusto(e) ? SUONI.giusto() : SUONI.sbagliato()) : SUONI.rivela(); if (e && e[2]) coriandoli(40); try { if (e && !S.solo) navigator.vibrate?.(giusto(e) ? [60, 40, 60] : 200); } catch {} }
@@ -1231,7 +1234,7 @@ const AZIONI = {
   riprendi() { const s = (scarica(), mem.leggi('partita', null)); if (!s) return; G = s.G; me = s.me; G.pausa = G.riparte = 0; if (G.fine) G.fine = Date.now() + 15000; ruolo = 'regia'; G.solo ? aggiorna() : apri(true); },
   via: comincia, avanti: () => { if (G) { G.pausa = G.riparte = 0; avanti(); } },
   pausa() { if (Date.now() - num(me?.pz) < 1200) return; if (G) return pausa(me ? me.nome : ''); me.pz = Date.now(); spedisci(); },
-  ripeti() { dici(S.f === 'dom' || S.f === 'rullo' ? S.q.t : S.dice, true, 60, true); }, saltasfila() { while (G.passi[G.i + 1]?.k === 'sfilata') G.i++; avanti(); },
+  ripeti() { dici((S.f === 'dom' || S.f === 'rullo') && S.q.c !== 24 ? S.q.t : S.dice, true, 60, true); }, saltasfila() { while (G.passi[G.i + 1]?.k === 'sfilata') G.i++; avanti(); },
   esci() { if (S && S.f !== 'fine' && S.f !== 'lobby' && Date.now() - sicuro > 4000) { sicuro = Date.now(); return avviso('Tocca di nuovo Esci per lasciare la partita.'); } saluta(); esci(); },
   rivincita() { G.id = nuovoId(); G.i = -1; G.pausa = G.riparte = G.fine = 0; zitto(); suonando.forEach(o => { try { o.stop(); } catch {} }); if (G.solo) return comincia(); G.passi = []; G.fase = 'lobby'; G.n++; G.p = G.p.filter(vivo); mio = {}; aggiorna(); salva(); },
   risp: v => { if (mio.n !== S.n || mio.i === undefined) { if (S.f === 'segreto') segretoMio = S.q.o[v]; SUONI.tocco(); gioca({ i: +v, ms: passati() }); } },

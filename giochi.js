@@ -1,6 +1,6 @@
 // Manche con le mani: loghi, coppie da collegare, disegni col dito. Qui domande, schermate e tocchi; punti e tempi stanno in gioco.js.
-Object.assign(CATEGORIE, { 19: 'Indovina il marchio', 20: 'Collega le coppie', 21: 'Chi l\'ha disegnato?', 22: 'Chi l\'ha detto?', 23: 'Continua tu' });
-Object.assign(COLORI, { 19: '#c62828', 20: '#1763c6', 21: '#7b2fb0', 22: '#8a5a00', 23: '#0b7a4b' });
+Object.assign(CATEGORIE, { 19: 'Indovina il marchio', 20: 'Collega le coppie', 21: 'Chi l\'ha disegnato?', 22: 'Chi l\'ha detto?', 23: 'Continua tu', 24: 'La canzone in emoji' });
+Object.assign(COLORI, { 19: '#c62828', 20: '#1763c6', 21: '#7b2fb0', 22: '#8a5a00', 23: '#0b7a4b', 24: '#b0005c' });
 const nuovi = (l, chiave) => { let n = l.filter(x => !usate.has(chiave(x))); if (!n.length) { l.forEach(x => usate.delete(chiave(x))); n = l; } const x = caso(n); segna(chiave(x)); return x; };
 function pescaLogo(modo, diff) {
   const facile = modo === 'ragazzi' || diff === 'leggera', liv = facile ? 1 : caso(diff === 'tosta' ? [2, 2, 3] : [1, 1, 2, 2, 3]);
