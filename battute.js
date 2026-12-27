@@ -740,6 +740,15 @@ b Lucky di nome e di fatto!
 u Lucky sale, e lo racconterà per tre settimane.
 g Lucky scende. Preparate i tappi per le orecchie.
 @Niki
+t Niki, dai che Claudia sta tifando per te!
+t Niki, Claudia avrebbe già risposto. Dico solo questo!
+t Niki, rispondi: Claudia ti guarda da casa con i popcorn!
+s Niki, tranquilla: Claudia ti vuole bene anche così.
+s Sbagliata, Niki. Ci vorrebbe un abbraccio di Claudia!
+b Niki! Dopo questa, Claudia non vede l'ora di abbracciarti!
+b Giusta! Claudia si è alzata in piedi ad applaudire, Niki!
+u Niki sale! Chi lo dice a Claudia? Lo dico io!
+g Niki scende. Claudia ha già mandato un cuoricino.
 t Niki, la domanda ha zero calorie: mordila!
 t Niki, è una risposta, non un panettone: prendila tutta!
 t Niki, le calorie le contiamo dopo. Tocca un tasto!

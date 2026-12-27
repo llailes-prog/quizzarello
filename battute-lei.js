@@ -260,6 +260,10 @@ b Lucky in rete! Mamma, tieni pronto il vetraio!
 u Lucky sale! La radiolina passa in alta definizione.
 g Lucky scende. Ascoltate... no, parla ancora.
 @Niki
+t Niki, ha chiamato Claudia: dice di scegliere bene!
+s Niki, questa a Claudia non la raccontiamo.
+b Niki! Claudia prepara già lo striscione!
+u Niki sale! Claudia vuole una foto insieme.
 t Niki, quante calorie ha la risposta B? Zero, tesoro!
 t Niki, il bagno è libero, ma prima rispondi!
 s Niki, errore pesante. Il pandoro giura che non c'entra.
