@@ -16,9 +16,10 @@ const daContinuare = modo => nuovi(modo === 'adulti' ? [...INIZI.tutti, ...INIZI
 const daDisegnare = modo => nuovi(modo === 'adulti' ? [...DA_DISEGNARE.tutti, ...DA_DISEGNARE.grandi] : DA_DISEGNARE.tutti, x => 'g:' + x);
 function pescaDisegno() { // un disegno (o un finale scritto) non ancora mostrato; se non ce ne sono la domanda salta
   const l = G.p.filter(p => (G.fogli || {})[p.id] && !G.mostrati.includes(p.id)); if (!l.length || G.p.length < 3) return null;
-  const a = caso(l), o = mescola([a, ...mescola(G.p.filter(p => p !== a)).slice(0, 3)]); G.mostrati.push(a.id); G.chi = a.id;
-  if (G.scritti) return { c: 23, t: `${G.tema} «${G.fogli[a.id]}»`, o: o.map(p => p.n), ok: o.indexOf(a) };
-  return { c: 21, t: `Tema: ${G.tema}. Chi è l'artista?`, o: o.map(p => p.n), ok: o.indexOf(a), dis: G.fogli[a.id] };
+  // si sceglie fra tutti quelli che giocano, sempre nello stesso ordine
+  const a = caso(l), o = G.p.filter(p => p === a || vivo(p) || (G.fogli || {})[p.id]), ids = o.map(p => p.id); G.mostrati.push(a.id); G.chi = a.id;
+  if (G.scritti) return { c: 23, t: `${G.tema} «${G.fogli[a.id]}»`, o: o.map(p => p.n), ids, ok: o.indexOf(a) };
+  return { c: 21, t: `Tema: ${G.tema}. Chi è l'artista?`, o: o.map(p => p.n), ids, ok: o.indexOf(a), dis: G.fogli[a.id] };
 }
 
 /* ---------- loghi ---------- */
@@ -82,12 +83,14 @@ const segniDi = t => String(t).split(';').filter(x => x.length > 2).map(x => { c
 const lineaSvg = ([c, p]) => { let d = `M${p[0].join(' ')}`; if (p.length < 2) d += 'l.1 0'; else { for (let i = 1; i < p.length - 1; i++) d += `Q${p[i].join(' ')} ${(p[i][0] + p[i + 1][0]) / 2} ${(p[i][1] + p[i + 1][1]) / 2}`; d += `L${p[p.length - 1].join(' ')}`; } return `<path d="${d}" stroke="${PENNE[c] || PENNE[0]}"/>`; };
 const foglioSvg = t => `<svg class="foglio" viewBox="-2 -2 93 93" aria-label="Disegno">${segniDi(t).map(lineaSvg).join('')}</svg>`;
 let foglio = { n: -1, t: [], c: 0 }, penna = null;
-const mioFoglio = () => foglio.n === S.n ? foglio : foglio = { n: S.n, t: [], c: foglio.c };
+// il disegno a metà resta sul telefono: se la pagina si ricarica, si riprende da lì
+const mioFoglio = () => { if (foglio.n === S.n && foglio.p === S.id + S.dg) return foglio; const v = mem.leggi('foglio', null); return foglio = v && v.n === S.n && v.p === S.id + S.dg && Array.isArray(v.t) && (!v.t.length || foglioOk(v.t.join(';'))) ? { n: v.n, p: v.p, t: v.t, c: num(v.c) } : { n: S.n, p: S.id + S.dg, t: [], c: foglio.c }; };
 const scritto = () => foglio.t.join(';');
 function vistaDisegna(p, m) {
   const testa = `<div class="dq" style="--cat:${COLORI[21]}"><p>${CATEGORIE[21]}</p><h3>${p ? 'Disegna' : 'Disegnate tutti'} ${E(S.dg)}!</h3></div><div class="tempo"><i></i></div>`;
   if (!p) return `${testa}<div class="tavolozza">✏️</div><p class="esito">${S.fatto.length} su ${S.p.filter(x => x[7]).length} hanno consegnato</p><p class="nota">Ognuno sul suo telefono, senza farsi vedere. Poi si indovina chi è l'artista.</p>`;
-  if (m.g) return `${testa}<div class="tela fatta">${foglioSvg(m.g)}</div><p class="esito">Capolavoro consegnato!</p>`;
+  const g = m.g || S.fatto.includes(p[0]) && mioFoglio() && scritto(); // consegnato anche se la pagina si è ricaricata dopo
+  if (g || S.fatto.includes(p[0])) return `${testa}<div class="tela fatta">${g ? foglioSvg(g) : '✏️'}</div><p class="esito">Capolavoro consegnato!</p>`;
   return `${testa}<div class="tela" id="tela"><svg class="foglio" viewBox="-2 -2 93 93"></svg></div><div class="penne">${PENNE.map((c, i) => `<button data-a="penna" data-v="${i}" aria-label="Colore ${i + 1}" style="background:${c}"></button>`).join('')}${bott('cancella', 'Indietro', 'pic')}${bott('consegna', 'Consegna', 'pic due')}</div>`;
 }
 function ridisegnaFoglio() {
@@ -106,7 +109,7 @@ document.addEventListener('pointermove', e => {
   for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = puntoFoglio(x); if (Math.hypot(p[0] - penna.p[0], p[1] - penna.p[1]) < 1.8 || scritto().length > FOGLIO - 4) continue; penna.p = p; foglio.t[foglio.t.length - 1] += segno(p); }
   ridisegnaFoglio();
 });
-for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => { if (penna && e.pointerId === penna.id) penna = null; });
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => { if (penna && e.pointerId === penna.id) { penna = null; if (S) poi('foglio', () => foglio); } });
 document.addEventListener('touchmove', e => { if (e.target.closest?.('#tela, .coppie.mani')) e.preventDefault(); }, { passive: false });
 function consegna() {
   if (S && S.f === 'scrivi') { const t = pulito($('#finale')?.value); if (t && !(mio.n === S.n && mio.g)) { $('#finale').blur(); gioca({ g: t }); } return; }

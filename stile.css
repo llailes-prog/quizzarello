@@ -1,7 +1,7 @@
 :root{--vh:1vh;color-scheme:dark;--rosso:#b5122b;--scuro:#4d0514;--notte:#2a0410;--giallo:#ffe14a;--rosa:#ffc2d1;--carta:#fff6f0;--ink:#2a0410;--ok:#1fa971;
 --t:'Lilita One','Arial Rounded MT Bold',Impact,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--rosso);color:var(--carta);font:600 17px/1.45 Nunito,'Trebuchet MS',sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
 background-image:repeating-linear-gradient(90deg,#0000 0 26px,#8f0b20 40px,#0000 58px 72px)}
@@ -415,3 +415,19 @@ main{padding-top:8px}
 .studio:not(.tv) .coppie{gap:clamp(30px,9vw,60px)}.studio:not(.tv) .coppie>div{gap:8px}.studio:not(.tv) .coppie :is(button,.r){min-height:52px}
 }
 .zitto{display:grid;justify-items:center;gap:6px}.zitto .av{width:110px}
+/* il foglio sta lontano dai bordi: lì Android legge il gesto Indietro */
+@media (max-width:600px){.tela .foglio{width:min(100% - 64px,calc(var(--vh)*48))}}
+/* codice sempre in vista, per chi deve rientrare */
+.cod2{display:block;font:800 13px/1.2 Nunito,sans-serif;opacity:.9;margin-top:2px;white-space:nowrap}.cod2 b{font:400 15px/1 var(--t);letter-spacing:.12em;color:var(--giallo)}
+.tv .cod2{font-size:max(13px,calc(var(--vh)*2.1))}.tv .cod2 b{font-size:max(16px,calc(var(--vh)*2.7))}
+/* di chi è: si sceglie fra tutti i giocatori, con la faccia al posto della lettera */
+.ris.gente .av{width:40px;height:40px;flex:none;background:#fff;border-radius:50%}.ris.gente .chi .av{width:100%;height:100%}
+.ris.gente span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:699px){.ris.gente.tanta{grid-template-columns:repeat(2,minmax(0,1fr))}.ris.gente :is(button,div.r){padding-inline:8px;gap:8px}.ris.gente .av{width:34px;height:34px}.ris.gente.tanta .chi{right:4px;bottom:-6px}.ris.gente.tanta .chi u{width:24px;height:24px;margin-left:-9px}.ris.gente.tanta .chi.folla u{margin-left:-17px}}
+@media(min-width:700px){.ris.gente.tanta{grid-template-columns:repeat(3,minmax(0,1fr))}.ris.gente.tanta:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tv .ris.gente .av{width:calc(var(--vh)*7);height:calc(var(--vh)*7)}.tv .ris.gente .chi .av{width:100%;height:100%}
+@media(max-width:699px){.studio:not(.tv) #scena:has(.ris.gente>:nth-child(7)) .dq .foglio{width:calc(var(--vh)*20);height:calc(var(--vh)*20)}.studio:not(.tv) .ris.gente.tanta:has(>:nth-child(7)){gap:6px}.studio:not(.tv) .ris.gente.tanta:has(>:nth-child(7)) :is(button,div.r){min-height:40px;padding-block:2px;font-size:16px}.ris.gente.tanta:has(>:nth-child(7)) .av{width:30px;height:30px}}
+.ris.gente .mia{outline-offset:-4px}.studio:not(.tv) .ris.gente.tanta .chi{right:9px}
+@media(min-width:800px) and (orientation:landscape){.tv #scena:has(.ris.gente>:nth-child(7)) .dq .foglio{width:calc(var(--vh)*26)}.tv .ris.gente:has(>:nth-child(7)) div.r{min-height:calc(var(--vh)*8);padding-block:2px}.tv .ris.gente:has(>:nth-child(7)) .av{width:calc(var(--vh)*5);height:calc(var(--vh)*5)}.tv .ris.gente:has(>:nth-child(7)) .chi .av{width:100%;height:100%}.tv .ris.gente:has(>:nth-child(7)) div.r:has(>.chi){padding-bottom:2px}.tv .ris.gente.tanta .chi u,.tv #scena:has(.foglio) .ris.gente.tanta .chi u{width:calc(var(--vh)*4);height:calc(var(--vh)*4)}}
+.tv .ris.gente.tanta .chi.folla u{margin-left:calc(var(--vh)*-2.4)}
+@media(max-width:699px) and (max-height:720px){.studio:not(.tv)[data-f] .dq .foglio{width:calc(var(--vh)*15)}.studio:not(.tv)[data-f=esito] .dq .foglio{width:calc(var(--vh)*9)}}

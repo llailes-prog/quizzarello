@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 48;
+const MAX = 12, VERSIONE = 49;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -888,7 +888,7 @@ ${PROFILI.length && casa.locali.length < MAX ? '<b>Tocca chi gioca</b>' + famigl
 <div class="pan col">${opzioni(true)}</div><div class="fondo">${bott('viasolo', 'Si comincia', '', casa.squadre || casa.locali.length ? '' : 'disabled')}</div></div>`;
   const s = (scarica(), mem.leggi('partita', null)), rip = s && s.G && !['fine', 'cassa', 'sipario'].includes(s.G.fase) && s.G.i >= 0 && Date.now() - s.quando < 6e6, albo = mem.leggi('albo', []), tn = leggiTorneo().n;
   return `<div class="casa"><div class="palco">${palco()}</div><h1 style="position:absolute;clip-path:inset(50%)">Quizzarello</h1><p class="motto">Il quiz simpatico come un tarzanello</p>
-${rip ? `<div class="pan riga"><span style="flex:1 1 200px">C'è una partita rimasta a metà.</span>${bott('riprendi', 'Riprendi', 'pic')}</div>` : ''}
+${!rip && lasciata() ? `<div class="pan riga"><span style="flex:1 1 200px">Eri nella partita ${E(lasciata().c)}.</span>${bott('rientra', 'Rientra', 'pic')}</div>` : ''}${rip ? `<div class="pan riga"><span style="flex:1 1 200px">C'è una partita rimasta a metà.</span>${bott('riprendi', 'Riprendi', 'pic')}</div>` : ''}
 ${tn > 0 || albo.length ? `<div class="pan riga"><span style="flex:1 1 200px">${!tn ? 'Volete ripartire da zero? Si svuotano classifiche e albo d\'oro.' : tn < TORNEO.partite ? `Torneo euro quiz: ${tn} ${tn === 1 ? 'partita giocata' : 'partite giocate'} su ${TORNEO.partite}. Continua con la prossima, oppure ricomincia da capo.` : 'Il torneo euro quiz è finito. La prossima partita ne apre uno nuovo.'}</span>${tn < TORNEO.partite ? bott('azzeratutto', 'Azzera euro quiz', 'pic due') : ''}</div>` : ''}
 <div class="scelte"><button class="scelta" data-a="crea"><b>Crea una partita</b>Su TV, tablet o sul tuo telefono. Riceverai un codice per gli altri.</button>
 <button class="scelta" data-a="vaientra"><b>Entra con il codice</b>Il telefono diventa la tua pulsantiera.</button>
@@ -1032,14 +1032,15 @@ function scena() {
     if (q.dx) return vistaCoppie(q, es, pp(io), m);
     if (q.ord) return ordina(q, es, pp(io), m);
     if (q.voto) return voto(q, es, pp(io), m, scelta);
-    const risp = q.o.map((o, i) => { const c = `r${i} ${es ? (i === S.ok ? 'si' : 'no') : tolte.includes(i) ? 'no' : ''} ${scelta === i ? 'mia' : ''}`; return p && !es ? `<button class="${c}" data-a="risp" data-v="${i}" ${libero && !tolte.includes(i) ? '' : 'disabled'}><b>${'ABCD'[i]}</b><span>${E(o)}</span></button>` : `<div class="r ${c}"><b>${'ABCD'[i]}</b><span>${E(o)}</span>${es && q.anni ? `<em>${E(q.anni[i])}</em>` : ''}${es ? facce(e => e[0] === i) : ''}</div>`; }).join('');
+    const gente = q.c === 21 || q.c === 23;
+    const risp = q.o.map((o, i) => { const viso = gente && pp(q.ids[i]), segno = viso ? animale(viso[2]) : `<b>${'ABCD'[i] || ''}</b>`, c = `r${i % 4} ${es ? (i === S.ok ? 'si' : 'no') : tolte.includes(i) ? 'no' : ''} ${scelta === i ? 'mia' : ''}`; return p && !es ? `<button class="${c}" data-a="risp" data-v="${i}" ${libero && !tolte.includes(i) ? '' : 'disabled'}>${segno}<span>${E(o)}</span></button>` : `<div class="r ${c}">${segno}<span>${E(o)}</span>${es && q.anni ? `<em>${E(q.anni[i])}</em>` : ''}${es ? facce(e => e[0] === i) : ''}</div>`; }).join('');
     let sotto = '';
     if (rullo) sotto = '<p class="esito rullo">E la risposta giusta è...</p>';
     else if (prot) sotto = es ? `<p class="esito">${num(S.es[io]?.[1]) ? '+' + num(S.es[io][1]) + ' punti: ti conoscono!' : 'Sei un mistero per tutti!'}</p>` : '<p class="nota">Stanno indovinando la tua risposta. Faccia da poker!</p>';
     else if (es && p) { const [, d, g] = S.es[io] || [-1, 0, 0]; sotto = `<p class="esito faccia">${S.es[io] ? animale(p[2], umore(S.es[io], p)) : ''}<span>${d > 0 ? '+' + num(d) + ' punti!' : S.es[io]?.[0] === S.ok ? 'Esatto!' : d < 0 ? num(d) + ' punti' : 'Niente punti'}${dettaglio(S.es[io])}</span></p>${g ? `<p class="nota">${g === 2 ? 'Tutte e sei le gemme: 500 punti in più!' : 'Hai vinto la gemma ' + CATEGORIE[q.c] + '.'}</p>` : ''}`; }
     else if (p && libero && !q.vf && !q.fin && !S.chi) sotto = `<div class="aiuti">${bott('doppio', m.x ? 'Raddoppio attivo' : 'Raddoppia', 'pic due ' + (m.x ? 'on' : ''), p[5] || m.x ? 'disabled' : '')}${bott('mezzi', '50 e 50', 'pic due', p[6] || m.f ? 'disabled' : '')}</div>`;
     else if (p && !es && m.i !== undefined && !S.solo) sotto = '<p class="esito">Risposta inviata!</p>';
-    return `<div class="dq" style="--cat:${COLORI[q.c] || '#ffe14a'}"><p>${S.ev && COLPI[S.ev] ? `<b class="ev">${COLPI[S.ev][0]} ${COLPI[S.ev][1]}</b> ` : ''}${q.fin ? `Vale ${num(q.fin)} punti. ` : ''}${q.vf ? 'Vero o falso?' : CATEGORIE[q.c]}</p><h3>${E(q.t)}</h3>${q.lg ? vistaLogo(q, es) : q.dis ? foglioSvg(q.dis) : ''}</div>${es || rullo ? '' : '<div class="tempo"><i></i></div>'}<div class="ris">${risp}</div>${q.nota ? `<p class="nota">${E(q.nota)}</p>` : ''}${sotto}${es && !p && !prot ? botta() : ''}${q.mel && (G || S.solo) ? `<div class="aiuti">${bott('riascolta', 'Riascolta', 'pic due')}</div>` : ''}`;
+    return `<div class="dq" style="--cat:${COLORI[q.c] || '#ffe14a'}"><p>${S.ev && COLPI[S.ev] ? `<b class="ev">${COLPI[S.ev][0]} ${COLPI[S.ev][1]}</b> ` : ''}${q.fin ? `Vale ${num(q.fin)} punti. ` : ''}${q.vf ? 'Vero o falso?' : CATEGORIE[q.c]}</p><h3>${E(q.t)}</h3>${q.lg ? vistaLogo(q, es) : q.dis ? foglioSvg(q.dis) : ''}</div>${es || rullo ? '' : '<div class="tempo"><i></i></div>'}<div class="ris${gente ? ' gente' + (q.o.length > 4 ? ' tanta' : '') : ''}">${risp}</div>${q.nota ? `<p class="nota">${E(q.nota)}</p>` : ''}${sotto}${es && !p && !prot ? botta() : ''}${q.mel && (G || S.solo) ? `<div class="aiuti">${bott('riascolta', 'Riascolta', 'pic due')}</div>` : ''}`;
   }
   if (S.f === 'classifica') return `<div class="tit" style="padding:0"><h2 style="font-size:clamp(30px,5vw,56px)">Classifica</h2></div>${classifica(io)}`;
   if (S.f === 'cassa') return tabellone(S.to, true);
@@ -1109,7 +1110,7 @@ function mostra() {
   if (S.f === 'lobby') { metti('lobby' + !!intero() + S.p.map(p => p[0] + p[1] + '.' + p[2]) + voceOn + me?.av + me?.sq + JSON.stringify([S.to, S.att, S.sq, S.nt]), lobby); mostrata = ''; stato(); return; }
   if (!$('.studio') || chiave !== 'studio' + S.id) {
     chiave = 'studio' + S.id; mostrata = '';
-    app.innerHTML = `<div class="studio ${me ? '' : 'tv'}"><div class="testa"><h2 id="prog"></h2><div class="riga">${G ? bott('voce', '', 'pic vuoto', 'id="bv"') : ''}${G ? '' : bott('pausa', 'Pausa', 'pic fermo', 'id="bp"')}${bott('muto', '', 'pic vuoto', 'id="bm"')}</div></div>
+    app.innerHTML = `<div class="studio ${me ? '' : 'tv'}"><div class="testa"><div><h2 id="prog"></h2>${S.cod ? `<small class="cod2">Codice partita <b>${E(S.cod)}</b></small>` : ''}</div><div class="riga">${G ? bott('voce', '', 'pic vuoto', 'id="bv"') : ''}${G ? '' : bott('pausa', 'Pausa', 'pic fermo', 'id="bp"')}${bott('muto', '', 'pic vuoto', 'id="bm"')}</div></div>
 <div class="pres">${gino(false, S.ho)}<div class="fum" id="fum"></div></div><div id="scena"></div><p id="linea" class="nota"></p><div class="strip" id="strip"></div>
 <div class="com" id="com"></div></div>`;
   }
@@ -1211,7 +1212,7 @@ const AZIONI = {
   via: comincia, avanti: () => { if (G) { G.pausa = G.riparte = 0; avanti(); } },
   pausa() { if (Date.now() - num(me?.pz) < 1200) return; if (G) return pausa(me ? me.nome : ''); me.pz = Date.now(); spedisci(); },
   ripeti() { dici(S.f === 'dom' || S.f === 'rullo' ? S.q.t : S.dice, true, 60, true); }, saltasfila() { while (G.passi[G.i + 1]?.k === 'sfilata') G.i++; avanti(); },
-  esci() { if (S && S.f !== 'fine' && S.f !== 'lobby' && Date.now() - sicuro > 4000) { sicuro = Date.now(); return avviso('Tocca di nuovo Esci per lasciare la partita.'); } esci(); },
+  esci() { if (S && S.f !== 'fine' && S.f !== 'lobby' && Date.now() - sicuro > 4000) { sicuro = Date.now(); return avviso('Tocca di nuovo Esci per lasciare la partita.'); } saluta(); esci(); },
   rivincita() { G.id = nuovoId(); G.i = -1; G.pausa = G.riparte = G.fine = 0; zitto(); suonando.forEach(o => { try { o.stop(); } catch {} }); if (G.solo) return comincia(); G.passi = []; G.fase = 'lobby'; G.n++; G.p = G.p.filter(vivo); mio = {}; aggiorna(); salva(); },
   risp: v => { if (mio.n !== S.n || mio.i === undefined) { if (S.f === 'segreto') segretoMio = S.q.o[v]; SUONI.tocco(); gioca({ i: +v, ms: passati() }); } },
   tuoav(v) { tuo.n = $('#tuonome').value; const p = PROFILI[v - 12], n = tuo.n.trim(); tuo.av = +v; if (p && suggerito(n)) tuo.n = p.n; pannello(); },
@@ -1257,12 +1258,12 @@ ${b('azzeratutto', 'Azzera euro quiz', t ? 'Euro quiz e salvadanai da capo per t
     if (G) AZIONI.rivincita(); casa.giro = nuovoId();
     avviso('Fatto: euro quiz, salvadanai e albo d\'oro da capo.');
   },
-  nuovapartita() { $('#tu').close(); AZIONI.rivincita(); }, escidavvero() { $('#tu').close(); esci(); },
+  nuovapartita() { $('#tu').close(); AZIONI.rivincita(); }, escidavvero() { $('#tu').close(); saluta(); esci(); }, rientra() { const v = lasciata(); if (v) rientra(v); },
   saltain: prossimo, saltatutti: chiudiIngressi,
   su: v => casa.su = v,
   metti(v) { const o = mio.n === S.n && mio.o || []; if (o.length > 3 || o.includes(+v)) return; const x = [...o, +v]; if (x.length === 3) x.push([0, 1, 2, 3].find(i => !x.includes(i))); SUONI.tocco(); if (x.length === 4) gioca({ o: x, ms: passati() }); else { mio = { n: S.n, o: x }; mostra(); } },
   coppiefatte() { const L = legami(); if (L.m.every(x => x >= 0) && !(mio.n === S.n && mio.o)) { SUONI.tocco(); gioca({ o: L.m, ms: passati() }); } },
-  penna(v) { mioFoglio().c = +v; ridisegnaFoglio(); }, cancella() { mioFoglio().t.pop(); ridisegnaFoglio(); }, consegna,
+  penna(v) { mioFoglio().c = +v; ridisegnaFoglio(); }, cancella() { mioFoglio().t.pop(); poi('foglio', () => foglio); ridisegnaFoglio(); }, consegna,
   azzera() { mio = { n: S.n }; }, riascolta: () => suona(S.q.mel, true), manche: v => casa.manche[v] = !casa.manche[v],
   cambia: () => gioca({ k: S.cam + 1 }),
   doppio: () => gioca({ x: 1 }), mezzi: () => gioca({ f: 1 }), cat: v => gioca({ c: +v }), punta: v => gioca(S.f === 'scommetti' ? { su: casa.su, b: +v } : { b: +v }),
@@ -1302,6 +1303,14 @@ function cade() {
 function daIndirizzo() { const c = location.hash.slice(1).toUpperCase(); if (S || G || me || !/^[A-Z]{4}$/.test(c)) return; casa.codice = c; casa.pagina = 'entra'; }
 daIndirizzo();
 addEventListener('hashchange', () => { daIndirizzo(); mostra(); });
+// Il gesto "Indietro" di Android parte dal bordo e, mentre si disegna, faceva uscire dalla partita: qui finisce su una pagina di riserva
+const riparo = () => { try { if ((G || me) && !inClaude() && !history.state?.riparo) history.pushState({ riparo: 1 }, ''); } catch {} };
+for (const e of ['pointerup', 'click']) document.addEventListener(e, riparo);
+addEventListener('popstate', () => { if (!(G || me)) return; riparo(); avviso('Sei ancora in partita. Per uscire ' + (G ? 'usa Menu, poi Esci.' : 'tocca Esci.')); });
+// chi è uscito per sbaglio rientra con i suoi punti
+const lasciata = () => { const v = mem.leggi('ingresso', null); return v && !v.via && /^[A-Z]{4}$/.test(v.c) && v.nome && Date.now() - v.t < 4 * 36e5 ? v : null; };
+const rientra = v => { casa.codice = v.c; casa.nome = v.nome; casa.av = mem.leggi('av', casa.av); entraPartita(); };
+const saluta = () => { const v = mem.leggi('ingresso', null); if (v && me) mem.scrivi('ingresso', { ...v, via: 1 }); };
 
 /* ---------- app installabile (solo sul sito, non dentro Claude) ---------- */
 let invito = null;
@@ -1314,4 +1323,5 @@ for (const e of ['fullscreenchange', 'webkitfullscreenchange']) addEventListener
 misura(); addEventListener('resize', () => { misura(); if (S) incastra(); });
 document.fonts?.ready.then(() => S && incastra());
 setTimeout(async () => { for (const n in FILM) if (n !== 'vince' && n !== 'perde') await preparaFilm(n); }, 1200); // uno alla volta: prima quello che serve subito
+{ const v = lasciata(); if (v && casa.pagina === 'entra' && casa.codice === v.c) rientra(v); }
 mostra();
