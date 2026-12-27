@@ -1,5 +1,15 @@
 // Le battute di Luciferina, che dà il cambio a Lucifero. Stesso formato di battute.js.
 const FRASI_LEI = Object.fromEntries(`
+@sfidaVince
+{n} vince la sfida! L'altro si consoli con una rosa. Con le spine.
+Che eleganza, {n}! Colpo al cuore, e pure alla classifica.
+Sfida a {n}! Il perdente mi porti un caffè.
+{n} ha vinto. Non gongolare, tesoro: vengono le rughe.
+@sfidaNo
+Sbagliate tutte e due! Che coppia deliziosa.
+Duello finito. Hanno perso tutti, tesori miei.
+Zero a zero. Mi è appassita una rosa.
+Nessuno dei due! Quasi quasi mi commuovo. Quasi.
 @colpo_doppia
 Punti doppi! Ho alzato la posta e il tacco.
 Vale doppio, tesori miei! Tremate con eleganza.

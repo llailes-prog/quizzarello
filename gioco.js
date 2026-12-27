@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 49;
+const MAX = 12, VERSIONE = 50;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -219,6 +219,7 @@ const bocca = () => document.querySelectorAll('.pres .gino').forEach(g => g.clas
 // una battuta non torna finché ce ne sono di nuove: il ricordo vale anche fra una partita e l'altra
 const dette = mem.leggi('dette', {});
 const SENZA_NOME = {
+  sfidaVince: ['La sfida è vinta! Chi ha perso, applauda con garbo.'],
   indovina: ['Vediamo chi conosce davvero questa persona!', 'Leggetele nel pensiero, se ci riuscite!'], ioTutti: ['Tutti giusti! Non ci sono più segreti.'], ioNessuno: ['Nessuno ha indovinato! Che mistero.'],
   ioAlcuni: ['Qualcuno sapeva, qualcuno ha tirato a caso.'], votato: ['La giuria ha deciso! Nessun ricorso.', 'Il popolo ha parlato!'], segreto: ['Rispondi in segreto. Gli altri, guardate il soffitto!'],
   scelta: ['A te la scelta. Con saggezza, o almeno con stile.'], uno: ['Uno solo ha indovinato! Applauso!', 'Una voce sola, quella giusta!'], classifica: ['Ecco chi comanda! Gli altri facciano finta di niente.', 'In vetta si sta comodi. Per ora.'],
@@ -240,7 +241,7 @@ const PREMI = {
 
 /* ---------- regia: vive sul dispositivo che crea la partita ---------- */
 let G = null, me = null, rete = null, S = null, inLinea = true, ruolo = '';
-const casa = { pagina: 'casa', presenta: mem.leggi('presenta', 'turno'), codice: '', nome: mem.leggi('nome', ''), av: mem.leggi('av', Math.random() * 12 | 0), modo: 'normale', diff: 'giusta', lungo: mem.leggi('usaTorneo', true) ? 'lampo' : 'completa', secondi: 20, manche: { cultura: true, conosci: true, voi: true, pop: true, tempo: true, motivi: true, loghi: true, coppie: true, disegni: true, detti: true, finali: true, vf: true, natale: true }, scommessa: true, meta: 0, scene: mem.leggi('scene', true), frecce: mem.leggi('frecce', true), torneo: mem.leggi('usaTorneo', true), tipo: 'quiz', gioco: false, locali: [], quanti: mem.leggi('quanti', 6), squadre: false, sqn: mem.leggi('sqn', 2), rosa: mem.leggi('rosa', []), nomi: mem.leggi('nomi', []) };
+const casa = { pagina: 'casa', presenta: mem.leggi('presenta', 'turno'), codice: '', nome: mem.leggi('nome', ''), av: mem.leggi('av', Math.random() * 12 | 0), modo: 'normale', diff: 'giusta', lungo: mem.leggi('usaTorneo', true) ? 'lampo' : 'completa', secondi: 20, manche: { cultura: true, conosci: true, voi: true, pop: true, tempo: true, motivi: true, loghi: true, coppie: true, disegni: true, sfide: true, detti: true, finali: true, vf: true, natale: true }, scommessa: true, meta: 0, scene: mem.leggi('scene', true), frecce: mem.leggi('frecce', true), torneo: mem.leggi('usaTorneo', true), tipo: 'quiz', gioco: false, locali: [], quanti: mem.leggi('quanti', 6), squadre: false, sqn: mem.leggi('sqn', 2), rosa: mem.leggi('rosa', []), nomi: mem.leggi('nomi', []) };
 { const m = new Date(); casa.manche.natale = m.getMonth() === 11 || (m.getMonth() === 0 && m.getDate() < 7); }
 
 /* ---------- chi gioca e squadre ---------- */
@@ -314,7 +315,7 @@ const QUANTE = { lampo: 15, breve: 30, completa: 50 }, PREMI_FINALE = { lampo: [
 // le domande si dividono in parti uguali fra le manche; se le manche sono troppe entrano quelle che non si vedono da più tempo, e anche chi prende la domanda in più ruota
 function quote(chiavi, tot, min, fissa) {
   const ruota = (nome, l, n) => { const v = mem.leggi(nome, []), x = mescola(l).sort((a, b) => (b === fissa) - (a === fissa) || v.lastIndexOf(a) - v.lastIndexOf(b)).slice(0, n); if (n < l.length && n > 0) mem.scrivi(nome, [...v, ...x].slice(-60)); return x; };
-  const l = ruota('ultime', chiavi, Math.max(1, Math.round(tot / min))), base = Math.min(12, Math.max(min, Math.floor(tot / l.length))), piu = base < 12 ? ruota('extra', l, Math.max(0, tot - base * l.length)) : [];
+  const l = ruota('ultime', chiavi, Math.max(1, Math.floor(tot / min))), base = Math.min(12, Math.max(min, Math.floor(tot / l.length))), piu = base < 12 ? ruota('extra', l, Math.max(0, tot - base * l.length)) : [];
   return Object.fromEntries(l.map(k => [k, base + (piu.includes(k) ? 1 : 0)]));
 }
 // presentazioni a inizio partita: la prima volta tutti, nelle partite dopo due a sorpresa
@@ -334,7 +335,7 @@ function scaletta() {
   const molti = G.p.length > 2, noi = G.tipo === 'noi', gruppo = !G.solo && molti, ogni = k => G.p.flatMap(p => [{ k: 'passa', turno: p.id }, { k, turno: p.id }]);
   const tot = QUANTE[G.lungo] || 50, premi = (PREMI_FINALE[G.lungo] || PREMI_FINALE.completa).slice(G.solo && molti && G.p.length > 3 ? -1 : 0);
   const nostre = mem.leggi('nostre', []).length, adulti = G.modo === 'adulti';
-  const ci = { cultura: M.cultura, conosci: M.conosci && G.p.length > 1, pop: M.pop, tempo: M.tempo, voi: M.voi && gruppo, motivi: M.motivi, loghi: M.loghi, coppie: M.coppie && !G.solo, disegni: M.disegni && gruppo, detti: M.detti, finali: M.finali && gruppo, natale: M.natale, nostre, adulti, scegli: M.cultura && !corta, vf: M.vf };
+  const ci = { cultura: M.cultura, conosci: M.conosci && G.p.length > 1, pop: M.pop, tempo: M.tempo, voi: M.voi && gruppo, motivi: M.motivi, loghi: M.loghi, coppie: M.coppie && !G.solo, disegni: M.disegni && gruppo, sfide: M.sfide && gruppo, detti: M.detti, finali: M.finali && gruppo, natale: M.natale, nostre, adulti, scegli: M.cultura && !corta, vf: M.vf };
   const chiavi = Object.keys(ci).filter(k => ci[k]), Q = noi || !chiavi.length ? {} : G.solo ? quote(chiavi, Math.max(1, Math.round(tot / G.p.length) - premi.length), 1, adulti && 'adulti') : quote(chiavi, tot - premi.length, lampo ? 3 : 2, adulti && 'adulti');
   const dom = (q, f) => Array(q).fill().map((_, i) => ({ k: 'dom', ...f(i) }));
   // in "un telefono solo" ogni domanda va al giocatore di turno
@@ -344,10 +345,11 @@ function scaletta() {
   const conColpi = passi => {
     if (G.solo || G.p.length < 2) return passi;
     if (passi.filter(x => x.k === 'dom').length < 3 && (alterna = !alterna)) return passi; // manche corte: una sì e una no
-    const l = passi.map((x, i) => i).filter(i => i && passi[i].k === 'dom' && !passi[i].ordine && !passi[i].vf && !['io', 'voto', 'scelta', 'disegno'].includes(passi[i].da)), si = mescola(l).slice(0, passi.length > 4 ? 2 : 1);
+    const l = passi.map((x, i) => i).filter(i => i && passi[i].k === 'dom' && !passi[i].ordine && !passi[i].vf && !['io', 'voto', 'scelta', 'disegno', 'sfida'].includes(passi[i].da)), si = mescola(l).slice(0, passi.length > 4 ? 2 : 1);
     return passi.flatMap((x, i) => { if (!si.includes(i)) return [x]; const primo = !giroC, ev = colpi[giroC++ % 3]; return [...(primo && casa.scene ? [{ k: 'apertura', n: 'colpo' }] : []), { k: 'colpo', ev }, { ...x, ev }]; });
   };
-  const manche = (t, d, passi) => { if (passi.length) a({ k: 'titolo', t, d }, ...conColpi(passi), { k: 'classifica' }); };
+  let giroM = 0; // la classifica esce ogni due manche (in Lampo sempre): i punti si vedono comunque in basso
+  const manche = (t, d, passi) => { if (passi.length) a({ k: 'titolo', t, d }, ...conColpi(passi), ...(lampo || ++giroM % 2 === 0 ? [{ k: 'classifica' }] : [])); };
   if (casa.scene && !(G.visti || []).length && !G.host) a({ k: 'apertura', n: 'entrata' });
   else if (casa.scene && haLei && num(G.hostPrima) !== G.host) a({ k: 'apertura', n: G.host ? 'lei' : 'lui' });
   a(...sfilata());
@@ -372,6 +374,7 @@ function scaletta() {
     if (Q.loghi) manche('Indovina il marchio', 'Niente scritte: solo il simbolo. Chi lo riconosce per primo?', giro(Q.loghi, () => ({ da: 'logo' })));
     if (Q.coppie) manche('Collega le coppie', 'Sul telefono, unite col dito le caselle che vanno insieme.', dom(Q.coppie, () => ({ da: 'coppie', ordine: 1 })));
     if (Q.disegni) manche('Chi l\'ha disegnato?', 'Prima disegnate tutti la stessa cosa. Poi si indovina l\'artista, che deve stare zitto.', autori('disegna', Q.disegni));
+    if (Q.sfide) manche('Ti sfido!', 'Due si sfidano su un tema, gli altri dicono chi vincerà. La domanda si vede solo dopo!', Array(Q.sfide).fill().flatMap(() => [{ k: 'sfida' }, { k: 'dom', da: 'sfida' }]));
     if (Q.detti) manche('Chi l\'ha detto?', 'Frasi celebri, dal latino al cinema.', giro(Q.detti, () => ({ c: 22 })));
     if (Q.finali) manche('Continua tu', 'Scrivete il finale che volete. Poi si indovina chi è stato, e l\'autore zitto!', autori('scrivi', Q.finali));
     if (Q.natale) manche('Sotto l\'albero', 'Domande di Natale, tra renne e panettoni.', giro(Q.natale, () => ({ c: 6 })));
@@ -501,11 +504,13 @@ function entra(p) {
     G.capo = capi; G.esito2.forEach(([a, , d]) => { G.p.find(x => x.id === a).s += d; });
     G.fase = 'verdetto'; const nuovi = punti(G); G.dice = !G.esito2.length ? 'Nessuna scommessa? Che famiglia prudente.' : capi.includes(nuovi[0].id) ? `In testa c'era ${nomeDi(capi[0])}. E le scommesse non cambiano il vincitore!` : `Colpo di scena! Le scommesse ribaltano tutto!`; durata(10);
   }
+  if (p.k === 'sfida') { if (!lanciaSfida()) return avanti(); }
   if (p.k === 'scrivi') { G.fase = 'scrivi'; G.scritti = 1; G.tema = daContinuare(G.modo); G.fogli = {}; G.mostrati = []; G.lim = 60; G.dice = 'Come finisce? Decidete voi!'; durata(G.lim); }
   if (p.k === 'disegna') { G.fase = 'disegna'; G.scritti = 0; G.tema = daDisegnare(G.modo); G.fogli = {}; G.mostrati = []; G.lim = 60; G.dice = 'Matite pronte! Vietato copiare.'; durata(G.lim); }
   if (p.k === 'dom') {
+    if (p.da !== 'sfida') G.duello = 0;
     const foglio = p.da === 'disegno' ? pescaDisegno() : 0; if (foglio === null) return avanti();
-    G.q = p.da === 'io' ? { c: 9, t: G.per.t, o: G.per.o, ok: G.segr } : p.da === 'voto' ? pescaVoto(G.modo) : foglio ? foglio : p.da === 'logo' ? pescaLogo(G.modo, G.diff) : p.da === 'coppie' ? pescaCoppie(G.modo, G.diff) : p.da === 'motivo' ? pescaMotivo() : p.da === 'tempo' ? pescaTempo(G.modo, G.diff, p.ordine) : p.vf ? pescaVF() : pesca(p.da === 'scelta' ? G.scelta : p.c, G.modo, G.diff);
+    G.q = p.da === 'io' ? { c: 9, t: G.per.t, o: G.per.o, ok: G.segr } : p.da === 'voto' ? pescaVoto(G.modo) : foglio ? foglio : p.da === 'logo' ? pescaLogo(G.modo, G.diff) : p.da === 'coppie' ? pescaCoppie(G.modo, G.diff) : p.da === 'motivo' ? pescaMotivo() : p.da === 'tempo' ? pescaTempo(G.modo, G.diff, p.ordine) : p.vf ? pescaVF() : pesca(p.da === 'scelta' ? G.scelta : p.da === 'sfida' ? G.temaSfida : p.c, G.modo, G.diff);
     G.finale = p.da === 'finale'; G.premio = p.premio || 0; G.ev = p.ev || ''; G.fase = 'dom'; G.nd = num(G.nd) + 1; G.lim = p.vf ? 10 : G.finale ? G.sec + 5 : G.sec; if (p.da === 'io' || p.da === 'motivo') G.lim = G.sec + 10; if (G.q.ord) G.lim = G.sec + 20; G.dice = p.da === 'io' ? frase('indovina', nomeDi(G.chi)) : p.da === 'voto' ? frase('vota') : foglio ? (G.scritti ? 'Chi di voi ha risposto così?' : 'Di chi è questo capolavoro?') : p.da === 'logo' ? 'Che marchio è? Senza scritte!' : p.da === 'coppie' ? 'Unite le coppie col dito!' : p.da === 'motivo' ? 'Orecchie aperte... Musica, maestro!' : frase('domanda'); durata(G.lim + 1);
   }
   if (p.k === 'classifica') {
@@ -516,7 +521,7 @@ function entra(p) {
   if (p.k === 'fine') { finale(); }
   aggiorna(); salva();
 }
-const inGioco = () => G.solo ? G.p.filter(p => p.id === G.turno) : G.p.filter(p => p.on && p.id !== G.chi);
+const inGioco = () => G.solo ? G.p.filter(p => p.id === G.turno) : G.p.filter(p => p.on && p.id !== G.chi && (!G.duello || G.fase === 'classifica' || G.duello.includes(p.id) === (G.fase !== 'sfida')));
 
 function ricevi(id, a) { // stato di un giocatore: tutto da controllare
   const p = G.p.find(x => x.id === id);
@@ -526,6 +531,10 @@ function ricevi(id, a) { // stato di un giocatore: tutto da controllare
     if (G.scom[id] || typeof a.su !== 'string' || a.su === id && G.p.length > 2 || !G.p.some(x => x.id === a.su) || !poste().includes(a.b)) return;
     G.scom[id] = { su: a.su, q: a.b }; nuovo = true; SUONI.tocco();
     if (inGioco().every(y => G.scom[y.id])) return avanti();
+  } else if (G.fase === 'sfida') {
+    if (G.duello.includes(id) || G.tifo[id] !== undefined || ![0, 1].includes(a.d)) return;
+    G.tifo[id] = a.d; nuovo = true; SUONI.tocco();
+    if (inGioco().every(y => G.tifo[y.id] !== undefined)) return avanti();
   } else if (G.fase === 'segreto') {
     if (id !== G.turno) return;
     if (Number.isInteger(a.k) && a.k > G.cambi && G.cambi < 3) { G.cambi++; G.per = pescaPersonale(G.modo, p.n); nuovo = true; }
@@ -533,22 +542,28 @@ function ricevi(id, a) { // stato di un giocatore: tutto da controllare
   } else if (G.fase === 'disegna' || G.fase === 'scrivi') {
     const g = G.fase === 'scrivi' ? pulito(a.g) : foglioOk(a.g) && a.g; if (G.fogli[id] || !g) return; G.fogli[id] = g; nuovo = true; SUONI.tocco();
     if (inGioco().every(y => G.fogli[y.id])) return avanti();
-  } else if (G.fase === 'dom' && id !== G.chi) {
-    if (a.f === 1 && !p.f && !G.q.vf && !G.chi && !G.q.voto && !G.q.ord) { p.f = G.n; nuovo = true; }
+  } else if (G.fase === 'dom' && id !== G.chi && (!G.duello || G.duello.includes(id))) {
+    if (a.f === 1 && !G.duello && !p.f && !G.q.vf && !G.chi && !G.q.voto && !G.q.ord) { p.f = G.n; nuovo = true; }
     if (G.q.ord) {
       if (!G.ris[id] && Array.isArray(a.o) && a.o.length === 4 && [0, 1, 2, 3].every(i => a.o.includes(i))) {
         G.ris[id] = { i: -1, o: a.o.slice(), ms: Math.min(Math.max(num(a.ms, 1e9), 0), G.lim * 1000) }; nuovo = true; SUONI.tocco();
         if (inGioco().every(y => G.ris[y.id])) { chiudiDomanda(); return; }
       }
     } else if (Number.isInteger(a.i) && a.i >= 0 && a.i < G.q.o.length && !G.ris[id]) {
-      const x = a.x === 1 && !p.x && !G.finale && !G.chi && !G.q.voto; if (x) p.x = G.n;
+      const x = a.x === 1 && !G.duello && !p.x && !G.finale && !G.chi && !G.q.voto; if (x) p.x = G.n;
       G.ris[id] = { i: a.i, ms: Math.min(Math.max(num(a.ms, 1e9), 0), G.lim * 1000), x }; nuovo = true; SUONI.tocco();
       if (inGioco().every(y => G.ris[y.id])) { chiudiDomanda(); return; }
+      stringi();
     }
   } else if (G.fase === 'scegli' && id === G.turno && G.scelta < 0 && Number.isInteger(a.c) && a.c >= 0 && a.c < 6) { G.scelta = a.c; return avanti(); }
   if (nuovo) { aggiorna(); salva(); }
 }
 
+// manca una persona sola: il tempo che resta si accorcia (8 secondi su 20, 12 su 30), così gli altri non aspettano
+function stringi() {
+  const l = inGioco(), max = G.lim * 400; if (G.solo || l.length < 3 || G.q.ord || G.finale || !G.fine || G.pausa || l.filter(p => !G.ris[p.id]).length !== 1) return;
+  if (G.fine - Date.now() > max) G.fine = Date.now() + max;
+}
 function chiudiVoto() { // punti secondo la classifica dei voti: 150, 100, 50, poi 20; a pari voti stessi punti
   const v = G.q.ids.map(() => 0); Object.values(G.ris).forEach(r => v[r.i]++);
   const gradi = [...new Set(v.filter(Boolean))].sort((a, b) => b - a), primi = v.map((x, i) => i).filter(i => gradi.length && v[i] === gradi[0]);
@@ -583,6 +598,7 @@ function sollecita() { // a metà tempo, solo se qualcuno ha già risposto
 }
 function chiudiDomanda() {
   if (G.q.voto) return chiudiVoto();
+  if (G.duello) return chiudiSfida();
   if (G.finale && !G.solo && G.fase === 'dom') { G.fase = 'rullo'; G.dice = 'E la risposta giusta è...'; durata(3.6); aggiorna(); salva(); return; }
   const giusti = [], gioc = inGioco(); G.esiti = {}; G.bersaglio = '';
   for (const p of gioc) {
@@ -673,7 +689,8 @@ function vista() {
     resta: G.pausa ? G.pausa : G.fine ? Math.max(0, G.fine - Date.now()) : 0, pausa: G.pausa ? 1 : 0,
     q: dom ? { c: G.q.c, t: G.q.t, o: G.q.o, via: G.q.via || 0, vf: G.q.vf || 0, fin: G.finale ? G.premio : 0, nota: G.fase === 'esito' && G.q.nota || 0, ord: G.q.ord ? (G.fase === 'esito' ? G.q.ord : 1) : 0, anni: G.fase === 'esito' && G.q.anni || 0, mel: G.q.mel || 0, voto: G.q.voto || 0, ids: G.q.ids || 0, lg: G.q.lg || 0, vela: G.q.vela || 0, dx: G.q.dx || 0, dis: G.q.dis || 0, voti: G.fase === 'esito' && G.q.voti || 0 } : G.fase === 'segreto' ? { c: 9, t: G.per.t, o: G.per.o } : 0,
     ok: G.fase === 'esito' ? G.q.ok : -1, es: G.fase === 'esito' ? G.esiti : 0,
-    fatto: G.fase === 'dom' || G.fase === 'rullo' ? Object.keys(G.ris) : G.fase === 'scommetti' ? Object.keys(G.scom) : ['disegna', 'scrivi'].includes(G.fase) ? Object.keys(G.fogli) : [], dg: ['disegna', 'scrivi'].includes(G.fase) ? G.tema : 0, cf: G.fase === 'punta' ? G.catFin : -1,
+    fatto: G.fase === 'dom' || G.fase === 'rullo' ? Object.keys(G.ris) : G.fase === 'scommetti' ? Object.keys(G.scom) : G.fase === 'sfida' ? Object.keys(G.tifo) : ['disegna', 'scrivi'].includes(G.fase) ? Object.keys(G.fogli) : [], dg: ['disegna', 'scrivi'].includes(G.fase) ? G.tema : 0, cf: G.fase === 'punta' ? G.catFin : -1,
+    du: G.duello && (dom || G.fase === 'sfida') ? [...G.duello, G.temaSfida, G.fase === 'esito' ? G.vinceSfida : -1, G.fase === 'esito' ? G.tifo : 0] : 0,
     p: G.p.map(p => [p.id, p.n, p.av, p.s, p.g, p.x, p.f, vivo(p) ? 1 : 0, p.ko || 0, p.fila || 0]), sc: G.fase === 'verdetto' ? [G.capo, G.esito2] : 0, mt: G.meta || 0, ps: G.fase === 'scommetti' ? poste() : 0, to: vistaTorneo(), sq: G.sq ? G.sq.map(q => [q.n, q.av, q.m]) : 0, att: G.fase === 'lobby' && !G.sq && !G.solo ? [G.quanti, mancanti()] : 0, so: ['montepremi', 'divisione'].includes(G.fase) ? G.soldi : 0, nt: G.fase === 'lobby' ? mancanze(G.p.length) : '', sn: ['trionfo', 'sipario'].includes(G.fase) ? G.scena : 0, pr: G.fase === 'fine' ? G.premi : 0
   };
 }
@@ -703,7 +720,7 @@ function presenti(l) { // la regia riceve l'elenco dei dispositivi collegati
       continue;
     }
     const vecchio = G.p.find(p => (p.n.toLowerCase() === n.toLowerCase() || p.nd === n) && !gioc.some(z => z.id === p.id) && p.id !== me?.id);
-    if (vecchio) { if (G.scom) for (const b of Object.values(G.scom)) if (b.su === vecchio.id) b.su = d.id; if (G.quote) G.quote = G.quote.map(x => x === vecchio.id ? d.id : x); for (const o of [G.ris, G.bet, G.esiti, G.scom]) if (o && o[vecchio.id] !== undefined) { o[d.id] = o[vecchio.id]; delete o[vecchio.id]; } if (G.turno === vecchio.id) G.turno = d.id; if (G.chi === vecchio.id) G.chi = d.id; if (G.q && G.q.ids) G.q.ids = G.q.ids.map(x => x === vecchio.id ? d.id : x); G.passi.forEach(x => { if (x.turno === vecchio.id) x.turno = d.id; if (x.chi === vecchio.id) x.chi = d.id; }); vecchio.id = d.id; vecchio.nd = n; vecchio.dv = d.av; cambia = true; }
+    if (vecchio) { if (G.scom) for (const b of Object.values(G.scom)) if (b.su === vecchio.id) b.su = d.id; if (G.quote) G.quote = G.quote.map(x => x === vecchio.id ? d.id : x); if (G.duello) G.duello = G.duello.map(x => x === vecchio.id ? d.id : x); for (const o of [G.ris, G.bet, G.esiti, G.scom, G.tifo, G.duelli]) if (o && o[vecchio.id] !== undefined) { o[d.id] = o[vecchio.id]; delete o[vecchio.id]; } if (G.turno === vecchio.id) G.turno = d.id; if (G.chi === vecchio.id) G.chi = d.id; if (G.q && G.q.ids) G.q.ids = G.q.ids.map(x => x === vecchio.id ? d.id : x); G.passi.forEach(x => { if (x.turno === vecchio.id) x.turno = d.id; if (x.chi === vecchio.id) x.chi = d.id; }); vecchio.id = d.id; vecchio.nd = n; vecchio.dv = d.av; cambia = true; }
     else if (G.sq && G.p.some(p => p.n === n)) continue;
     else if (G.p.length < MAX && !['trionfo', 'divisione', 'fine', 'cassa', 'sipario'].includes(G.fase)) {
       let nome = n, k = 2; while (G.p.some(p => p.n.toLowerCase() === nome.toLowerCase())) nome = n.slice(0, 12) + ' ' + k++;
@@ -749,7 +766,7 @@ setInterval(() => {
 }, 200);
 function tempo() {
   const b = $('.tempo'); if (!b || !S) return;
-  const r = S.pausa ? S.resta : Math.max(0, scade - Date.now()), q = Math.min(1, r / ((['dom', 'disegna', 'scrivi'].includes(S.f) ? S.lim : S.f === 'segreto' ? 40 : S.f === 'scommetti' ? 45 : 25) * 1000));
+  const r = S.pausa ? S.resta : Math.max(0, scade - Date.now()), q = Math.min(1, r / ((['dom', 'disegna', 'scrivi', 'sfida'].includes(S.f) ? S.lim : S.f === 'segreto' ? 40 : S.f === 'scommetti' ? 45 : 25) * 1000));
   if (['disegna', 'scrivi'].includes(S.f) && !S.pausa && r < 2200) consegna(); // tempo quasi finito: si consegna da solo
   b.firstElementChild.style.transform = `scaleX(${q})`; b.classList.toggle('fretta', r < 5000);
   if (S.f !== 'dom' || !G || !ticOn || S.pausa || !r || S.q.mel && r > 5000) return;
@@ -844,7 +861,7 @@ ${sq ? `<div class="op"><b>Chi gioca? ${casa.rosa.length ? 'Siete in ' + casa.ro
 }
 const MODI = { ragazzi: 'Domande più semplici, adatte anche ai più giovani.', normale: 'Domande per tutta la famiglia.', adulti: 'Domande per tutti, più una manche maliziosa, mai esplicita. Solo se non ci sono minori.' };
 
-const MANCHE = { cultura: 'Cultura generale', conosci: 'Quanto mi conosci?', voi: 'Chi tra voi...', pop: 'Pop e pettegolezzi', tempo: 'Viaggio nel tempo', motivi: 'Motivetti', loghi: 'Indovina il marchio', coppie: 'Collega le coppie', disegni: 'Chi l\'ha disegnato?', finali: 'Continua tu', detti: 'Chi l\'ha detto?', vf: 'Vero o falso', natale: 'Natale' };
+const MANCHE = { cultura: 'Cultura generale', conosci: 'Quanto mi conosci?', voi: 'Chi tra voi...', pop: 'Pop e pettegolezzi', tempo: 'Viaggio nel tempo', motivi: 'Motivetti', loghi: 'Indovina il marchio', coppie: 'Collega le coppie', disegni: 'Chi l\'ha disegnato?', sfide: 'Ti sfido!', finali: 'Continua tu', detti: 'Chi l\'ha detto?', vf: 'Vero o falso', natale: 'Natale' };
 function opzioni(solo) {
   const quiz = casa.squadre || casa.tipo !== 'noi', t = QUANTE[casa.lungo] || 50;
   const tt = leggiTorneo(), corso = tt.n > 0 && tt.n < TORNEO.partite;
@@ -1021,10 +1038,11 @@ function scena() {
     if (m.i !== undefined) return `${testa}<p class="nota">Risposta segreta inviata!</p>`;
     return `${testa}${S.solo ? '' : '<div class="tempo"><i></i></div>'}<div class="ris">${S.q.o.map((o, i) => `<button class="r${i}" data-a="risp" data-v="${i}"><b>${'ABCD'[i]}</b><span>${E(o)}</span></button>`).join('')}</div>${S.cam < 3 ? `<div class="aiuti">${bott('cambia', 'Cambia domanda', 'pic due')}</div>` : ''}`;
   }
+  if (S.f === 'sfida') return vistaSfida(io, m);
   if (S.f === 'disegna') return vistaDisegna(p, m);
   if (S.f === 'scrivi') return vistaScrivi(p, m);
   if (S.f === 'dom' || S.f === 'esito' || S.f === 'rullo') {
-    const prot = S.chi && S.chi === io, p = prot ? null : S.p.find(x => x[0] === io), q = S.q, es = S.f === 'esito', scelta = es ? S.es[io]?.[0] : m.i, tolte = p && q.via && (m.f || p[6] === S.n) ? q.via : [], rullo = S.f === 'rullo', libero = p && !es && !rullo && m.i === undefined;
+    const prot = S.chi && S.chi === io, p = prot || S.du && !S.du.slice(0, 2).includes(io) ? null : S.p.find(x => x[0] === io), q = S.q, es = S.f === 'esito', scelta = es ? S.es[io]?.[0] : m.i, tolte = p && q.via && (m.f || p[6] === S.n) ? q.via : [], rullo = S.f === 'rullo', libero = p && !es && !rullo && m.i === undefined;
     if (prot && !es && me && !S.solo) { // il protagonista non vede le risposte: sembrerebbe una domanda per lui
       const c = COLORI[q.c] || '#ffe14a';
       return `<div class="dq zitto" style="--cat:${c}">${animale(pp(io)?.[2], 'oh')}<h3>${rullo ? 'E la risposta è...' : 'Ora tocca agli altri!'}</h3><p>${q.c === 9 ? 'Stanno indovinando la tua risposta.' : 'Stanno indovinando l\'autore. Shhh, sei tu!'}</p>${q.c === 9 && segretoMio ? `<p>Hai detto: <b>${E(segretoMio)}</b></p>` : ''}</div>${rullo ? '' : '<div class="tempo"><i></i></div>'}<p class="esito">Non rispondere e non dire niente!</p><p class="nota">Prendi 50 punti per ognuno che indovina.</p>`;
@@ -1033,14 +1051,15 @@ function scena() {
     if (q.ord) return ordina(q, es, pp(io), m);
     if (q.voto) return voto(q, es, pp(io), m, scelta);
     const gente = q.c === 21 || q.c === 23;
-    const risp = q.o.map((o, i) => { const viso = gente && pp(q.ids[i]), segno = viso ? animale(viso[2]) : `<b>${'ABCD'[i] || ''}</b>`, c = `r${i % 4} ${es ? (i === S.ok ? 'si' : 'no') : tolte.includes(i) ? 'no' : ''} ${scelta === i ? 'mia' : ''}`; return p && !es ? `<button class="${c}" data-a="risp" data-v="${i}" ${libero && !tolte.includes(i) ? '' : 'disabled'}>${segno}<span>${E(o)}</span></button>` : `<div class="r ${c}">${segno}<span>${E(o)}</span>${es && q.anni ? `<em>${E(q.anni[i])}</em>` : ''}${es ? facce(e => e[0] === i) : ''}</div>`; }).join('');
+    const risp = q.o.map((o, i) => { const viso = gente && pp(q.ids[i]), segno = viso ? animale(viso[2]) : `<b>${'ABCD'[i] || ''}</b>`, c = `r${i % 4} ${es ? (i === S.ok ? 'si' : 'no') : tolte.includes(i) ? 'no' : ''} ${scelta === i ? 'mia' : ''}`; return p && !es ? `<button class="${c}" data-a="risp" data-v="${i}" ${libero && !tolte.includes(i) ? '' : 'disabled'}>${segno}<span>${E(o)}</span></button>` : `<div class="r ${c}">${segno}<span>${E(o)}</span>${es && q.anni ? `<em>${E(q.anni[i])}</em>` : ''}${es ? facce((e, p) => e[0] === i && (!S.du || S.du.slice(0, 2).includes(p[0]))) : ''}</div>`; }).join('');
     let sotto = '';
-    if (rullo) sotto = '<p class="esito rullo">E la risposta giusta è...</p>';
+    if (S.du && !rullo && (es || !p || m.i === undefined)) sotto = sottoSfida(io, es);
+    else if (rullo) sotto = '<p class="esito rullo">E la risposta giusta è...</p>';
     else if (prot) sotto = es ? `<p class="esito">${num(S.es[io]?.[1]) ? '+' + num(S.es[io][1]) + ' punti: ti conoscono!' : 'Sei un mistero per tutti!'}</p>` : '<p class="nota">Stanno indovinando la tua risposta. Faccia da poker!</p>';
     else if (es && p) { const [, d, g] = S.es[io] || [-1, 0, 0]; sotto = `<p class="esito faccia">${S.es[io] ? animale(p[2], umore(S.es[io], p)) : ''}<span>${d > 0 ? '+' + num(d) + ' punti!' : S.es[io]?.[0] === S.ok ? 'Esatto!' : d < 0 ? num(d) + ' punti' : 'Niente punti'}${dettaglio(S.es[io])}</span></p>${g ? `<p class="nota">${g === 2 ? 'Tutte e sei le gemme: 500 punti in più!' : 'Hai vinto la gemma ' + CATEGORIE[q.c] + '.'}</p>` : ''}`; }
     else if (p && libero && !q.vf && !q.fin && !S.chi) sotto = `<div class="aiuti">${bott('doppio', m.x ? 'Raddoppio attivo' : 'Raddoppia', 'pic due ' + (m.x ? 'on' : ''), p[5] || m.x ? 'disabled' : '')}${bott('mezzi', '50 e 50', 'pic due', p[6] || m.f ? 'disabled' : '')}</div>`;
     else if (p && !es && m.i !== undefined && !S.solo) sotto = '<p class="esito">Risposta inviata!</p>';
-    return `<div class="dq" style="--cat:${COLORI[q.c] || '#ffe14a'}"><p>${S.ev && COLPI[S.ev] ? `<b class="ev">${COLPI[S.ev][0]} ${COLPI[S.ev][1]}</b> ` : ''}${q.fin ? `Vale ${num(q.fin)} punti. ` : ''}${q.vf ? 'Vero o falso?' : CATEGORIE[q.c]}</p><h3>${E(q.t)}</h3>${q.lg ? vistaLogo(q, es) : q.dis ? foglioSvg(q.dis) : ''}</div>${es || rullo ? '' : '<div class="tempo"><i></i></div>'}<div class="ris${gente ? ' gente' + (q.o.length > 4 ? ' tanta' : '') : ''}">${risp}</div>${q.nota ? `<p class="nota">${E(q.nota)}</p>` : ''}${sotto}${es && !p && !prot ? botta() : ''}${q.mel && (G || S.solo) ? `<div class="aiuti">${bott('riascolta', 'Riascolta', 'pic due')}</div>` : ''}`;
+    return `<div class="dq" style="--cat:${COLORI[q.c] || '#ffe14a'}"><p>${S.ev && COLPI[S.ev] ? `<b class="ev">${COLPI[S.ev][0]} ${COLPI[S.ev][1]}</b> ` : ''}${q.fin ? `Vale ${num(q.fin)} punti. ` : ''}${q.vf ? 'Vero o falso?' : CATEGORIE[q.c]}</p><h3>${es && q.lg ? 'È ' + E(q.o[S.ok]) + '!' : E(q.t)}</h3>${q.lg ? vistaLogo(q, es) : q.dis ? foglioSvg(q.dis) : ''}</div>${es || rullo ? '' : '<div class="tempo"><i></i></div>'}<div class="ris${gente ? ' gente' + (q.o.length > 4 ? ' tanta' : '') : ''}">${risp}</div>${q.nota ? `<p class="nota">${E(q.nota)}</p>` : ''}${sotto}${es && !p && !prot && !S.du ? botta() : ''}${q.mel && (G || S.solo) ? `<div class="aiuti">${bott('riascolta', 'Riascolta', 'pic due')}</div>` : ''}`;
   }
   if (S.f === 'classifica') return `<div class="tit" style="padding:0"><h2 style="font-size:clamp(30px,5vw,56px)">Classifica</h2></div>${classifica(io)}`;
   if (S.f === 'cassa') return tabellone(S.to, true);
@@ -1087,7 +1106,7 @@ function voto(q, es, p, m) {
   return `${testa}<div class="tempo"><i></i></div><div class="voti">${q.o.map((n, i) => p ? `<button data-a="risp" data-v="${i}" class="${m.i === i ? 'mia' : ''}" ${fatto ? 'disabled' : ''}>${viso(i)}${E(n)}</button>` : `<div>${viso(i)}${E(n)}</div>`).join('')}</div>${fatto ? '<p class="esito">Voto inviato! Dopo si scopre chi ha votato chi.</p>' : ''}`;
 }
 // chi ha scelto cosa: le faccine sulla risposta data (solo alla soluzione)
-const facce = (quali, scritta = () => '') => { const l = S.p.filter(p => S.es[p[0]] && quali(S.es[p[0]])); return l.length ? `<i class="chi${l.length > 6 ? ' folla' : ''}">${l.map(p => { const t = scritta(S.es[p[0]]); return `<u title="${E(p[1])}">${animale(p[2], umore(S.es[p[0]], p))}${t ? `<s>${E(t)}</s>` : ''}</u>`; }).join('')}</i>` : ''; };
+const facce = (quali, scritta = () => '') => { const l = S.p.filter(p => S.es[p[0]] && quali(S.es[p[0]], p)); return l.length ? `<i class="chi${l.length > 6 ? ' folla' : ''}">${l.map(p => { const t = scritta(S.es[p[0]]); return `<u title="${E(p[1])}">${animale(p[2], umore(S.es[p[0]], p))}${t ? `<s>${E(t)}</s>` : ''}</u>`; }).join('')}</i>` : ''; };
 const quantiPosti = () => S.solo ? '' : `<div class="posti">${facce(() => true, e => e[3] ? num(e[0]) + '/4' : '-')}</div>`;
 // la faccia segue il gioco: esulta se indovina, si arrabbia se perde punti o sbaglia due volte di fila, resta di sasso se il tempo scade
 const umore = (e, p) => giusto(e) ? 'festa' : e[1] < 0 || p[8] > 1 && !S.q.voto ? 'rabbia' : S.q.voto ? (e[1] ? '' : 'oh') : e[0] === -1 || S.q.ord && !e[3] ? 'oh' : 'giu';
@@ -1117,7 +1136,7 @@ function mostra() {
   $('.studio').dataset.f = S.f; if ($('.pres').dataset.ho !== String(num(S.ho))) { $('.pres').dataset.ho = num(S.ho); $('.pres .gino').outerHTML = gino(false, num(S.ho)); }
   const buoni = S.es ? Object.entries(S.es).filter(([id, e]) => id !== S.chi && giusto(e)).length : 0;
   $('.pres .gino').dataset.u = ['montepremi', 'trionfo', 'divisione', 'fine', 'cassa', 'sipario'].includes(S.f) ? 'festa' : S.f === 'esito' ? (buoni ? 'festa' : 'giu') : '';
-  const passo = S.n + S.f, m = mio.n === S.n ? mio : {}, k = [passo, S.cam, m.i, m.x, m.f, m.b, m.g ? 1 : 0, ['disegna', 'scrivi'].includes(S.f) ? S.fatto.length * !me : 0, (m.o || []).join(''), casa.su, m.i !== undefined || S.f !== 'dom' ? '' : S.p.find(p => p[0] === me?.id)?.slice(5, 7)].join();
+  const passo = S.n + S.f, m = mio.n === S.n ? mio : {}, k = [passo, S.cam, m.i, m.d, m.x, m.f, m.b, m.g ? 1 : 0, ['disegna', 'scrivi'].includes(S.f) ? S.fatto.length * !me : 0, (m.o || []).join(''), casa.su, m.i !== undefined || S.f !== 'dom' ? '' : S.p.find(p => p[0] === me?.id)?.slice(5, 7)].join();
   if (!mostrata.startsWith(passo + ',')) {
     scade = Date.now() + num(S.resta); aperta = Date.now(); ultimoTic = 0;
     $('#fum').textContent = S.dice; if (S.q && S.q.mel && G) { zitto(); if (S.f === 'dom') setTimeout(() => S && S.f === 'dom' && suona(S.q.mel, true), 700); else suonando.forEach(o => { try { o.stop(); } catch {} }); }
@@ -1125,6 +1144,7 @@ function mostra() {
     if (S.f !== 'scommetti' || !S.solo || S.turno !== casa.suDi) { casa.su = ''; casa.suDi = S.turno; }
     if (S.f === 'dom' && G && !S.q.mel) SUONI.tadaa(); if (S.f === 'titolo' && G && S.n > 1) SUONI.sigla();
     if (S.f === 'esito') { const e = S.es[S.solo ? S.turno : me?.id]; e ? (giusto(e) ? SUONI.giusto() : SUONI.sbagliato()) : SUONI.rivela(); if (e && e[2]) coriandoli(40); try { if (e && !S.solo) navigator.vibrate?.(giusto(e) ? [60, 40, 60] : 200); } catch {} }
+    if (S.f === 'sfida' && G) SUONI.colpo();
     if (S.f === 'rullo') G ? SUONI.rullo(3.2) : navigator.vibrate?.([40, 60, 40, 60, 40, 60, 40]); if (S.f === 'colpo') { if (G) SUONI.colpo(); navigator.vibrate?.([80, 50, 160]); }
     if (S.f === 'sfilata') { if (G) { SUONI.via(); setTimeout(() => S && S.f === 'sfilata' && SUONI.applauso(.8), 900); } }
     if (G && S.f === 'esito') { if (buoni) setTimeout(() => SUONI.applauso(buoni > 1 ? .9 : .5), 350); if (S.bt) setTimeout(() => S && S.f === 'esito' && SUONI.batteria(), 1500); }
@@ -1141,7 +1161,7 @@ function mostra() {
     const nuova = !mostrata.startsWith(passo + ','); mostrata = k; const s = $('#scena'); s.innerHTML = scena(); if (S.f === 'sfilata' && s.getAnimations && S.resta < 5300) s.getAnimations({ subtree: true }).forEach(a => a.playbackRate = 5375 / Math.max(2500, S.resta));
     if (nuova && s.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) s.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   }
-  $('#prog').textContent = S.f === 'apertura' ? 'Silenzio in sala' : S.f === 'sfilata' ? 'Ecco i concorrenti' : S.f === 'scommetti' ? 'La scommessa' : S.f === 'colpo' ? 'Colpo di scena' : S.f === 'montepremi' ? `Euro quiz, partita ${num(S.so[3])} di ${TORNEO.partite}` : S.f === 'divisione' ? 'Il montepremi' : S.f === 'trionfo' ? 'Il trionfo' : S.f === 'sipario' ? 'Gran finale del torneo' : S.f === 'cassa' ? 'La cassa' : S.f === 'fine' ? 'Premiazione' : S.f === 'verdetto' ? 'Le scommesse' : S.mt ? `Si vince a ${S.mt}` : S.av[1] ? `Domanda ${Math.max(1, S.av[0])} di ${S.av[1]}` : '';
+  $('#prog').textContent = S.f === 'apertura' ? 'Silenzio in sala' : S.f === 'sfilata' ? 'Ecco i concorrenti' : S.f === 'scommetti' ? 'La scommessa' : S.f === 'sfida' ? 'Ti sfido!' : S.f === 'colpo' ? 'Colpo di scena' : S.f === 'montepremi' ? `Euro quiz, partita ${num(S.so[3])} di ${TORNEO.partite}` : S.f === 'divisione' ? 'Il montepremi' : S.f === 'trionfo' ? 'Il trionfo' : S.f === 'sipario' ? 'Gran finale del torneo' : S.f === 'cassa' ? 'La cassa' : S.f === 'fine' ? 'Premiazione' : S.f === 'verdetto' ? 'Le scommesse' : S.mt ? `Si vince a ${S.mt}` : S.av[1] ? `Domanda ${Math.max(1, S.av[0])} di ${S.av[1]}` : '';
   ridisegna($('#strip'), striscia()); if (S.q && S.q.dx) fili(); ridisegnaFoglio();
   incastra();
   const bm = $('#bm'); bm.textContent = muto ? 'Audio: no' : G && audio?.state !== 'running' ? 'Audio: tocca qui' : 'Audio: sì'; if ($('#bv')) $('#bv').textContent = voceOn ? 'Voce: sì' : 'Voce: no';
@@ -1224,7 +1244,7 @@ const AZIONI = {
 ${v('Risposta giusta', ['<b>100 punti</b> (50 nel vero o falso).', '<b>Velocità:</b> fino ad altri 100 (50 nel vero o falso). Subito valgono quasi tutti, a metà tempo la metà, alla fine zero.', '<b>Serie:</b> +20 alla seconda giusta di fila, +40 alla terza, fino a +100. Chi sbaglia riparte da zero.', '<b>Gemma:</b> +50 la prima volta che indovini una categoria. Con tutte e sei, altri 500.', 'Se sbagli, di solito non perdi niente.'])}
 ${v('Aiuti, una volta a partita', ['<b>Raddoppia:</b> se indovini, risposta, velocità e serie valgono doppio.', '<b>50 e 50:</b> toglie due risposte sbagliate.'])}
 ${v('Colpi di scena', Object.values(COLPI).map(c => `<b>${c[1]}</b> ${c[2]}`))}
-${v('Altre manche', ['<b>In ordine e coppie:</b> tutto giusto 150, più fino a 50 di velocità. Altrimenti 30 per ogni posto o coppia giusta.', '<b>Votazioni:</b> 150 a chi vota come la maggioranza, poi 100, 50 e 20.', '<b>Quanto mi conosci, disegni e finali:</b> 150 a chi indovina, 50 al protagonista per ognuno che ci riesce.'])}
+${v('Altre manche', ['<b>In ordine e coppie:</b> tutto giusto 150, più fino a 50 di velocità. Altrimenti 30 per ogni posto o coppia giusta.', '<b>Votazioni:</b> 150 a chi vota come la maggioranza, poi 100, 50 e 20.', '<b>Quanto mi conosci, disegni e finali:</b> 150 a chi indovina, 50 al protagonista per ognuno che ci riesce.', '<b>Ti sfido:</b> 200 a chi vince la sfida, 100 a chi ha indovinato il vincitore. Se rispondono bene tutti e due vince il più veloce; se sbagliano tutti e due, niente punti. Nessuno perde niente.'])}
 ${v('Gran finale', ['Tre domande a premio alto, uguale per tutti: 300, 400 e 500 punti. Nella Veloce 200, 300 e 400, nella Lampo 100, 200 e 300.', 'Velocità e serie non contano. <b>Chi sbaglia non perde niente.</b>'])}
 ${v('Scommessa iniziale', ['Se il tuo favorito è in testa alla fine vinci i punti puntati, altrimenti li perdi.', 'Sotto zero non si va mai.'])}
 <div class="fondo">${bott('tuochiudi', 'Ho capito')}</div></div>`;
@@ -1266,7 +1286,7 @@ ${b('azzeratutto', 'Azzera euro quiz', t ? 'Euro quiz e salvadanai da capo per t
   penna(v) { mioFoglio().c = +v; ridisegnaFoglio(); }, cancella() { mioFoglio().t.pop(); poi('foglio', () => foglio); ridisegnaFoglio(); }, consegna,
   azzera() { mio = { n: S.n }; }, riascolta: () => suona(S.q.mel, true), manche: v => casa.manche[v] = !casa.manche[v],
   cambia: () => gioca({ k: S.cam + 1 }),
-  doppio: () => gioca({ x: 1 }), mezzi: () => gioca({ f: 1 }), cat: v => gioca({ c: +v }), punta: v => gioca(S.f === 'scommetti' ? { su: casa.su, b: +v } : { b: +v }),
+  tifa: v => gioca({ d: +v }), doppio: () => gioca({ x: 1 }), mezzi: () => gioca({ f: 1 }), cat: v => gioca({ c: +v }), punta: v => gioca(S.f === 'scommetti' ? { su: casa.su, b: +v } : { b: +v }),
   faccia(v) { if (Date.now() - num(me.r?.[0]) < 700) return; me.r = [Date.now(), +v]; volo(+v, me.nome); if (G) aggiorna(); else spedisci(); },
   muto(v, b) { if (!muto && b.textContent.includes('tocca')) return; muto = !muto; mem.scrivi('muto', muto); }, voce() { pannelloVoce(); if (!$('#tu').open) $('#tu').showModal(); },
   voceacc(v) { voceTipo = v; voceOn = !!v; mem.scrivi('voceTipo', v); zitto(); pannelloVoce(); },

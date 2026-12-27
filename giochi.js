@@ -30,7 +30,7 @@ function vistaLogo(q, es) {
   const l = LOGHI[q.lg - 1]; if (!l) return '';
   // un orologio solo per domanda: se la scena si ridisegna (risposta data, pausa) la sfocatura non torna indietro
   const k = S.id + '.' + S.n; if (svelato.k !== k) svelato = { k, da: Date.now() - (S.f === 'dom' && S.lim ? Math.max(0, S.lim * 1000 - num(S.resta)) : 0) };
-  return `<div class="logo ${es ? '' : 'v' + num(q.vela)}" style="--gia:-${Date.now() - svelato.da}ms"><svg viewBox="${l[4]}" aria-label="Simbolo da indovinare"><path fill="#${l[3]}" d="${l[5]}"/></svg></div>`;
+  return `<div class="logo ${es ? 'vero' : 'v' + num(q.vela)}" style="--gia:-${Date.now() - svelato.da}ms"><svg viewBox="${l[4]}" aria-label="${es ? 'Marchio di ' + E(l[0]) : 'Simbolo da indovinare'}"><path fill="#${l[3]}" d="${l[5]}"/></svg></div>`;
 }
 
 /* ---------- coppie ---------- */
@@ -122,4 +122,37 @@ function vistaScrivi(p, m) {
   if (!p) return `${testa}<div class="tavolozza">💬</div><p class="esito">${S.fatto.length} su ${S.p.filter(x => x[7]).length} hanno scritto</p><p class="nota">Scrivete il finale che volete, più è vostro meglio è. Poi si indovina chi è stato.</p>`;
   if (m.g) return `${testa}<p class="esito">«${E(m.g)}»</p><p class="nota">Inviato! Adesso faccia da poker.</p>`;
   return `${testa}<textarea id="finale" maxlength="70" rows="2" placeholder="Scrivi il tuo finale" autocomplete="off" aria-label="Il tuo finale"></textarea><div class="aiuti">${bott('consegna', 'Invia', 'pic due')}</div>`;
+}
+
+/* ---------- ti sfido: due si sfidano su un tema, gli altri dicono chi vincerà prima di vedere la domanda ---------- */
+function lanciaSfida() { // sfidanti a rotazione: prima chi ne ha fatte meno; servono almeno tre persone collegate
+  const l = G.p.filter(vivo); G.duello = 0; if (l.length < 3) { G.temaSfida = caso([0, 1, 2, 3, 4, 5]); return false; }
+  G.duelli = G.duelli || {}; const [a, b] = mescola(l).sort((x, y) => num(G.duelli[x.id]) - num(G.duelli[y.id]));
+  for (const x of [a, b]) G.duelli[x.id] = num(G.duelli[x.id]) + 1;
+  const gia = G.temi || [], temi = [0, 1, 2, 3, 4, 5, 13, 14, 15, 17, 18].filter(c => !gia.includes(c)); G.temaSfida = caso(temi.length ? temi : [0, 1, 2, 3, 4, 5]); G.temi = [...gia, G.temaSfida].slice(-6);
+  G.fase = 'sfida'; G.duello = [a.id, b.id]; G.tifo = {}; G.vinceSfida = -1; G.lim = 20; G.dice = `Sfida! ${a.n}... contro ${b.n}! Tema: ${CATEGORIE[G.temaSfida].replace(/\.+$/, '')}.`; durata(G.lim); return true;
+}
+function chiudiSfida() { // vince chi risponde bene; se rispondono bene tutti e due, il più veloce
+  const ok = G.duello.filter(id => G.ris[id] && G.ris[id].i === G.q.ok).sort((a, b) => G.ris[a].ms - G.ris[b].ms), v = ok.length ? G.duello.indexOf(ok[0]) : -1;
+  G.vinceSfida = v; G.esiti = {}; G.bersaglio = '';
+  for (const p of G.p) {
+    const sfida = G.duello.includes(p.id), r = G.ris[p.id], t = G.tifo[p.id]; let d = 0;
+    if (sfida) { p.tot++; if (ok.includes(p.id)) { p.ok++; p.ms += r.ms; } if (p.id === ok[0]) d = 200; G.esiti[p.id] = [r ? r.i : -1, d, 0]; }
+    else { if (t === undefined && !vivo(p)) continue; if (v >= 0 && t === v) d = 100; G.esiti[p.id] = [d ? G.q.ok : t === undefined ? -1 : -2, d, 0]; }
+    p.s += d; p.d = d;
+  }
+  G.fase = 'esito'; G.dice = v < 0 ? frase('sfidaNo') : frase('sfidaVince', nomeDi(ok[0])); durata(6.5); aggiorna(); salva();
+}
+function duellanti(io, m, scegli) {
+  return `<div class="duello">${[0, 1].map(i => { const p = pp(S.du[i]) || ['', '?', 0], v = S.du[3]; return `<${scegli ? `button data-a="tifa" data-v="${i}"` : 'div'} class="d${i} ${m.d === i ? 'mia' : ''} ${v === i ? 'vince' : v >= 0 ? 'perde' : ''}">${animale(p[2], v === i ? 'festa' : v >= 0 ? 'giu' : '')}<b>${E(p[1])}</b></${scegli ? 'button' : 'div'}>`; }).join('<i>VS</i>')}</div>`;
+}
+function vistaSfida(io, m) {
+  const c = num(S.du[2]), k = S.du.slice(0, 2).indexOf(io), tifa = io && k < 0 && pp(io), gia = tifa && (m.d !== undefined || S.fatto.includes(io));
+  return `<div class="dq" style="--cat:${COLORI[c]}"><p>Tema della sfida</p><h3>${E(CATEGORIE[c])}</h3></div><div class="tempo"><i></i></div>${duellanti(io, m, tifa && !gia)}${k >= 0 ? '<p class="esito">Tocca a te!</p><p class="nota">Gli altri scelgono chi vincerà. Fra poco arriva la domanda, solo per voi due.</p>' : gia ? '<p class="esito">Scelta fatta!</p>' : `<p class="esito">Chi vincerà?</p>${tifa ? '<p class="nota">Se indovini prendi 100 punti. Se sbagli non perdi niente.</p>' : '<p class="nota">Scegliete dal telefono, prima di vedere la domanda.</p>'}`}`;
+}
+function sottoSfida(io, es) { // sotto la domanda: chi si sfida e, alla fine, chi ha vinto e com'è andata a chi guarda
+  const n = i => E(pp(S.du[i])?.[1]), sfida = S.du.slice(0, 2).includes(io), e = es && S.es[io], v = S.du[3];
+  if (!es) return sfida ? '<p class="nota">La sfida è tua: conta anche la velocità.</p>' : `${duellanti(io, {})}${io && pp(io) ? `<p class="nota">Rispondono solo ${n(0)} e ${n(1)}. Niente suggerimenti!</p>` : ''}`;
+  const t = v < 0 ? 'Sbagliano tutti e due!' : `Vince ${n(v)}!`, mio = !e ? '' : e[1] ? `+${num(e[1])} punti!` : sfida ? (e[0] === S.ok ? 'Giusta, ma più lenta' : 'Niente punti') : e[0] === -1 ? 'Non hai scelto' : 'Niente punti';
+  return `${duellanti(io, {})}<p class="esito">${t}</p>${mio ? `<p class="nota"><b>${mio}</b></p>` : ''}`;
 }

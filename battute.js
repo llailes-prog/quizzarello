@@ -414,6 +414,16 @@ Chi ha la faccia da vittoria? Puntate!
 Annusate l'aria: su chi puntate?
 Scommessa segreta! Acqua in bocca fino alla fine.
 Guardatevi bene intorno e scegliete un cavallo. Un parente, volevo dire.
+@sfidaVince
+{n} vince la sfida! L'altro studi, per la prossima.
+Sfida a {n}! E chi ci credeva... passa alla cassa.
+Colpo secco di {n}. Al tappeto, con affetto.
+{n} non perdona. Mi ricorda qualcuno... me.
+@sfidaNo
+Sbagliate tutte e due! Una sfida al ribasso.
+Non vince nessuno. Che duello... di cuscini.
+Due risposte, zero giuste. Le avete concordate?
+Punti a nessuno. Il livello mi commuove.
 @passa
 Passate il telefono a {n}. Con delicatezza!
 Tocca a {n}. Gli altri, muti come pesci.
