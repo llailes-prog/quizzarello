@@ -722,6 +722,39 @@ b Che lucidità, Nina! In tutti i sensi.
 b Neanche un granello di dubbio: brava Nina!
 u Nina sale, e intanto spolvera i gradini.
 g Nina scende. Dice che la classifica è sporca.
+@Lucky
+t Lucky, meno bla bla e più lettere: A, B, C o D?
+t Lucky, radiolina di casa, cambia stazione e rispondi!
+t Bzzz... Lucky, posati su una risposta!
+t Lucky, molla il telefono! Ah no, serve. Allora usalo!
+t Lucky, l'arbitro guarda l'orologio: tira!
+s Lucky, palla in tribuna!
+s Sbagliata. Lucky adesso brontola fino a domattina.
+s Lucky, protestare non cambia il risultato. Però continua, è bello.
+s Lucky ha combinato un casino. Come da programma!
+s Interferenze sulla radiolina di Lucky!
+b GOL di Lucky! E adesso chi lo zittisce più?
+b Giusta! La radiolina Lucky trasmette a tutto volume!
+b Lucky punge ancora: zanzara uno, domanda zero!
+b Lucky di nome e di fatto!
+u Lucky sale, e lo racconterà per tre settimane.
+g Lucky scende. Preparate i tappi per le orecchie.
+@Niki
+t Niki, la domanda ha zero calorie: mordila!
+t Niki, è una risposta, non un panettone: prendila tutta!
+t Niki, le calorie le contiamo dopo. Tocca un tasto!
+t Niki, sei ancora fra noi o sei già in bagno?
+t Niki, il tiramisù ti distrae apposta!
+s Niki, questa ti resta sullo stomaco. Bagno in fondo a destra!
+s Sbagliata, Niki. Colpa di quel mezzo cioccolatino di ieri.
+s Niki, ti ha tradito il torrone. Di nuovo!
+s Niki si è pentita della risposta. E pure del pandoro.
+b Niki! Leggera, leggerissima, e centra il bersaglio!
+b Giusta! Niki si è meritata una fettina. Sottile, lo so.
+b Niki uno, panettone zero!
+b Niki risponde veloce come quando cerca il bagno!
+u Niki sale! Tranquilla, solo in classifica.
+g Niki scende. Di posizione: la linea non c'entra.
 @Vilma
 t Vilma, il tavolo è pronto: manca la tua risposta!
 t Vilma, una A, una B, o una fetta di torta?

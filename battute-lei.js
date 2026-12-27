@@ -251,6 +251,23 @@ s Nina, sbagliata. Ma ordinatissima!
 b Nina! Pulita, precisa, perfetta!
 u Nina sale e lucida il podio.
 g Nina scende. Attenti alla ciabatta!
+@Lucky
+t Lucky, tesoro, prendi fiato e tocca un tasto!
+t Bzzz! Lucky, o rispondi o prendo la paletta!
+s Lucky, traversa piena! E il vaso era mio.
+s Sbagliata, Lucky! Brontola pure, ho messo le cuffie.
+b Lucky in rete! Mamma, tieni pronto il vetraio!
+u Lucky sale! La radiolina passa in alta definizione.
+g Lucky scende. Ascoltate... no, parla ancora.
+@Niki
+t Niki, quante calorie ha la risposta B? Zero, tesoro!
+t Niki, il bagno è libero, ma prima rispondi!
+s Niki, errore pesante. Il pandoro giura che non c'entra.
+s Sbagliata! Niki, niente sensi di colpa: quelli li vendo io.
+b Niki! Una risposta così vale due fette. Va bene, mezza!
+b Niki scatta come dopo il tiramisù!
+u Niki sale! Si è pesata la domanda prima di rispondere.
+g Niki scende. Il torrone festeggia, che perfido!
 @Vilma
 t Vilma, scegli tu, che io mi fido!
 t Vilma, una risposta e poi la torta. Affare fatto?
