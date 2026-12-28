@@ -81,7 +81,7 @@ function palco() {
   const tenda = [0, 1, 2, 3].map(i => `<path d="M${i * 44} 0h44q6 210-${10 + i * 12} 420H${i * 30 - 20}q${20 - i * 2}-210 ${20 + i * 14}-420z" fill="${i % 2 ? '#d61f3a' : '#a80f26'}"/>`).join('');
   // Tutta la famiglia: due file per lato, con in mezzo Lucifero
   const gente = PROFILI.map((_, i) => i), meta = Math.ceil(gente.length / 2), fila = (l, y, lato, da, passo) => l.map((i, k) => `<svg x="${lato < 0 ? da + k * passo : 1000 - da - lar - k * passo}" y="${y + su}" width="${lar}" height="${lar}">${animale(i + 12, k % 3 === 1 ? 'festa' : '')}</svg>`).join(''), lar = meta > 8 ? 130 : 142, su = 142 - lar;
-  const lato = (l, s) => { const d = Math.floor(l.length / 2); return fila(l.slice(0, d), 196, s, 52, 98) + fila(l.slice(d), 304, s, 4, l.length - d > 4 ? 83 : 101); };
+  const lato = (l, s) => { const d = Math.floor(l.length / 2); return fila(l.slice(0, d), 196, s, d > 4 ? 34 : 52, d > 4 ? 78 : 98) + fila(l.slice(d), 304, s, 4, l.length - d > 4 ? 83 : 101); };
   return `<svg viewBox="0 0 1000 510" role="img" aria-label="Lo studio di Quizzarello con Lucifero e tutta la famiglia"><defs><linearGradient id="fondo" y2="1" x2="0"><stop stop-color="#5c0820"/><stop offset="1" stop-color="#93122f"/></linearGradient></defs>
 <rect width="1000" height="510" fill="url(#fondo)"/><path d="M330 0 120 430h360zM670 0 520 430h360z" fill="#ffe14a14"/><ellipse cx="500" cy="424" rx="480" ry="52" fill="#4d0514"/>
 <g fill="#ffd21f"><rect x="205" y="22" width="590" height="166" rx="34"/></g><rect x="222" y="58" width="556" height="96" rx="18" fill="#2a0410"/><g fill="#c98e00">${lamp}</g>

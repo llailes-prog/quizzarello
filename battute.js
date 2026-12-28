@@ -774,6 +774,23 @@ b Niki uno, panettone zero!
 b Niki risponde veloce come quando cerca il bagno!
 u Niki sale! Tranquilla, solo in classifica.
 g Niki scende. Di posizione: la linea non c'entra.
+@Roby
+t Roby, metti giù un telefono! Anche tutti e tre!
+t Roby, la risposta non serve in alta definizione: tocca!
+t Roby, stai mettendo a fuoco? La domanda è già scaduta!
+t Roby, Dot non può giocare al posto tuo. O forse sì?
+t Roby, non chiedere a Dot: sta aspettando te!
+s Roby, foto mossa! E pure la risposta.
+s Sbagliata! Roby dà la colpa a Dot. Dot dà la colpa alla rete.
+s Roby, questa cancellala subito dalla galleria!
+s Roby fuori fuoco. Capita ai migliori obiettivi!
+s Dot si era tanto raccomandato, Roby!
+b Clic! Roby ha centrato l'inquadratura!
+b Giusta! Roby, dimmi la verità: chi ha risposto, tu o Dot?
+b Risposta da copertina, Roby!
+b Roby e Dot battono il cinque. Dot non ha le mani, ma apprezza!
+u Roby sale! E ha già fotografato la classifica.
+g Roby scende. Tranquilli, con un filtro sembra primo.
 @Vilma
 t Vilma, il tavolo è pronto: manca la tua risposta!
 t Vilma, una A, una B, o una fetta di torta?

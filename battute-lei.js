@@ -282,6 +282,15 @@ b Niki! Una risposta così vale due fette. Va bene, mezza!
 b Niki scatta come dopo il tiramisù!
 u Niki sale! Si è pesata la domanda prima di rispondere.
 g Niki scende. Il torrone festeggia, che perfido!
+@Roby
+t Roby, tesoro, guardami negli occhi. Non nello schermo!
+t Roby, tre telefoni e nessuna risposta?
+s Roby, sbagliata! Questa non la salva neanche un filtro.
+s Errore, Roby! Dot fa finta di non conoscerti.
+b Roby! Bella, nitida e pure giusta!
+b Giusta, Roby! Un bacio a te e una presa di corrente a Dot!
+u Roby sale, e da lassù la foto viene benissimo.
+g Roby scende. Dot sta già cercando le istruzioni.
 @Vilma
 t Vilma, scegli tu, che io mi fido!
 t Vilma, una risposta e poi la torta. Affare fatto?
