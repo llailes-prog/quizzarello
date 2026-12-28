@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 52;
+const MAX = 12, VERSIONE = 53;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -462,7 +462,7 @@ function entra(p) {
       || ['colpo', 'nessuno', 'sconfitta', 'trionfo'].includes(p.n) && G.generali?.[n] && !(p.n === 'trionfo' && !vince)) return avanti(); // niente botte ai ragazzi: torta in faccia
     (G.generali ??= {})[n] = 1; segnaScena(n); // i video uguali per tutti si vedono una volta a serata, poi restano quelli personali
     if (n === 'spiega') G.spiegata = 1; // la botte si spiega una volta a serata
-    G.fase = 'apertura'; G.film = n; G.filmChi = p.n === 'vince' || p.n === 'perde' ? chi.n : ''; G.dice = (FILM[n] || FILM[p.n])[0]; durata(p.n === 'entrata' && voceOn && !muto ? 9.2 : n === 't-18' ? 8.9 : (FILM[n] || FILM[p.n])[1]);
+    G.fase = 'apertura'; G.film = n; G.filmChi = p.n === 'vince' || p.n === 'perde' ? chi.n : ''; G.dice = (FILM[n] || FILM[p.n])[0]; durata(p.n === 'entrata' && voceOn && !muto ? FILM.entrata[1] + 2.6 : n === 't-18' ? 8.9 : (FILM[n] || FILM[p.n])[1]);
   }
   if (p.k === 'sfilata') {
     if (!chi) return avanti();
@@ -961,7 +961,7 @@ function fumata(grande) {
   tFumo = setTimeout(() => { d.remove(); $('.studio')?.classList.remove('altrove'); }, grande ? 3100 : 1000);
 }
 // filmati a tutto schermo: si scaricano in anticipo e, se mancano, il gioco va avanti senza
-const filmati = {}, FILM = { entrata: ['Buonasera! Sono Lucifero, e questa è la mia voce.', 6.6, 'Silenzio in sala: sta arrivando qualcuno.'], colpo: ['Colpo di scena!', 5, 'Che cosa sta combinando Lucifero?'], trionfo: ['Ecco il podio!', 6, 'Il podio aspetta chi ha vinto.'],
+const filmati = {}, pellicole = {}, FILM = { entrata: ['Buonasera! Sono Lucifero, e questa è la mia voce.', 6.6, 'Silenzio in sala: sta arrivando qualcuno.'], colpo: ['Colpo di scena!', 5, 'Che cosa sta combinando Lucifero?'], trionfo: ['Ecco il podio!', 6, 'Il podio aspetta chi ha vinto.'],
   nessuno: ['Nessuno!', 5.2, 'Lucifero sta ridendo di voi.'], sconfitta: ['E in fondo alla classifica...', 6.4, 'Chi finirà nel barile?'], spiega: ['Chi perde tutto resta in botte!', 7.2, 'Lucifero spiega la botte.'], perde: ['Coraggio!', 5.2, 'Nel barile!'], vince: ['Che trionfo!', 5.2, 'Sul podio!'] };
 if (haLei) Object.assign(FILM, { lei: ['Largo, tesori! Adesso comando io.', 8.2, 'Odore di rose bruciate...'], lui: ['Eccomi di nuovo! Vi ero mancato?', 7.8, 'Odore di zolfo...'],
   'lei-nessuno': ['Nessuno!', 5.2, 'Luciferina sta ridendo di voi.'], 'lei-colpo': ['Colpo di scena!', 5.2, 'Che cosa sta combinando Luciferina?'], 'lei-trionfo': ['Ecco il podio!', 5.2, 'Il podio aspetta.'], 'lei-sconfitta': ['E in fondo alla classifica...', 5.2, 'Chi finirà nel barile?'] });
@@ -978,7 +978,7 @@ function preparaFinale() {
 }
 async function preparaFilm(n) {
   if (n in filmati) return; filmati[n] = '';
-  try { let x = await fetch('clip/' + n + '.mp4?v=' + VERSIONE); if (!x.ok && /-\d+-\d$/.test(n)) x = await fetch('clip/' + n.slice(0, -2) + '.mp4?v=' + VERSIONE); if (!x.ok) throw x.status; filmati[n] = URL.createObjectURL(new Blob([await x.arrayBuffer()], { type: 'video/mp4' })); } catch { delete filmati[n]; }
+  try { let x = await fetch('clip/' + n + '.mp4?v=' + VERSIONE); if (!x.ok && /-\d+-\d$/.test(n)) x = await fetch('clip/' + n.slice(0, -2) + '.mp4?v=' + VERSIONE); if (!x.ok) throw x.status; pellicole[n] = new Blob([await x.arrayBuffer()], { type: 'video/mp4' }); filmati[n] = URL.createObjectURL(pellicole[n]); } catch { delete filmati[n]; }
 }
 // se una scritta non sta nel suo riquadro (testo ingrandito dal sistema, schermi strani) si rimpicciolisce finché entra
 function incastra() {
@@ -999,17 +999,31 @@ function incastra() {
 }
 // nei video d'entrata chi arriva parla solo quando si vede in faccia, e il video abbassa il volume per lasciargli la parola
 const PARLA = { lei: 5200, lui: 5100 }; let appenaEntrato = false;
+// L'audio dei filmati esce dallo stesso canale di voce ed effetti: su diversi telefoni un video che parte da solo viene lasciato muto.
+function colonnaSonora(v, n) {
+  if (!G || !audio || !pellicole[n]) return; v.canale = true; v.muted = true;
+  let b = null, s = null, t0 = 0; const g = audio.createGain(); g.connect(audio.destination);
+  const ferma = () => { if (s) { try { s.stop(); } catch {} s = null; } };
+  const segui = () => {
+    if (!b || v.paused || v.ended || v.readyState < 3 || muto || audio.state !== 'running') return ferma();
+    g.gain.value = v.volume; if (s && Math.abs(audio.currentTime - t0 - v.currentTime) < .2) return;
+    ferma(); if (v.currentTime >= b.duration) return; s = audio.createBufferSource(); s.buffer = b; s.connect(g); t0 = audio.currentTime - v.currentTime; s.start(0, v.currentTime);
+  };
+  for (const x of ['playing', 'pause', 'waiting', 'timeupdate']) v.addEventListener(x, segui);
+  v.zitto = () => { ferma(); b = null; };
+  pellicole[n].arrayBuffer().then(x => audio.decodeAudioData(x)).then(x => { b = x; segui(); }).catch(() => { v.canale = false; v.muted = muto || !G; });
+}
 function film() {
   let e = $('#film'); const si = S && S.f === 'apertura' && filmati[S.fl];
-  if (e && (!si || e.dataset.n !== S.n + S.fl)) { const v = e.querySelector('video'); v.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); e.remove(); e = null; } // due filmati di fila: si riparte da capo
+  if (e && (!si || e.dataset.n !== S.n + S.fl)) { const v = e.querySelector('video'); v.onerror = null; v.zitto?.(); v.pause(); v.removeAttribute('src'); v.load(); e.remove(); e = null; } // due filmati di fila: si riparte da capo
   if (!si) return;
   if (!e) {
     e = document.createElement('div'); e.id = 'film'; e.dataset.n = S.n + S.fl; e.innerHTML = `<video playsinline></video>${S.fn ? `<b>${E(S.fn)}</b>` : ''}${G ? bott('avanti', 'Salta', 'pic vuoto') : ''}`; document.body.append(e);
-    const v = e.querySelector('video'); v.muted = muto || !G; v.src = filmati[S.fl];
+    const v = e.querySelector('video'); v.muted = muto || !G; v.src = filmati[S.fl]; colonnaSonora(v, S.fl);
     if (PARLA[S.fl]) { const t = PARLA[S.fl] / 1000 - .1; v.ontimeupdate = () => { v.volume = voceOn && v.currentTime > t ? .25 : 1; }; }
     v.onerror = () => { e.style.display = 'none'; };
   }
-  const v = e.querySelector('video'); v.muted = muto || !G;
+  const v = e.querySelector('video'); v.muted = muto || !G || !!v.canale;
   if (S.pausa) v.pause(); else if (v.paused && !v.ended) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
 }
 const COLPI = { doppia: ['×2', 'Vale doppio!', 'Chi risponde bene prende il doppio dei punti.'], furto: ['🦹', 'Al ladro!', 'Il più veloce a rispondere bene ruba 100 punti a chi è in testa.'], trappola: ['💣', 'Chi sbaglia paga!', 'Chi sbaglia perde fino a 100 punti, che vanno a chi indovina.'] };
@@ -1143,7 +1157,7 @@ function mostra() {
   if (!mostrata.startsWith(passo + ',')) {
     scade = Date.now() + num(S.resta); aperta = Date.now(); ultimoTic = 0;
     $('#fum').textContent = S.dice; if (S.q && S.q.mel && G) { zitto(); if (S.f === 'dom') setTimeout(() => S && S.f === 'dom' && suona(S.q.mel, true), 700); else suonando.forEach(o => { try { o.stop(); } catch {} }); }
-    dici(S.f === 'dom' && voceTipo === 'tablet' && S.q.c !== 24 ? S.q.t : S.dice, !!G && !(S.q && S.q.mel && S.f === 'dom'), !muto && (S.f === 'dom' || S.f === 'titolo') ? 800 : S.f === 'apertura' ? (S.fl === 'entrata' ? 5500 : PARLA[S.fl] || 500) : 160); // prima il ta-daa, poi la voce
+    dici(S.f === 'dom' && voceTipo === 'tablet' && S.q.c !== 24 ? S.q.t : S.dice, !!G && !(S.q && S.q.mel && S.f === 'dom'), !muto && (S.f === 'dom' || S.f === 'titolo') ? 800 : S.f === 'apertura' ? (PARLA[S.fl] || (S.fl === 'entrata' ? 5500 : 500)) : 160); // prima il ta-daa, poi la voce
     if (S.f !== 'scommetti' || !S.solo || S.turno !== casa.suDi) { casa.su = ''; casa.suDi = S.turno; }
     if (S.f === 'dom' && G && !S.q.mel) SUONI.tadaa(); if (S.f === 'titolo' && G && S.n > 1) SUONI.sigla();
     if (S.f === 'esito') { const e = S.es[S.solo ? S.turno : me?.id]; e ? (giusto(e) ? SUONI.giusto() : SUONI.sbagliato()) : SUONI.rivela(); if (e && e[2]) coriandoli(40); try { if (e && !S.solo) navigator.vibrate?.(giusto(e) ? [60, 40, 60] : 200); } catch {} }

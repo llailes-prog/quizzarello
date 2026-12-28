@@ -1,0 +1,2 @@
+Suoni delle scene: SFX Kit (Wyzowl), Ben Burnes, The Motion Monkey, code4fukui (tutti CC0).
+Applausi, timpani, taiko e piatto: FluidR3 GM di Frank Wen, versione midi-js-soundfonts, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).

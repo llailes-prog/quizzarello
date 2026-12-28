@@ -95,3 +95,48 @@ body{background:#1b030b}
 /* i bottoni in basso tengono la loro misura: è "Avanti" che cede spazio */
 .com .b{white-space:nowrap}
 @media(max-width:699px){.com{gap:6px}.com .b.pic:not(.grande){flex:0 0 auto;padding-inline:11px;font-size:15px}.com .b.grande{flex:1 1 0;min-width:0;padding-inline:8px}}
+/* ---------- v53: insegna a lampadine, apertura e filmati sul palco ---------- */
+.insegna{position:relative;width:max-content;max-width:94vw;padding:.42em .62em;border-radius:.36em;background:linear-gradient(#7a0f2c,#3a0414);box-shadow:0 0 0 3px #ffb400,0 0 0 .1em #5a0a20,0 10px 34px #000a;font:400 clamp(34px,11.5vw,56px)/1 var(--t);text-align:center}
+.insegna b{display:block;font:inherit;white-space:nowrap}.insegna span{display:inline-block}
+.insegna i{display:inline-block;font-style:normal;color:#8a4a3a;text-shadow:0 .05em 0 #2a0410}
+.insegna.on i{animation:neon53 .3s both;animation-delay:calc(var(--i)*.09s + .1s)}
+.insegna::before,.insegna::after{content:"";position:absolute;inset:.07em;--l:radial-gradient(circle,#fffbe0 0 22%,#ffc93a 34%,#ff9d1e55 52%,#0000 70%);background:var(--l) 0 0/.44em .22em repeat-x,var(--l) .22em 100%/.44em .22em repeat-x,var(--l) 0 .22em/.22em .44em repeat-y,var(--l) 100% 0/.22em .44em repeat-y;opacity:.15}
+.insegna::after{background-position:.22em 0,0 100%,0 0,100% .22em}
+.insegna.on::before{animation:lampa53 .5s steps(1) infinite}.insegna.on::after{animation:lampa53 .5s -.25s steps(1) infinite}
+.insegna.spenta i{animation:none;color:#4a1420}.insegna.spenta::before,.insegna.spenta::after{animation:none;opacity:.06}
+.insegna.piena.on i{animation:neon53 .3s both,onda53 1.3s ease-in-out infinite;animation-delay:calc(var(--i)*.03s),calc(var(--i)*.07s + .4s)}
+.insegna.piena.on{box-shadow:0 0 0 3px #ffd21f,0 0 0 .1em #5a0a20,0 0 60px 8px #ffb40077}
+@keyframes neon53{0%{color:#8a4a3a}25%{color:#fff}45%{color:#8a4a3a}100%{color:#ffe14a;text-shadow:0 .03em 0 #ffb400,0 .07em 0 #a84a00,0 0 .32em #ffb400}}
+@keyframes onda53{0%,40%,100%{translate:0}20%{translate:0 -.1em}}
+@keyframes lampa53{0%{opacity:1}50%{opacity:.25}}
+#vivo>.insegna{position:absolute;left:50%;top:9vh;translate:-50%;transform-origin:50% -60vh}
+#vivo>.insegna.cala{animation:cala53 .85s cubic-bezier(.3,.1,.4,1) both}
+@keyframes cala53{0%{transform:translateY(-40vh)}58%{transform:translateY(0) rotate(.9deg)}74%{transform:translateY(-1.6vh) rotate(-.6deg)}100%{transform:none}}
+#vivo .botola.chiusa .buco,#vivo .botola.chiusa .orlo{opacity:0}
+#vivo.prima .fum{top:25vh}
+@media(min-width:800px) and (orientation:landscape){.insegna{font-size:min(8.4vw,14.5vh)}#vivo>.insegna{top:5vh}#vivo.prima .fum{top:38%}#vivo.prima{--hw:48vh}}
+.infilm #app{visibility:hidden}.infilm #festa{z-index:26}
+#film{background:none}
+@media(max-aspect-ratio:4/3){#film video{-webkit-mask-image:linear-gradient(#0000,#000 14%,#000 88%,#0000);mask-image:linear-gradient(#0000,#000 14%,#000 88%,#0000)}}
+@media(max-aspect-ratio:1/1){#film video{top:22.8%}}
+#film .insegna b{position:static;color:inherit;font:inherit;text-shadow:none;animation:none}
+#film .insegna.nome{position:absolute;left:50%;top:3.5%;translate:-50%;transform-origin:6% 0;scale:0;transition:scale .4s cubic-bezier(.3,1.6,.5,1);font-size:clamp(30px,8vmin,84px)}#film .insegna.nome.on{scale:1}
+#film .insegna.nome.on i{animation-delay:calc(var(--i)*.06s + .15s)}
+#film .insegna.guasta{animation:pende53 1.6s both}#film .insegna.guasta::before{animation:guasto53 .9s steps(1) infinite}#film .insegna.guasta::after{animation:none}
+@keyframes pende53{0%{transform:none}30%{transform:rotate(13deg)}50%{transform:rotate(4deg)}70%{transform:rotate(9.5deg)}100%{transform:rotate(7.5deg)}}
+@keyframes guasto53{0%{opacity:.9}10%{opacity:.1}18%{opacity:.7}30%{opacity:.08}72%{opacity:.6}80%{opacity:.1}}
+@media(max-aspect-ratio:1/1){#film .insegna.nome{top:13%}}
+@media(min-aspect-ratio:1/1){#film .insegna.nome{left:3.5%;top:7%;translate:none}}
+
+/* i filmati stanno su un maxischermo di lampadine, in mezzo allo show: immagine intatta, luci e festa attorno */
+#film .maxi{position:absolute;inset:2.4vh 2.4vh;border-radius:2.6vh;font-size:3.4vh;box-shadow:0 0 0 .5vh #ffb400,0 0 0 1.9vh #4a0818,0 0 0 2.3vh #ffb400,0 0 9vh 1vh #ff7a2a66;background:#1b030b}
+#film .maxi video{position:absolute;inset:0;width:100%;height:100%;top:0;object-fit:cover;object-position:50% 100%;border-radius:inherit;-webkit-mask-image:none;mask-image:none}
+#film .maxi svg{position:absolute;inset:-1.2vh;width:calc(100% + 2.4vh);height:calc(100% + 2.4vh);overflow:visible;pointer-events:none}
+#film .maxi rect{width:100%;height:100%;rx:3.8vh;fill:none;stroke:#fff3b8;stroke-width:.95vh;stroke-linecap:round;stroke-dasharray:0 2;animation:lampa53 1s steps(1) infinite}#film .maxi .alone{stroke:#ffb02e66;stroke-width:1.7vh}#film .maxi .b{stroke-dashoffset:1;animation-delay:-.5s}
+#film>.insegna,#film>.b{z-index:2}
+#film.gioia .maxi rect{animation-duration:.36s}#film.gioia .maxi .b{animation-delay:-.18s}
+#film.gioia .maxi{animation:gioia53 1.2s 2.3s ease-in-out infinite alternate}@keyframes gioia53{to{box-shadow:0 0 0 .5vh #ffd21f,0 0 0 1.9vh #7a0f2c,0 0 0 2.3vh #ffd21f,0 0 16vh 3vh #ffb400aa}}
+#film.entra{animation:none}#film.entra .maxi{animation:maxi53 .6s cubic-bezier(.2,1.35,.4,1) both}#film.entra.gioia .maxi{animation:maxi53 .6s cubic-bezier(.2,1.35,.4,1) both,gioia53 1.2s 2.3s ease-in-out infinite alternate}
+@keyframes maxi53{0%{transform:perspective(900px) translateZ(-1600px) rotateX(24deg);opacity:0;filter:brightness(3)}60%{opacity:1}100%{transform:none;filter:none}}
+@media(max-aspect-ratio:1/1){#film .maxi{inset:21vh 3.4vw auto;height:58vh;border-radius:5vw}#film .maxi rect{rx:calc(5vw + 1.2vh)}#film .insegna.nome{top:8.5%}}
+@media(min-aspect-ratio:1/1){#film .insegna.nome{left:6%;top:9%}}

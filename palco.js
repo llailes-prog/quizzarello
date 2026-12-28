@@ -79,6 +79,8 @@ const TINTEF = ['#ffd21f', '#fff3b0', '#ff5a3a', '#fff', '#ff9d1e'];
 function sbuffo(n, x, y, hw, spinta) { if (CALMO) return; for (let i = 0; i < n * (lento < 1 ? .55 : 1); i++) { const a = tra(-Math.PI, 0) + tra(-.25, .25), v = tra(.3, 1.9) * hw * spinta; pezzi.push({ t: 'f', m: i % 3, x: x + tra(-.3, .3) * hw, y: y - tra(0, .5) * hw * spinta, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .9, s: tra(.5, 1.25) * hw, r: tra(0, 6), vr: tra(-.5, .5), v: tra(1.7, 2.7), n: 0 }); } }
 function scintille(n, x, y, hw, petali) { if (CALMO) return; for (let i = 0; i < n; i++) { const a = tra(-Math.PI, 0), v = tra(1.2, 4) * hw; pezzi.push({ t: petali ? 'c' : 's', x, y: y - hw * .3, vx: Math.cos(a) * v * (petali ? .6 : 1), vy: Math.sin(a) * v * (petali ? .7 : 1), r: tra(0, 6), vr: tra(-6, 6), s: tra(8, 13) * hw / 290, c: ['#e8001c', '#ff5a6a', '#8a0014'][i % 3], f: petali ? 3 : 0, v: petali ? tra(2.4, 4) : tra(.6, 1.4), n: 0 }); } }
 function scoppio(n, x, y, forza = 1) { if (CALMO) return; for (let i = 0; i < n * (lento < 1 ? .5 : 1); i++) { const a = tra(0, 6.28), v = tra(200, 620) * forza * u; pezzi.push({ t: 'c', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120 * u, r: tra(0, 6), vr: tra(-9, 9), s: tra(5, 10) * u, c: TINTEF[i % 5], f: i % 4, v: tra(2.2, 4), n: 0 }); } }
+function fuochi(x, y, forza = 1) { if (CALMO) return; const n = lento < 1 ? 26 : 54, c = [['#fff3b0', '#ffd21f'], ['#ffd0dc', '#ff4a6e'], ['#fff', '#ffb52e']][Math.floor(tra(0, 3))]; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + tra(-.06, .06), v = (i % 3 ? tra(.86, 1) : tra(.4, .6)) * 520 * forza * u; pezzi.push({ t: 'b', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, v: tra(1, 1.7), n: 0 }); } }
+function fontana(x, y, h) { if (CALMO) return; for (let i = 0; i < (lento < 1 ? 1 : 2); i++) pezzi.push({ t: 's', x: x + tra(-3, 3), y, vx: tra(-70, 70) * u, vy: -tra(.6, 1) * h * 2.1, v: tra(.5, 1), n: 0 }); }
 function gettoni(da, a) { if (CALMO) return; for (let i = 0; i < 6; i++) pezzi.push({ t: 'g', x0: da[0] + tra(-40, 40) * u, y0: da[1], x1: a[0], y1: a[1], h: tra(50, 150) * u, n: -i * .07, v: .75 }); }
 function disegnaFumo(p, a, k) { const m = Math.min(1, a * 7) * Math.min(1, (1 - a) * 2.2), d = p.s * (.55 + a * .95), cal = Math.max(0, 1 - a * 2.6); fx.setTransform(k * Math.cos(p.r), k * Math.sin(p.r), -k * Math.sin(p.r), k * Math.cos(p.r), p.x * k, p.y * k); fx.globalAlpha = m * .95; fx.drawImage(NUBI[a > .55 ? 2 : 1][p.m], -d / 2, -d / 2, d, d); if (cal) { fx.globalAlpha = m * cal; fx.drawImage(NUBI[0][p.m], -d * .42, -d * .42, d * .84, d * .84); } }
 function disegnaOcchi(k) { if (!buca) return; const [bx, by, hw] = buca, w = hw * .62 / 154, y = by + hw * .13 - 156 * w; fx.setTransform(k, 0, 0, k, bx * k, y * k); fx.globalAlpha = occhi * .85; { const g = fx.createRadialGradient(0, 0, 0, 0, 0, 100 * w); g.addColorStop(0, '#160003'); g.addColorStop(.5, '#160003e0'); g.addColorStop(1, '#16000300'); fx.fillStyle = g; fx.fillRect(-100 * w, -100 * w, 200 * w, 200 * w); } for (const l of [-1, 1]) { fx.setTransform(k, 0, 0, k, (bx + l * 21 * w) * k, y * k); fx.globalAlpha = occhi; fx.drawImage(GL.rosso, -40 * w, -40 * w, 80 * w, 80 * w); fx.rotate(l * -.32); fx.fillStyle = '#ff2a1a'; fx.beginPath(); fx.ellipse(0, 0, 16 * w, 7 * w, 0, 0, 7); fx.fill(); fx.fillStyle = '#fff6e0'; fx.beginPath(); fx.ellipse(0, 0, 9 * w, 3.6 * w, 0, 0, 7); fx.fill(); } fx.globalAlpha = 1; }
@@ -106,6 +108,7 @@ function festa(dt) {
     p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.t === 'f') { p.vx *= .95; p.vy *= .95; p.r += p.vr * dt; disegnaFumo(p, a, k); fx.globalAlpha = 1; return true; }
     if (!visti) { visti = true; if (occhi > 0) disegnaOcchi(k); }
+    if (p.t === 'b') { p.vx *= .955; p.vy = p.vy * .955 + 70 * dt * u; fx.setTransform(k, 0, 0, k, p.x * k, p.y * k); fx.globalAlpha = Math.min(1, (1 - a) * 1.6) * (a > .6 && Math.random() < .35 ? .3 : 1); fx.strokeStyle = p.c[a < .3 ? 0 : 1]; fx.lineWidth = 2.6 * u; fx.beginPath(); fx.moveTo(0, 0); fx.lineTo(-p.vx * .07, -p.vy * .07); fx.stroke(); fx.globalAlpha = 1; return true; }
     if (p.t === 's') { p.vy += 500 * dt; fx.setTransform(k, 0, 0, k, p.x * k, p.y * k); fx.globalAlpha = 1 - a; fx.strokeStyle = a < .4 ? '#fff3b0' : '#ff8a1c'; fx.lineWidth = 2.4 * u; fx.beginPath(); fx.moveTo(0, 0); fx.lineTo(-p.vx * .035, -p.vy * .035); fx.stroke(); fx.globalAlpha = 1; return true; }
     fx.globalAlpha = Math.min(1, (1 - a) * 3); p.vy = Math.min(p.vy + 620 * dt * u, 230 * u); p.vx *= .985; p.r += p.vr * dt;
     const s = p.s, fl = Math.cos(p.n * 7 + p.vr), co = Math.cos(p.r), se = Math.sin(p.r); fx.setTransform(co * k, se * k, -se * k * fl, co * k * fl, p.x * k, p.y * k); fx.fillStyle = p.c; fx.beginPath();
@@ -121,7 +124,7 @@ function giro(t) {
   requestAnimationFrame(giro); if (innerWidth !== W || Math.abs(innerHeight - H) > 90) dipingi();
   const dt = Math.min(.05, (t - prima) / 1000 || 0), svelto = lampo > .02 || crepe > 0; prima = t;
   // il fondale va a 30 al secondo, che bastano e non scaldano il telefono; gli effetti vanno al massimo
-  if (!$('#film') && (svelto || t - ultimoFondo > (fermo ? 1e9 : 31))) { ultimoFondo = t; if (!volo || ora() - volo < 250 || ora() - volo > DURA - 420) luci(t / 1000); }
+  if ((svelto || t - ultimoFondo > (fermo ? 1e9 : 31))) { ultimoFondo = t; if (!volo || ora() - volo < 250 || ora() - volo > DURA - 420) luci(t / 1000); }
   festa(dt); muoviBocca(t / 1000);
   if (document.hidden) { daQuando = 0; return; }
   if (!daQuando) { daQuando = t; conto = 0; return; } conto++;
@@ -130,9 +133,21 @@ function giro(t) {
 }
 
 /* ---------- suoni e voce ---------- */
-const effetti = {}; let caricati = false;
-function caricaEffetti() { if (caricati || !audio) return; caricati = true; for (const n of ['volo', 'caduta', 'entrata-lui', 'entrata-lei']) fetch('suoni/' + n + '.mp3?v=' + VERSIONE).then(r => r.arrayBuffer()).then(b => audio.decodeAudioData(b)).then(b => { effetti[n] = b; }).catch(() => {}); }
-function effetto(n) { if (!G || muto || !audio || audio.state !== 'running' || !effetti[n]) return false; const s = audio.createBufferSource(); s.buffer = effetti[n]; s.connect(audio.destination); s.start(); return true; }
+const effetti = {}, attese = {}; let caricati = false;
+// si scaricano subito, prima ancora del primo tocco: l'apertura può essere la prima cosa che si guarda
+const scaricati = ['apertura', 'volo', 'caduta', 'entrata-lui', 'entrata-lei', 'festa', 'scena'].map(n => [n, fetch('suoni/' + n + '.mp3?v=' + VERSIONE).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(() => null)]);
+function caricaEffetti() {
+  if (caricati || !audio) return; caricati = true; audio.addEventListener('statechange', recupera);
+  for (const [n, p] of scaricati) p.then(b => b && audio.decodeAudioData(b)).then(b => { if (b) { effetti[n] = b; recupera(); } }).catch(() => {});
+}
+function suona(n, vol, da) { const s = audio.createBufferSource(), g = audio.createGain(); s.buffer = effetti[n]; g.gain.value = vol; s.connect(g); g.connect(audio.destination); s.start(0, da); s.g = g.gain; return s; }
+// un suono lungo non ancora pronto parte appena può, già al punto giusto della scena
+function recupera() { if (audio.state !== 'running' || muto) return; for (const n in attese) { const { vol, t, k } = attese[n], da = (ora() - t) / 1000; if (!S || S.n !== k || da > 7) delete attese[n]; else if (effetti[n]) { delete attese[n]; if (da < effetti[n].duration) suona(n, vol, da); } } }
+function effetto(n, vol = 1) {
+  if (!G || muto || !audio) return false;
+  if (audio.state !== 'running' || !effetti[n]) { if (n !== 'volo' && S) attese[n] = { vol, t: ora(), k: S.n }; return false; }
+  return suona(n, vol, 0);
+}
 let ana = null, onde = null, apre = 0;
 // come prima, ma passa da un misuratore di volume: la bocca segue la voce vera
 vocevera = async function (l) {
@@ -141,12 +156,14 @@ vocevera = async function (l) {
   let t = audio.currentTime + .02; for (const x of b) { const s = audio.createBufferSource(); s.buffer = x; s.connect(ana); s.start(t); t += x.duration + .12; mia.push(s); }
   parlaFino = Date.now() + (t - audio.currentTime) * 1000; bocca();
 };
+const volumeVoce = t => { const parla = Date.now() < parlaFino; if (parla && parlante && parlante.length && ana) { ana.getByteTimeDomainData(onde); let m = 0; for (const o of onde) m = Math.max(m, Math.abs(o - 128)); return .25 + Math.min(1, m / 60); } return parla ? .7 + .45 * Math.sin(t * 26) : .3; };
 function muoviBocca(t) {
   const parla = Date.now() < parlaFino, g = document.querySelectorAll('.pres .gino .bocca, #vivo .gino .bocca'); if (!g.length) return;
   let v = 1; if (parla && parlante && parlante.length && ana) { ana.getByteTimeDomainData(onde); let m = 0; for (const o of onde) m = Math.max(m, Math.abs(o - 128)); v = .25 + Math.min(1, m / 60); } else if (parla) v = .7 + .45 * Math.sin(t * 26);
   if (Math.abs(v - apre) < .01 && !parla) return; apre += (v - apre) * .45; for (const b of g) if (b.closest('.gino').dataset.u !== 'giu') b.style.transform = `scaleY(${apre.toFixed(2)})`; else b.style.transform = '';
 }
-const siglaVecchia = SUONI.sigla; SUONI.sigla = () => { if (voloDi && effetto('volo')) return; siglaVecchia(); };
+const siglaVecchia = SUONI.sigla; SUONI.sigla = () => { if (voloDi && effetto('volo')) return; if (G && G.i === -1 && VIVE.entrata && G.passi?.[0]?.n === 'entrata') return; // l'apertura ha già la sua musica
+  siglaVecchia(); };
 const diciVecchia = dici; dici = function (t, forte, attesa, tablet) { return diciVecchia(t, forte, voloDi && S && S.f === 'titolo' && attesa === 800 ? DURA - 250 : attesa, tablet); };
 
 /* ---------- scritte che stanno sempre dentro lo schermo ---------- */
@@ -181,33 +198,57 @@ function spunta(forte = true) {
 }
 fumata = grande => { if (!voloDi && grande) spunta(true); }; // nei titoli ci pensa il volo
 
+/* ---------- l'insegna a lampadine ---------- */
+const insegna = (t, c = '') => `<div class="insegna ${c}"><b>${t.split(' ').map((w, k) => `<span>${[...w].map((l, i) => `<i style="--i:${i + k * 4}">${E(l)}</i>`).join('')}</span>`).join(' ')}</b></div>`;
+
 /* ---------- cambio di presentatore dal vivo: uno casca, l'altra arriva ---------- */
-const VIVE = { lei: 1, lui: 1 }, ARRIVO = { lei: 3.3, lui: 3.9 }, CASCA = 1.9;
-if (!CALMO) { for (const n in VIVE) if (FILM[n]) filmati[n] = 'palco'; if (FILM.lei) { FILM.lei[1] = 9.2; FILM.lui[1] = 9.6; PARLA.lei = (CASCA + ARRIVO.lei + .45) * 1000; PARLA.lui = (CASCA + ARRIVO.lui + .45) * 1000; } }
+const VIVE = CALMO ? {} : { entrata: 1, lei: 1, lui: 1 }, ARRIVO = { lei: 3.3, lui: 3.9, entrata: 3.9 }, CASCA = 1.9, INSEGNA = 2.4;
+if (!CALMO) { for (const n in VIVE) if (FILM[n]) filmati[n] = 'palco'; FILM.entrata[1] = 8.4; PARLA.entrata = (INSEGNA + ARRIVO.entrata + .5) * 1000; if (FILM.lei) { FILM.lei[1] = 9.2; FILM.lui[1] = 9.6; PARLA.lei = (CASCA + ARRIVO.lei + .45) * 1000; PARLA.lui = (CASCA + ARRIVO.lui + .45) * 1000; } }
 let vivoN = '', tVivi = [];
 const fra = (s, f) => tVivi.push(setTimeout(f, s * 1000));
 function sfuma(da, a, ms, f) { const t0 = ora(), mio = vivoN; (function g() { if (vivoN !== mio) return; const v = Math.min(1, (ora() - t0) / ms); f(da + (a - da) * v); if (v < 1) requestAnimationFrame(g); })(); }
 function chiudiVivo() { if (!vivoN) return; vivoN = ''; tVivi.forEach(clearTimeout); tVivi = []; crepe = nebbia = occhi = 0; buca = null; umore = 'normale'; $('#vivo')?.remove(); document.body.classList.remove('dalvivo', 'trema', 'botto'); }
 function entraDalVivo() {
   const id = S.n + S.fl; if (vivoN === id) return; chiudiVivo(); vivoN = id;
-  const lei = S.fl === 'lei', nuovo = num(S.ho), tardi = S.resta < 6000, e = document.createElement('div'); e.id = 'vivo';
-  e.innerHTML = `<div class="botola"><div class="buco"></div><div class="tana"><div class="host su">${gino(false, tardi ? nuovo : 1 - nuovo)}</div></div><div class="orlo"></div></div><div class="fum">${E(S.dice)}</div>${G ? bott('avanti', 'Salta', 'pic vuoto') : ''}`;
-  document.body.append(e); document.body.classList.add('dalvivo'); const h = e.querySelector('.host'), f = e.querySelector('.fum'), b = e.querySelector('.botola').getBoundingClientRect(), hw = e.querySelector('.buco').offsetWidth, x = b.left, y = b.top; buca = [x, y, hw]; faro = [x, y, hw * .55];
+  const ap = S.fl === 'entrata', via = ap ? INSEGNA : CASCA, lei = S.fl === 'lei', nuovo = num(S.ho), tardi = S.resta < 6000, e = document.createElement('div'); e.id = 'vivo';
+  e.innerHTML = `${ap ? insegna('QUIZZARELLO', tardi ? 'on' : 'cala') : ''}<div class="botola${ap && !tardi ? ' chiusa' : ''}"><div class="buco"></div><div class="tana"><div class="host${ap && !tardi ? '' : ' su'}">${gino(false, ap || tardi ? nuovo : 1 - nuovo)}</div></div><div class="orlo"></div></div><div class="fum">${E(S.dice)}</div>${G ? bott('avanti', 'Salta', 'pic vuoto') : ''}`;
+  if (ap) e.className = 'prima'; document.body.append(e); document.body.classList.add('dalvivo'); const h = e.querySelector('.host'), f = e.querySelector('.fum'), b = e.querySelector('.botola').getBoundingClientRect(), hw = e.querySelector('.buco').offsetWidth, x = b.left, y = b.top; buca = [x, y, hw]; faro = [x, y, hw * .55];
   if (tardi) { f.classList.add('on'); return; }
-  fra(.45, () => { h.className = 'host cade'; effetto('caduta'); }); fra(1.4, () => { sbuffo(14, x, y, hw, .35); scintille(24, x, y, hw); });
-  const [botto, sguardo] = lei ? [1.5, 2] : [1.8, 2.4], arrivo = ARRIVO[S.fl], a = (s, g) => fra(CASCA + s, g), corpo = document.body.classList;
-  a(0, () => { h.innerHTML = gino(false, nuovo); h.className = 'host'; umore = 'buio'; effetto(lei ? 'entrata-lei' : 'entrata-lui'); sfuma(0, 1, botto * 950, v => crepe = v); corpo.add('trema'); });
-  a(botto, () => { corpo.remove('trema'); corpo.add('botto'); lampo = 1; sbuffo(38, x, y, hw, 1); scintille(60, x, y, hw); try { navigator.vibrate?.([60, 40, 200]); } catch {} });
+  const ins = e.querySelector('.insegna');
+  if (ap) { // l'insegna scende, si accende lettera per lettera, poi salta la luce: qualcuno sta arrivando
+    umore = 'buio'; effetto('apertura'); fra(.52, () => { document.body.classList.add('botto'); ins.classList.add('on'); }); fra(1.62, () => { umore = 'giusto'; lampo = .5; }); fra(2.08, () => { umore = 'buio'; ins.classList.add('spenta'); document.body.classList.remove('botto'); });
+  } else { fra(.45, () => { h.className = 'host cade'; effetto('caduta'); }); fra(1.4, () => { sbuffo(14, x, y, hw, .35); scintille(24, x, y, hw); }); }
+  const [botto, sguardo] = lei ? [1.5, 2] : [1.8, 2.4], arrivo = ARRIVO[S.fl], a = (s, g) => fra(via + s, g), corpo = document.body.classList;
+  a(0, () => { h.innerHTML = gino(false, nuovo); h.className = 'host'; umore = 'buio'; if (!ap) effetto(lei ? 'entrata-lei' : 'entrata-lui'); sfuma(0, 1, botto * 950, v => crepe = v); corpo.add('trema'); });
+  a(botto, () => { corpo.remove('trema'); corpo.add('botto'); e.querySelector('.botola').classList.remove('chiusa'); lampo = 1; sbuffo(38, x, y, hw, 1); scintille(60, x, y, hw); try { navigator.vibrate?.([60, 40, 200]); } catch {} });
   a(botto + .3, () => sbuffo(20, x, y, hw, .55)); a(sguardo, () => { sfuma(0, 1, 250, v => occhi = v); sbuffo(14, x, y, hw, .45); corpo.remove('botto'); });
   a(arrivo - .75, () => sbuffo(18, x, y, hw, .42)); a(arrivo - .35, () => { h.className = 'host su fermo'; sfuma(1, 0, 900, v => crepe = v); });
   a(arrivo, () => { sfuma(1, 0, 200, v => occhi = v); lampo = .8; umore = 'giusto'; corpo.add('botto'); scintille(50, x, y, hw, lei); sfuma(0, 1, 900, v => nebbia = v);
     for (const p of pezzi) if (p.t === 'f') { const dx = p.x - x, dy = p.y - (y - hw * .6), l = Math.hypot(dx, dy) || 1; p.vx = dx / l * hw * 7; p.vy = dy / l * hw * 5; p.v = p.n + Math.min(p.v - p.n, tra(.45, .9)); } });
+  if (ap) { // torna la luce tutta insieme: insegna, fontane, fuochi e coriandoli
+    a(arrivo, () => { ins.classList.remove('spenta'); ins.classList.add('piena'); coriandoli(70); }); for (const [s, px, py] of [[.15, .16, .3], [.42, .84, .26], [1, .1, .5], [1.35, .9, .46]]) a(arrivo + s, () => fuochi(W * px, H * py, tv ? 1 : .7));
+    for (let i = 0; i < 60; i++) a(arrivo + i * .04, () => { for (const px of tv ? [.07, .22, .78, .93] : [.06, .94]) fontana(W * px, hy, H * .3); });
+  }
   a(arrivo + .45, () => f.classList.add('on')); a(arrivo + 1.3, () => { corpo.remove('botto'); umore = 'normale'; });
 }
 const filmVecchio = film; film = function () {
   if (S && S.f === 'apertura' && VIVE[S.fl] && !CALMO) { const v = $('#film video'); if (v) { v.onerror = null; v.pause(); $('#film').remove(); } return entraDalVivo(); }
-  chiudiVivo(); filmVecchio();
+  chiudiVivo(); filmVecchio(); vesti();
 };
+
+/* ---------- i filmati stanno sul palco: luci attorno, nome in lampadine, festa davanti ---------- */
+let tFilm = [], vestito = '';
+// le lampadine corrono lungo la cornice, curve comprese, a distanza sempre uguale
+function cornice(m) { const n = Math.round((m.clientWidth + m.clientHeight) * 2 / (innerHeight * .034) / 2), r = c => `<rect class="${c}" pathLength="${n * 2}"/>`; m.insertAdjacentHTML('beforeend', `<svg aria-hidden="true">${r('alone a')}${r('alone b')}${r('a')}${r('b')}</svg>`); }
+function vesti() {
+  const e = $('#film'), id = e && e.style.display !== 'none' ? e.dataset.n : ''; if (id === vestito) return; vestito = id; tFilm.forEach(clearTimeout); tFilm = []; document.body.classList.toggle('infilm', !!id); if (!id) return;
+  const n = S.fl, vince = n.startsWith('t-') || n === 'vince', perde = n.startsWith('s-') || n === 'perde', podio = n.endsWith('trionfo'), b = e.querySelector(':scope > b'), poi = (s, f) => tFilm.push(setTimeout(() => { if (vestito === id && !S?.pausa) f(); }, s * 1000));
+  tFilm.push(setTimeout(() => { if (vestito === id) umore = vince || podio ? 'giusto' : 'suspense'; }, 0));
+  if (b) { b.outerHTML = insegna(S.fn, vince ? 'nome piena' : 'nome'); const i = e.querySelector('.insegna'); stringi(i.firstChild, W * .7); if (S.resta < 3000) return i.classList.add('on'); poi(vince ? 2.3 : 1.2, () => i.classList.add('on')); if (perde) poi(2.6, () => i.classList.add('guasta')); }
+  const v = e.querySelector('video'); if (!CALMO) { e.insertAdjacentHTML('beforeend', '<div class="maxi"></div>'); const m = e.querySelector('.maxi'); m.append(v); cornice(m); if (v.paused && !S.pausa) v.play().catch(() => {}); e.classList.add(vince || podio ? 'gioia' : 'attesa'); if (S.resta > 3000) { e.classList.add('entra'); lampo = .8; effetto('scena', .55); } }
+  if (CALMO || !(vince || podio) || S.resta < 3000) return; const da = podio ? 2.6 : 2.3;
+  poi(da, () => { effetto('festa', podio ? .5 : .6); coriandoli(80); }); [[.05, .12, .3], [.4, .88, .26], [.95, .2, .16], [1.5, .8, .4]].forEach(([s, px, py]) => poi(da + s, () => fuochi(W * px, H * py, tv ? .9 : .6)));
+}
 
 /* ---------- tempo a lampadine ---------- */
 const tempoVecchio = tempo; tempo = function () {
