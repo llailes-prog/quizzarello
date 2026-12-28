@@ -1,6 +1,6 @@
 // Manche con le mani: loghi, coppie da collegare, disegni col dito. Qui domande, schermate e tocchi; punti e tempi stanno in gioco.js.
-Object.assign(CATEGORIE, { 19: 'Indovina il marchio', 20: 'Collega le coppie', 21: 'Chi l\'ha disegnato?', 22: 'Chi l\'ha detto?', 23: 'Continua tu', 24: 'La canzone in emoji' });
-Object.assign(COLORI, { 19: '#c62828', 20: '#1763c6', 21: '#7b2fb0', 22: '#8a5a00', 23: '#0b7a4b', 24: '#b0005c' });
+Object.assign(CATEGORIE, { 19: 'Indovina il marchio', 20: 'Collega le coppie', 21: 'Chi l\'ha disegnato?', 22: 'Chi l\'ha detto?', 23: 'Continua tu', 24: 'La canzone in emoji', 25: 'Che film è?', 26: 'Chi è questo attore?' });
+Object.assign(COLORI, { 19: '#c62828', 20: '#1763c6', 21: '#7b2fb0', 22: '#8a5a00', 23: '#0b7a4b', 24: '#b0005c', 25: '#0a5f8a', 26: '#a13a00' });
 const nuovi = (l, chiave) => { let n = l.filter(x => !usate.has(chiave(x))); if (!n.length) { l.forEach(x => usate.delete(chiave(x))); n = l; } const x = caso(n); segna(chiave(x)); return x; };
 function pescaLogo(modo, diff) {
   const facile = modo === 'ragazzi' || diff === 'leggera', liv = facile ? 1 : caso(diff === 'tosta' ? [2, 2, 3] : [1, 1, 2, 2, 3]);
@@ -22,16 +22,42 @@ function pescaDisegno() { // un disegno (o un finale scritto) non ancora mostrat
   return { c: 21, t: `Tema: ${G.tema}. Chi è l'artista?`, o: o.map(p => p.n), ids, ok: o.indexOf(a), dis: G.fogli[a.id] };
 }
 
+// quattro possibilità: quella giusta, due sbagliate da togliere con "50 e 50"
+const quattro = (giusta, altri) => { const o = mescola([giusta, ...altri]), ok = o.indexOf(giusta); return { o, ok, via: mescola([0, 1, 2, 3].filter(i => i !== ok)).slice(0, 2) }; };
+function pescaFilm(modo, diff) {
+  const facile = modo === 'ragazzi' || diff === 'leggera', x = nuovi(PELLICOLE.filter(f => !facile || f.d === 1), f => 'f:' + f.t);
+  return { c: 25, t: 'Che film si nasconde qui?', ...quattro(x.t, x.no), film: PELLICOLE.indexOf(x) + 1 };
+}
+function pescaAttore(modo, diff) {
+  const facile = modo === 'ragazzi' || diff === 'leggera', x = nuovi(ATTORI.filter(a => !facile || a.d === 1), a => 'a:' + a.n);
+  // gli altri tre: uomini con uomini, donne con donne, stesso cinema ed età vicina
+  const altri = mescola(ATTORI.filter(a => a !== x && a.g === x.g).sort((a, b) => (a.it !== x.it) * 100 + Math.abs(a.nato - x.nato) - (b.it !== x.it) * 100 - Math.abs(b.nato - x.nato)).slice(0, 6)).slice(0, 3).map(a => a.n);
+  return { c: 26, t: x.g === 'f' ? 'Chi è questa attrice?' : 'Chi è questo attore?', ...quattro(x.n, altri), att: ATTORI.indexOf(x) + 1, nota: `Foto: ${x.a}, ${x.l}, da Wikimedia Commons` };
+}
+
 /* ---------- loghi ---------- */
 // marchi della stessa casa: mai insieme fra le risposte, se no sembrano giusti tutti e due
 const PARENTI = [['Apple', 'Safari', 'Beats'], ['Google', 'Google Chrome', 'Android'], ['Windows', 'Internet Explorer'], ['Nike', 'Air Jordan']];
 let svelato = { k: '', da: 0 };
+// un orologio solo per domanda: se la scena si ridisegna (risposta data, pausa) la sfocatura non torna indietro
+function daQuanto() {
+  const k = S.id + '.' + S.n; if (svelato.k !== k) svelato = { k, da: Date.now() - (S.f === 'dom' && S.lim ? Math.max(0, S.lim * 1000 - num(S.resta)) : 0) };
+  return Date.now() - svelato.da;
+}
 function vistaLogo(q, es) {
   const l = LOGHI[q.lg - 1]; if (!l) return '';
-  // un orologio solo per domanda: se la scena si ridisegna (risposta data, pausa) la sfocatura non torna indietro
-  const k = S.id + '.' + S.n; if (svelato.k !== k) svelato = { k, da: Date.now() - (S.f === 'dom' && S.lim ? Math.max(0, S.lim * 1000 - num(S.resta)) : 0) };
-  return `<div class="logo ${es ? 'vero' : 'v' + num(q.vela)}" style="--gia:-${Date.now() - svelato.da}ms"><svg viewBox="${l[4]}" aria-label="${es ? 'Marchio di ' + E(l[0]) : 'Simbolo da indovinare'}"><path fill="#${l[3]}" d="${l[5]}"/></svg></div>`;
+  return `<div class="logo ${es ? 'vero' : 'v' + num(q.vela)}" style="--gia:-${daQuanto()}ms"><svg viewBox="${l[4]}" aria-label="${es ? 'Marchio di ' + E(l[0]) : 'Simbolo da indovinare'}"><path fill="#${l[3]}" d="${l[5]}"/></svg></div>`;
 }
+
+/* ---------- attori ---------- */
+const fotoDi = n => `foto/${String(n).padStart(2, '0')}.jpg?v=${VERSIONE}`;
+function vistaAttore(q, es) {
+  const a = ATTORI[q.att - 1]; if (!a) return '';
+  return `<div class="attore ${es ? 'vero' : 'velato'}" style="--gia:-${daQuanto()}ms;--fino:${Math.max(8, num(S.lim) - 5)}s"><img src="${fotoDi(q.att)}" alt="${es ? E(a.n) : 'Volto da riconoscere'}" draggable="false" data-in="${a.n.split(' ').map(x => x[0]).join('. ')}." onerror="fotoPersa(this)"></div>`;
+}
+// se la foto non arriva si riprova una volta, poi si gioca con le iniziali
+function fotoPersa(i) { if (!i.dataset.r) { i.dataset.r = 1; i.src += '&r=1'; } else i.parentNode.innerHTML = `<b class="iniziali">${E(i.dataset.in)}</b>`; }
+const crediti = () => `<div class="crediti"><p>Le foto degli attori vengono da Wikimedia Commons e si possono usare liberamente citando l'autore. Sono state ritagliate e rimpicciolite; nel gioco partono sfocate. Le persone ritratte non hanno niente a che fare con Quizzarello.</p>${ATTORI.map(a => `<p><b>${E(a.n)}</b><br>Foto di ${E(a.a)}. <a href="${E(a.p)}" target="_blank" rel="noopener">Originale</a>, ${a.lu ? `<a href="${E(a.lu)}" target="_blank" rel="noopener">${E(a.l)}</a>` : E(a.l)}</p>`).join('')}<p>I disegni di "Che film è?" sono fatti da noi: solo oggetti, niente immagini dei film.</p></div>`;
 
 /* ---------- coppie ---------- */
 let lacci = { n: -1, m: [] }, presa = null;
