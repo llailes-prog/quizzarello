@@ -153,7 +153,7 @@ let ana = null, onde = null, apre = 0;
 vocevera = async function (l) {
   const mia = parlante = [], b = (await Promise.all(l.map(caricaVoce))).filter(Boolean); if (parlante !== mia || !b.length || !audio || muto) return;
   if (!ana) { ana = audio.createAnalyser(); ana.fftSize = 512; onde = new Uint8Array(512); ana.connect(audio.destination); }
-  let t = audio.currentTime + .02; for (const x of b) { const s = audio.createBufferSource(); s.buffer = x; s.connect(ana); s.start(t); t += x.duration + .12; mia.push(s); }
+  let t = audio.currentTime + .02; for (const x of b) { const s = audio.createBufferSource(); s.buffer = x; s.connect(livello(x, ana)); s.start(t); t += x.duration + .12; mia.push(s); }
   parlaFino = Date.now() + (t - audio.currentTime) * 1000; bocca();
 };
 const volumeVoce = t => { const parla = Date.now() < parlaFino; if (parla && parlante && parlante.length && ana) { ana.getByteTimeDomainData(onde); let m = 0; for (const o of onde) m = Math.max(m, Math.abs(o - 128)); return .25 + Math.min(1, m / 60); } return parla ? .7 + .45 * Math.sin(t * 26) : .3; };

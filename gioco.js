@@ -17,7 +17,7 @@ addEventListener('pagehide', scarica); document.addEventListener('visibilitychan
 const AZZERA = ['torneo', 'albo', 'partita', 'ultime', 'dette'];
 if (mem.leggi('ripartito', 0) < 30) { [...AZZERA, 'scene', 'frecce', 'voce'].forEach(mem.via); mem.scrivi('ripartito', 30); }
 const nuovoId = () => Math.random().toString(36).slice(2, 9);
-const MAX = 12, VERSIONE = 55;
+const MAX = 12, VERSIONE = 56;
 
 /* ---------- domande ---------- */
 const DOMANDE = DOMANDE_TESTO.map((t, c) => t.split('\n').filter(Boolean).map(r => { const [d, q, ...o] = r.split('|'); return { d: +d, c, q, o }; }));
@@ -169,7 +169,10 @@ const tono = () => { const v = voceScelta(); return mem.leggi('tono', '') || (v 
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { if ($('#tu')?.open && $('#tu').dataset.p === 'voce') pannelloVoce(); }; } catch {}
 let tVoce, parlante = null, ultimaDetta = '';
 const VOCE_LUI = typeof VOCI === 'object' ? VOCI : {}, VOCE_LEI = typeof VOCI_LEI === 'object' ? VOCI_LEI : {}, haLei = Object.keys(VOCE_LEI).length > 0; // senza la sua voce registrata Luciferina non sale sul palco
-const reg = () => haLei && G && G.host ? VOCE_LEI : VOCE_LUI, chiaveVoce = t => String(t).toLowerCase().replace(/[^a-z0-9àèéìòù]+/g, ' ').trim();
+// le voci fatte in casa stanno in voci-nuove.js: chi ospita sceglie se usarle o tenere quelle di prima
+const NUOVA_LUI = typeof VOCI_NUOVE === 'object' ? VOCI_NUOVE.lui : {}, NUOVA_LEI = typeof VOCI_NUOVE === 'object' ? VOCI_NUOVE.lei : {}, piena = o => Object.keys(o).length > 0;
+const voceLui = () => piena(NUOVA_LUI) && casa.vlui !== 'prima' ? NUOVA_LUI : VOCE_LUI, voceLei = () => piena(NUOVA_LEI) && casa.vlei !== 'prima' ? NUOVA_LEI : VOCE_LEI;
+const reg = () => haLei && G && G.host ? voceLei() : voceLui(), chiaveVoce = t => String(t).toLowerCase().replace(/[^a-z0-9àèéìòù]+/g, ' ').trim();
 const incisa = t => Object.hasOwn(reg(), chiaveVoce(t));
 // un testo può unire più battute: si cerca ogni volta il pezzo registrato più lungo
 function pezziVoce(t) {
@@ -180,7 +183,7 @@ function pezziVoce(t) {
 const suoniVoce = new Map();
 const prendiVoce = async f => { for (let k = 0; ; k++) try { const r = await fetch('voci/' + f + '.mp3?v=' + VERSIONE); if (!r.ok) throw r.status; return await r.arrayBuffer(); } catch (e) { if (k > 1) throw e; await new Promise(o => setTimeout(o, 300 * (k + 1))); } };
 async function caricaVoce(f) {
-  if (!suoniVoce.has(f)) { suoniVoce.set(f, prendiVoce(f).then(b => audio.decodeAudioData(b)).catch(() => { suoniVoce.delete(f); return null; })); if (suoniVoce.size > 40) suoniVoce.delete(suoniVoce.keys().next().value); }
+  if (!suoniVoce.has(f)) { suoniVoce.set(f, prendiVoce(f).then(b => audio.decodeAudioData(b)).then(b => { b.piano = f.startsWith('n-') ? .63 : 1; return b; }).catch(() => { suoniVoce.delete(f); return null; })); if (suoniVoce.size > 40) suoniVoce.delete(suoniVoce.keys().next().value); }
   return suoniVoce.get(f);
 }
 // chi ospita la partita scarica le voci piano piano, una alla volta: se la rete rallenta, la frase è già in casa
@@ -188,12 +191,13 @@ let scorta = 0;
 async function scortaVoci() {
   if (scorta || voceTipo !== 'vera' || !voceOn || navigator.connection?.saveData) return; scorta = 1;
   await new Promise(o => setTimeout(o, 6000));
-  for (const f of new Set([...Object.values(VOCE_LUI), ...Object.values(VOCE_LEI)])) { if (!G) { scorta = 0; return; } try { await (await fetch('voci/' + f + '.mp3?v=' + VERSIONE)).arrayBuffer(); } catch { await new Promise(o => setTimeout(o, 4000)); } await new Promise(o => setTimeout(o, 60)); }
+  for (const f of new Set([...Object.values(voceLui()), ...Object.values(voceLei())])) { if (!G) { scorta = 0; return; } try { await (await fetch('voci/' + f + '.mp3?v=' + VERSIONE)).arrayBuffer(); } catch { await new Promise(o => setTimeout(o, 4000)); } await new Promise(o => setTimeout(o, 60)); }
 }
 function zitto() { clearTimeout(tVoce); tVoce = 0; if (parlante) { const p = parlante; parlante = null; p.forEach(s => { try { s.stop(); } catch {} }); } try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {} }
+const livello = (x, dove) => { const g = audio.createGain(); g.gain.value = x.piano || 1; g.connect(dove); return g; }; // le voci nuove sono registrate 4 dB più forti delle vecchie e dei filmati
 async function vocevera(l) {
   const mia = parlante = [], b = (await Promise.all(l.map(caricaVoce))).filter(Boolean); if (parlante !== mia || !b.length || !audio || muto) return;
-  let t = audio.currentTime + .02; for (const x of b) { const s = audio.createBufferSource(); s.buffer = x; s.connect(audio.destination); s.start(t); t += x.duration + .12; mia.push(s); }
+  let t = audio.currentTime + .02; for (const x of b) { const s = audio.createBufferSource(); s.buffer = x; s.connect(livello(x, audio.destination)); s.start(t); t += x.duration + .12; mia.push(s); }
   parlaFino = Date.now() + (t - audio.currentTime) * 1000; bocca();
 }
 function dici(t, forte, attesa = 160, tablet) {
@@ -243,7 +247,7 @@ const PREMI = {
 
 /* ---------- regia: vive sul dispositivo che crea la partita ---------- */
 let G = null, me = null, rete = null, S = null, inLinea = true, ruolo = '';
-const casa = { pagina: 'casa', presenta: mem.leggi('presenta', 'turno'), codice: '', nome: mem.leggi('nome', ''), av: mem.leggi('av', Math.random() * 12 | 0), modo: 'normale', diff: 'giusta', lungo: mem.leggi('usaTorneo', true) ? 'lampo' : 'completa', secondi: 20, manche: { cultura: true, conosci: true, voi: true, pop: true, tempo: true, motivi: true, emoji: true, loghi: true, film: true, attori: true, coppie: true, disegni: true, sfide: true, detti: true, finali: true, vf: true, natale: true }, scommessa: true, meta: 0, scene: mem.leggi('scene', true), frecce: mem.leggi('frecce', true), torneo: mem.leggi('usaTorneo', true), tipo: 'quiz', gioco: false, locali: [], quanti: mem.leggi('quanti', 6), squadre: false, sqn: mem.leggi('sqn', 2), rosa: mem.leggi('rosa', []), nomi: mem.leggi('nomi', []) };
+const casa = { pagina: 'casa', presenta: mem.leggi('presenta', 'turno'), vlui: mem.leggi('vlui', 'nuova'), vlei: mem.leggi('vlei', 'nuova'), codice: '', nome: mem.leggi('nome', ''), av: mem.leggi('av', Math.random() * 12 | 0), modo: 'normale', diff: 'giusta', lungo: mem.leggi('usaTorneo', true) ? 'lampo' : 'completa', secondi: 20, manche: { cultura: true, conosci: true, voi: true, pop: true, tempo: true, motivi: true, emoji: true, loghi: true, film: true, attori: true, coppie: true, disegni: true, sfide: true, detti: true, finali: true, vf: true, natale: true }, scommessa: true, meta: 0, scene: mem.leggi('scene', true), frecce: mem.leggi('frecce', true), torneo: mem.leggi('usaTorneo', true), tipo: 'quiz', gioco: false, locali: [], quanti: mem.leggi('quanti', 6), squadre: false, sqn: mem.leggi('sqn', 2), rosa: mem.leggi('rosa', []), nomi: mem.leggi('nomi', []) };
 { const m = new Date(); casa.manche.natale = m.getMonth() === 11 || (m.getMonth() === 0 && m.getDate() < 7); }
 
 /* ---------- chi gioca e squadre ---------- */
@@ -881,6 +885,7 @@ ${quiz ? `<div class="op"><b>Difficoltà</b>${seg('diff', [['leggera', 'Leggera'
 <div class="op"><b>La partita finisce</b>${seg('meta', [[0, 'A fine manche'], [3000, 'A 3000 punti'], [5000, 'A 5000 punti']])}<p class="small">Con il traguardo, appena qualcuno ci arriva si va al gran finale.</p></div>
 <div class="op"><b>Tempo per rispondere</b>${seg('secondi', [[15, '15 secondi'], [20, '20 secondi'], [30, '30 secondi']])}</div>
 ${haLei ? `<div class="op"><b>Chi presenta</b>${seg('presenta', [['turno', 'A turno'], ['lui', 'Lucifero'], ['lei', 'Luciferina']])}<p class="small">A turno: si danno il cambio a sorpresa durante la partita.</p></div>` : ''}
+${[['vlui', 'Lucifero', NUOVA_LUI], ['vlei', 'Luciferina', NUOVA_LEI]].map(([k, n, v]) => piena(v) ? `<div class="op"><b>Voce di ${n}</b>${seg(k, [['nuova', 'Nuova'], ['prima', 'Quella di prima']])}</div>` : '').join('')}
 ${casa.squadre ? '' : `<div class="op"><b>Frecciatine del presentatore</b>${seg('frecce', [[true, 'Sì'], [false, 'No']])}<p class="small">Battute personali a chi tarda, sbaglia o indovina.</p></div>`}
 ${solo ? '' : `<div class="op"><b>Scenetta quando uno entra</b>${seg('scene', [[true, 'Sì'], [false, 'No']])}</div>`}</div></details>`;
 }
@@ -1200,7 +1205,7 @@ $('#tu').addEventListener('close', () => { if (fermoIo && G && G.pausa) riparti(
 const AZIONI = {
   installa() { const i = invito; invito = null; i?.prompt(); },
   casa: () => { esci(); casa.pagina = 'casa'; }, crea: () => { casa.pagina = 'crea'; riprendiTorneo(); }, vaientra: () => casa.pagina = 'entra', vaisolo: () => { casa.pagina = 'solo'; riprendiTorneo(); },
-  opz(v, b) { const k = b.dataset.k; casa[k] = v === 'true' ? true : v === 'false' ? false : k === 'secondi' || k === 'meta' ? +v : v; if (k === 'scene' || k === 'frecce' || k === 'presenta') mem.scrivi(k, casa[k]); if (k === 'torneo') { mem.scrivi('usaTorneo', casa.torneo); if (casa.torneo) casa.lungo = 'lampo'; } if (k === 'squadre') { casa.torneo = !casa.squadre && mem.leggi('usaTorneo', true); if (casa.squadre) sistemaSq(); } },
+  opz(v, b) { const k = b.dataset.k; casa[k] = v === 'true' ? true : v === 'false' ? false : k === 'secondi' || k === 'meta' ? +v : v; if (k === 'scene' || k === 'frecce' || k === 'presenta' || k === 'vlui' || k === 'vlei') mem.scrivi(k, casa[k]); if (k === 'torneo') { mem.scrivi('usaTorneo', casa.torneo); if (casa.torneo) casa.lungo = 'lampo'; } if (k === 'squadre') { casa.torneo = !casa.squadre && mem.leggi('usaTorneo', true); if (casa.squadre) sistemaSq(); } },
   conta(v, b) {
     if (S && G) { G.quanti = Math.min(MAX, Math.max(1, G.p.length, G.quanti + +v)); mem.scrivi('quanti', Math.max(2, G.quanti)); return aggiorna(); }
     const k = b.dataset.k; casa[k] = Math.min(k === 'sqn' ? 6 : 20, Math.max(2, casa[k] + +v)); if (k === 'sqn') sistemaSq(); segnaRosa();
